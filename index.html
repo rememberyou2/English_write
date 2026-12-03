@@ -335,9 +335,10 @@ html{overflow-x:hidden;overflow-x:clip}
 .subskills{padding-top:8px}
 .subskills button{flex:0 1 auto;padding:7px 18px;font-size:14px;border-radius:999px}
 .subskills button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.lvall{grid-column:1/-1}
-.lvall .lv b{white-space:nowrap}
-@media (max-width:640px){.lvall .lv{padding:8px 2px}.lvall .lv b{font-size:14px}}
+#levels.tw{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media (max-width:900px){#levels.tw{grid-template-columns:minmax(0,1fr)}}
+.lvtw .lv b{white-space:nowrap}
+.wordin{width:14em;font-family:var(--f-text)}
 .numrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .numin{font:inherit;font-family:var(--f-mono);font-size:18px;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-bottom:2px solid var(--ink);border-radius:6px 6px 0 0;padding:8px 10px;width:9em;max-width:100%}
 .numin:focus,.sentin:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -425,6 +426,7 @@ body.kid .paper-b{font-size:17px}
       <button role="tab" data-skill="writing" aria-selected="true">寫作</button>
       <button role="tab" data-skill="reading" aria-selected="false">閱讀</button>
       <button role="tab" data-skill="listening" aria-selected="false">聽力</button>
+      <button role="tab" data-skill="school" aria-selected="false" title="依台灣國小、國中年級出題">學校英文</button>
     </div>
     <h2 class="steph only-simple"><i>1</i><span id="stepLv">選級數</span></h2>
     <div class="levels" id="levels" role="group" aria-label="選擇級數"></div>
@@ -545,7 +547,7 @@ body.kid .paper-b{font-size:17px}
   </section>
 
   <p class="foot" id="footEn">題目為仿照劍橋考試形式自行編寫的練習題。官方樣題與評分標準請見 <a href="https://www.cambridgeenglish.org/exams-and-tests/" target="_blank" rel="noopener">cambridgeenglish.org</a>。AI 評分僅供練習參考，不代表正式成績。</p>
-  <p class="foot" id="footTw" hidden>國文、數學題目依台灣國小、國中課程（108 課綱）的程度自行編寫，僅供練習。AI 出的題目和批改僅供參考，有疑問請和老師、家長一起確認。</p>
+  <p class="foot" id="footTw" hidden>國文、數學和學校英文題目依台灣國小、國中課程（108 課綱）的程度自行編寫，僅供練習。AI 出的題目和批改僅供參考，有疑問請和老師、家長一起確認。</p>
 </main>
 <div class="toast" id="toast" hidden></div>
 
@@ -790,15 +792,20 @@ const GRADES = [
   {k:"G4", name:"國小四年級", b:"小四", sub:"四年級", short:"小四"},
   {k:"G5", name:"國小五年級", b:"小五", sub:"五年級", short:"小五"},
   {k:"G6", name:"國小六年級", b:"小六", sub:"六年級", short:"小六"},
-  {k:"JH", name:"國中", b:"國中", sub:"七到九年級", short:"國中"},
+  {k:"J1", name:"國中一年級", b:"國一", sub:"七年級", short:"國一", jh:true},
+  {k:"J2", name:"國中二年級", b:"國二", sub:"八年級", short:"國二", jh:true},
+  {k:"J3", name:"國中三年級", b:"國三", sub:"九年級", short:"國三", jh:true},
 ];
 const SUBJ = {
   chinese:{zh:"國文", en:"Chinese", eyebrow:"國語文 · 閱讀、字詞、成語、造句", h1:"國文練習室", info:"依 108 課綱國語文的程度出題：閱讀測驗、字詞、注音、部首、成語和造句。造句在交卷後由 AI 老師批改。"},
+  school:{zh:"英文", en:"English", eyebrow:"學校英文 · 依 108 課綱", h1:"英文練習室", info:"依 108 課綱英語文的程度出題：字彙、文法和閱讀。國小三年級開始正式上英文，一、二年級是入門題；國三有會考題型。"},
   math:{zh:"數學", en:"Math", eyebrow:"數學 · 計算與應用題", h1:"數學練習室", info:"依 108 課綱數學的程度出題：選擇題、填數字和應用題。交卷後每一題都有解說。"},
 };
 const MC = (q, options, answer, explain) => ({q, options, answer, explain});
 const NUM = (q, answer, unit, explain) => ({kind:"num", q, answer, unit, explain});
 const SENT = (q, must, explain) => ({kind:"sent", q, must, explain});
+const WORD = (q, answer, explain) => ({kind:"word", q, answer, explain});
+const SC_HINT = "選出正確答案；填空題在格子裡寫出英文。", SCR_HINT = "讀英文短文，選出正確答案。";
 const ZR_HINT = "讀完短文，選出正確答案。", ZW_HINT = "選出正確答案。造句題寫在格子裡，交卷後由 AI 老師批改。";
 const MC_HINT = "選擇題點選答案，填空題在格子裡輸入數字（單位不用寫，分數寫成 3/4）。", MW_HINT = "應用題：先想想題目在問什麼，再列式計算。格子裡只要填數字。";
 COMP.push(
@@ -833,10 +840,10 @@ COMP.push(
     questions:[MC("紙發明以前，竹簡有什麼缺點？",["太昂貴","又重又占空間","容易被風吹走"],1,"第一段：竹簡又重又占空間；太昂貴的是絲帛。"), MC("蔡倫造紙用的原料，不包括哪一項？",["樹皮","舊魚網","石頭"],2,"原料是樹皮、麻頭、破布和舊魚網。"), MC("「蔡侯紙」有什麼優點？",["又輕又便宜","可以防水","顏色很多"],0,"第二段說造出「又輕又便宜的紙」。"), MC("作者寫這篇文章，主要想說明什麼？",["竹簡比紙好用","紙的發明與流傳對世界影響很大","蔡倫很有錢"],1,"最後一句是主旨：一張紙改變了整個世界。"), MC("文中「竟然」表達了作者什麼樣的語氣？",["驚訝、讚嘆","生氣","害怕"],0,"小小一張紙能改變世界，讓人驚訝又讚嘆。")]},
   {id:"zh-g6-2", skill:"chinese", level:"G6", title:"修辭與成語", part:"成語", hint:ZW_HINT,
     questions:[MC("「書是人類進步的階梯。」用了哪一種修辭？",["譬喻","誇飾","擬人"],0,"把書比成階梯，沒有用「像」，是譬喻中的暗喻。"), MC("「他的聲音大得連天上的鳥都被震下來了。」用了哪一種修辭？",["排比","誇飾","映襯"],1,"故意說得很誇張，是誇飾。"), MC("下面哪一個成語形容做事有恆心、不放棄？",["一曝十寒","杯弓蛇影","鍥而不捨"],2,"鍥而不捨：一直刻下去不停止；一曝十寒剛好相反。"), MC("哪一句的用字完全正確？",["他做事總是一絲不苟。","他做事總是一絲不鉤。","他做事總是一私不苟。"],0,"一絲不苟：連一點點都不馬虎。"), MC("「莫名其妙」的「莫」，意思是什麼？",["沒有","不要","一定"],0,"莫名其妙：沒有人能說出其中的奧妙。"), SENT("用「即使……也……」造一個句子。",["即使","也"],"即使明天下大雨，我們也要準時到學校。")]},
-  {id:"zh-jh-1", skill:"chinese", level:"JH", title:"文言文：《論語》選讀", part:"閱讀測驗", hint:"讀《論語》的句子，選出正確答案。",
+  {id:"zh-jh-1", skill:"chinese", level:"J1", title:"文言文：《論語》選讀", part:"閱讀測驗", hint:"讀《論語》的句子，選出正確答案。",
     text:"子曰：「學而時習之，不亦說乎？有朋自遠方來，不亦樂乎？人不知而不慍，不亦君子乎？」\n\n——《論語・學而》",
     questions:[MC("「不亦說乎」的「說」，意思是什麼？",["說話","喜悅","勸說"],1,"「說」通「悅」，讀作ㄩㄝˋ，是喜悅、高興。"), MC("「人不知而不慍」的「慍」，意思是什麼？",["生氣、怨恨","溫暖","知道"],0,"慍：心中生氣、怨恨。別人不了解我，我也不生氣。"), MC("「學而時習之」強調學習要怎樣？",["時常溫習、實踐","只在考試前讀書","和朋友一起玩"],0,"時習：按時溫習、練習所學。"), MC("這段話出自哪一本書？",["《孟子》","《論語》","《史記》"],1,"出自《論語・學而》，記錄孔子和弟子的言行。"), MC("「不亦……乎」這種句型，表達的是什麼語氣？",["用反問表達肯定","不確定的疑問","命令的語氣"],0,"「不也是……嗎？」用反問的方式表示肯定。")]},
-  {id:"zh-jh-2", skill:"chinese", level:"JH", title:"字音字形與修辭", part:"成語", hint:ZW_HINT,
+  {id:"zh-jh-2", skill:"chinese", level:"J3", title:"字音字形與修辭", part:"成語", hint:ZW_HINT,
     questions:[MC("下列「」中字的讀音，哪一個正確？",["「熟稔」的「稔」讀作ㄖㄣˇ","「臧否」的「否」讀作ㄈㄡˇ","「酗酒」的「酗」讀作ㄒㄩㄥ"],0,"稔讀ㄖㄣˇ；臧否的否讀ㄆㄧˇ；酗讀ㄒㄩˋ。"), MC("下列哪一句的成語使用正確？",["這場煙火秀精彩絕倫，令人歎為觀止。","他上課時目不轉睛地睡覺。","他這次考試考不好，真是名列前茅。"],0,"歎為觀止：讚美看到的事物好到極點。名列前茅是名次在前面。"), MC("「三人行，必有我師焉」的意思是什麼？",["和別人相處，總有值得學習的地方","三個人一起走路最安全","老師一定要有三位"],0,"幾個人同行，其中一定有可以當我老師的人。"), MC("「春風又綠江南岸」的「綠」，在句中是什麼詞性？",["名詞","動詞","副詞"],1,"「綠」原本是形容詞，這裡是「使……變綠」，轉品成動詞。"), MC("「他像一隻熱鍋上的螞蟻，急得團團轉。」用了哪一種修辭？",["譬喻（明喻）","轉化","映襯"],0,"用「像」連接，是明喻。"), SENT("用「與其……不如……」造一個句子。",["與其","不如"],"與其抱怨天氣不好，不如找一本好書在家閱讀。")]},
   /* ----- 數學 ----- */
   {id:"ma-g1-1", skill:"math", level:"G1", title:"加法和減法", part:"計算", hint:MC_HINT,
@@ -863,10 +870,73 @@ COMP.push(
     questions:[NUM("圓的半徑是 5 公分，面積是多少平方公分？（圓周率用 3.14）",78.5,"平方公分","圓面積 = 半徑 × 半徑 × 3.14 = 5 × 5 × 3.14 = 78.5。"), NUM("圓的直徑是 10 公分，圓周長是多少公分？（圓周率用 3.14）",31.4,"公分","圓周長 = 直徑 × 3.14 = 31.4。"), NUM("3/4 ÷ 3/8 = ？",2,"","除以一個分數，等於乘以它的倒數：3/4 × 8/3 = 2。"), MC("下面哪一個是質數？",["21","27","29"],2,"21 = 3 × 7，27 = 3 × 9，29 只有 1 和 29 兩個因數，是質數。"), NUM("36 的 25% 是多少？",9,"","25% = 1/4，36 × 1/4 = 9。")]},
   {id:"ma-g6-2", skill:"math", level:"G6", title:"應用題：比、折扣和速率", part:"應用題", hint:MW_HINT,
     questions:[NUM("騎腳踏車每小時騎 12 公里，騎 3 小時共騎幾公里？",36,"公里","距離 = 速率 × 時間 = 12 × 3 = 36。"), NUM("一件衣服原價 800 元，打八折後是多少元？",640,"元","打八折 = 原價 × 0.8 = 800 × 0.8 = 640。"), NUM("班上男生和女生人數的比是 3 : 2，男生有 18 人，女生有幾人？",12,"人","3 份是 18 人，1 份是 6 人，女生 2 份 = 12 人。"), NUM("小明從家走到學校 1.2 公里，花了 20 分鐘，平均每分鐘走幾公尺？",60,"公尺","1.2 公里 = 1200 公尺，1200 ÷ 20 = 60。"), NUM("全班 30 人，有 12 人喜歡籃球。喜歡籃球的人占全班的百分之幾？",40,"%","12 ÷ 30 = 0.4 = 40%。")]},
-  {id:"ma-jh-1", skill:"math", level:"JH", title:"負數、指數和方程式", part:"計算", hint:"選擇題點選答案，填空題輸入數字。負數請加「-」，例如 -3。",
+  {id:"ma-jh-1", skill:"math", level:"J1", title:"負數、指數和方程式", part:"計算", hint:"選擇題點選答案，填空題輸入數字。負數請加「-」，例如 -3。",
     questions:[NUM("(−8) + 5 = ？",-3,"","−8 和 5 異號，用 8 − 5 = 3，取絕對值大的符號（負），答案 −3。"), NUM("(−6) × (−4) = ？",24,"","負負得正：6 × 4 = 24。"), NUM("解方程式 3x + 5 = 20，x = ？",5,"","3x = 20 − 5 = 15，x = 15 ÷ 3 = 5。"), NUM("解方程式 2(x − 3) = 10，x = ？",8,"","x − 3 = 5，x = 8。"), MC("下列何者等於 2³？",["6","8","9"],1,"2³ = 2 × 2 × 2 = 8。")]},
-  {id:"ma-jh-2", skill:"math", level:"JH", title:"應用題：勾股、聯立與統計", part:"應用題", hint:MW_HINT,
+  {id:"ma-jh-2", skill:"math", level:"J2", title:"應用題：勾股、聯立與統計", part:"應用題", hint:MW_HINT,
     questions:[NUM("直角三角形的兩股長是 6 和 8，斜邊長是多少？",10,"","畢氏定理：6² + 8² = 36 + 64 = 100，斜邊 = √100 = 10。"), NUM("聯立方程式 x + y = 10、x − y = 4，x = ？",7,"","兩式相加：2x = 14，x = 7（y = 3）。"), NUM("某數的 3 倍減 7 等於 14，某數是多少？",7,"","3x − 7 = 14，3x = 21，x = 7。"), NUM("一組資料 4、7、7、9、13 的平均數是多少？",8,"","(4 + 7 + 7 + 9 + 13) ÷ 5 = 40 ÷ 5 = 8。"), NUM("一次函數 y = 2x + 1，當 x = 3 時，y = ？",7,"","y = 2 × 3 + 1 = 7。")]},
+);
+
+COMP.push(
+  /* ----- 國文 · 國中新增 ----- */
+  {id:"zh-j1-2", skill:"chinese", level:"J1", title:"字音、修辭與詩詞", part:"成語", hint:ZW_HINT,
+    questions:[MC("「吹毛求疵」的意思是什麼？",["故意挑剔別人的小毛病","吹頭髮吹得很仔細","做事很有耐心"],0,"吹開毛髮找小毛病，比喻故意挑剔。"), MC("下列「」中字的讀音，哪一個正確？",["「惆悵」讀作ㄔㄡˊ ㄔㄤˋ","「瞭解」的「瞭」讀作ㄌㄧㄠˋ","「莘莘學子」的「莘」讀作ㄒㄧㄣ"],0,"瞭讀ㄌㄧㄠˇ；莘莘讀ㄕㄣ ㄕㄣ。"), MC("「時間是一位無聲的老師。」用了哪一種修辭？",["譬喻","誇飾","對偶"],0,"把時間比成老師，沒有用「像」，是暗喻。"), MC("「床前明月光，疑是地上霜」是哪一位詩人的作品？",["杜甫","李白","王維"],1,"出自李白〈靜夜思〉。"), MC("下列哪一句是「對偶」？",["海闊憑魚躍，天高任鳥飛","我愛你，你也愛我","他很高，很高，很高"],0,"上下兩句字數相同、詞性相對：海闊／天高，魚躍／鳥飛。"), SENT("用「儘管……還是……」造一個句子。",["儘管","還是"],"儘管下著大雨，他還是準時到圖書館讀書。")]},
+  {id:"zh-j2-1", skill:"chinese", level:"J2", title:"閱讀測驗：老木匠", part:"閱讀測驗", hint:ZR_HINT,
+    text:"有人問一位老木匠：「做了一輩子桌椅，不覺得無聊嗎？」老木匠摸著手中的木頭說：「每一塊木頭的紋路都不一樣，硬的地方要慢慢刨，軟的地方要輕輕削。我每天都在認識新的朋友，怎麼會無聊？」\n\n原來，同樣的工作，用不同的眼光看待，就有不同的滋味。對老木匠來說，重複不是單調，而是一次又一次更深的理解。",
+    questions:[MC("老木匠為什麼不覺得無聊？",["因為收入很高","因為他把每塊木頭都當成不同的新朋友","因為工作很輕鬆"],1,"他說「我每天都在認識新的朋友」。"), MC("「硬的地方要慢慢刨，軟的地方要輕輕削」說明了什麼？",["做事要依照情況調整方法","木頭都很難處理","老木匠力氣很大"],0,"不同的地方用不同的做法，表示要因材施作。"), MC("「用不同的眼光看待」意思最接近哪一個？",["換一個角度去想","戴上眼鏡","看得很遠"],0,"眼光指看事情的角度。"), MC("本文的主旨最接近哪一個？",["工作一定要選有趣的","態度能讓重複的工作變得有意義","木匠的工作很辛苦"],1,"最後一段點出：重複不是單調，而是更深的理解。"), MC("文中把木頭比喻成什麼？",["老師","新的朋友","家人"],1,"「我每天都在認識新的朋友」，朋友指的是木頭。")]},
+  {id:"zh-j2-2", skill:"chinese", level:"J2", title:"文言與成語", part:"成語", hint:ZW_HINT,
+    questions:[MC("「小時了了，大未必佳」的「了了」是什麼意思？",["聰明","結束","明白別人的話"],0,"出自《世說新語》，了了是聰明伶俐。"), MC("「學而不思則罔，思而不學則殆」強調什麼？",["學習和思考要並重","只要思考就好","只要讀書就好"],0,"只學不想會迷惘，只想不學會危險，兩者要並重。"), MC("「名落孫山」比喻什麼？",["考試沒有考上","名字很有名","爬山迷了路"],0,"名字排在最後一名孫山的後面，比喻落榜。"), MC("下列哪一句的「如履薄冰」用得正確？",["他做事如履薄冰，非常謹慎。","他在冰上如履薄冰地溜冰，很開心。","這場比賽如履薄冰，大家都很放鬆。"],0,"如履薄冰：像走在薄冰上，形容非常小心謹慎。"), MC("「溫故而知新，可以為師矣」的意思是什麼？",["複習舊的知識能有新的體會，就可以當老師了","天氣溫暖就知道新的季節到了","老師要常常換新的課本"],0,"出自《論語・為政》。"), SENT("用「不僅……更……」造一個句子。",["不僅","更"],"運動不僅能鍛鍊身體，更能讓心情變好。")]},
+  {id:"zh-j3-1", skill:"chinese", level:"J3", title:"閱讀題組：睡眠調查", part:"閱讀測驗", hint:"會考題組風格：讀完短文和數據，選出正確答案。",
+    text:"某校調查三年級學生每天的睡眠時間：睡不到 6 小時的占 28%，6 到 8 小時的占 55%，8 小時以上的占 17%。\n\n醫學研究建議青少年每天睡 8 到 10 小時。調查也發現，睡眠不足的學生上課比較容易分心，情緒也比較不穩定。因此，校方鼓勵學生在晚上十一點前就寢，並減少睡前使用手機的時間。",
+    questions:[MC("睡眠時間達到建議標準的學生，約占多少？",["17%","28%","55%"],0,"建議是 8 小時以上，對應的是 17%。"), MC("睡不到 8 小時的學生共占多少？",["28%","55%","83%"],2,"28% + 55% = 83%。"), MC("校方提出的建議，不包括哪一項？",["晚上十一點前就寢","減少睡前使用手機","延長午休時間"],2,"文中只提到早點睡和少用手機。"), MC("這篇短文的寫作目的最可能是什麼？",["說明睡眠不足的情況並提出建議","介紹手機的新功能","比較各校的成績"],0,"先用數據說明現況，再提出建議。"), MC("「情緒也比較不穩定」中的「也」，表示什麼？",["再補充另一個影響","語意轉折","因果關係"],0,"「也」把第二個影響接在「容易分心」後面。")]},
+  /* ----- 數學 · 國中新增 ----- */
+  {id:"ma-j1-2", skill:"math", level:"J1", title:"比例式、座標與不等式", part:"計算", hint:"選擇題點選答案，填空題輸入數字。負數請加「-」，例如 -3。",
+    questions:[NUM("解比例式 x : 6 = 4 : 3，x = ？",8,"","外項乘積等於內項乘積：3x = 24，x = 8。"), MC("點 A(3, −2) 在第幾象限？",["第一象限","第二象限","第四象限"],2,"x 為正、y 為負，在第四象限。"), NUM("2x − 1 > 7，x 的最小整數解是多少？",5,"","2x > 8，x > 4，所以最小的整數是 5。"), NUM("(−2)³ = ？",-8,"","(−2) × (−2) × (−2) = −8，奇數個負號相乘是負的。"), NUM("一件商品打七折後賣 210 元，原價是多少元？",300,"元","原價 × 0.7 = 210，原價 = 210 ÷ 0.7 = 300。")]},
+  {id:"ma-j2-1", skill:"math", level:"J2", title:"乘法公式、平方根與數列", part:"計算", hint:MC_HINT,
+    questions:[NUM("利用乘法公式計算 101² = ？",10201,"","(100 + 1)² = 10000 + 200 + 1 = 10201。"), NUM("√144 = ？",12,"","12 × 12 = 144。"), NUM("等差數列 3、7、11、15、…，第 10 項是多少？",39,"","公差 4，第 10 項 = 3 + 9 × 4 = 39。"), NUM("x² − 9 = (x + 3)(x − a)，a = ？",3,"","平方差公式：x² − 3² = (x + 3)(x − 3)。"), MC("下列哪一組可以是直角三角形的三邊長？",["3、4、6","5、12、13","2、3、4"],1,"5² + 12² = 25 + 144 = 169 = 13²。")]},
+  {id:"ma-j3-1", skill:"math", level:"J3", title:"相似形、圓與機率", part:"計算", hint:MC_HINT,
+    questions:[NUM("兩個相似三角形的對應邊長比是 2 : 3，小三角形周長 12 公分，大三角形周長是多少公分？",18,"公分","周長比等於邊長比：12 × 3/2 = 18。"), NUM("圓的一個圓心角是 80°，它所對的圓周角是幾度？",40,"度","圓周角是同弧圓心角的一半。"), NUM("擲一顆公正的骰子，出現偶數的機率是多少？（寫成分數）","1/2","","偶數有 2、4、6 三種，3/6 = 1/2。"), NUM("二次函數 y = (x − 2)² + 5 的最小值是多少？",5,"","(x − 2)² 最小是 0，所以最小值是 5（x = 2 時）。"), MC("相似三角形的面積比等於什麼？",["對應邊長比","對應邊長比的平方","周長比的一半"],1,"邊長比 a : b，面積比是 a² : b²。")]},
+  {id:"ma-j3-2", skill:"math", level:"J3", title:"會考題型：應用題", part:"應用題", hint:MW_HINT,
+    questions:[NUM("從 1 到 20 的整數中任選一個，是 3 的倍數的機率是多少？（寫成最簡分數）","3/10","","3 的倍數有 3、6、9、12、15、18 共 6 個，6/20 = 3/10。"), NUM("同一時間，1.5 公尺高的竿子影長 2 公尺，一棵樹的影長 6 公尺，樹高幾公尺？",4.5,"公尺","高和影長成比例：1.5 : 2 = h : 6，h = 4.5。"), NUM("5 位同學的身高是 150、152、155、158、160 公分，中位數是多少？",155,"公分","由小到大排好，正中間的第 3 個是 155。"), NUM("長方形周長 28 公分、面積 48 平方公分，長邊是多少公分？",8,"公分","長 + 寬 = 14，長 × 寬 = 48，得長 8、寬 6。"), NUM("等比數列 2、6、18、…，第 5 項是多少？",162,"","公比 3，第 5 項 = 2 × 3⁴ = 162。")]},
+  /* ----- 學校英文（依 108 課綱，小三起正式上英文） ----- */
+  {id:"sc-g1-1", skill:"school", level:"G1", title:"ABC 和顏色", part:"字彙", hint:SC_HINT,
+    questions:[MC("Which letter comes after B?（B 後面是哪個字母？）",["A","C","D"],1,"A、B、C，B 的後面是 C。"), MC("apple 的意思是什麼？",["蘋果","香蕉","貓"],0,"apple＝蘋果。"), MC("「紅色」的英文是哪一個？",["blue","red","green"],1,"red 紅色，blue 藍色，green 綠色。"), WORD("請寫出數字 3 的英文。","three","3＝three。"), MC("Hello! 的意思是什麼？",["你好","再見","謝謝"],0,"Hello＝你好；再見是 Goodbye。")]},
+  {id:"sc-g2-1", skill:"school", level:"G2", title:"動物和數字", part:"字彙", hint:SC_HINT,
+    questions:[MC("dog 是什麼動物？",["狗","貓","鳥"],0,"dog＝狗，cat＝貓，bird＝鳥。"), MC("four 是數字幾？",["3","4","5"],1,"one 1、two 2、three 3、four 4。"), MC("Good morning. 是什麼時候說的？",["早上","中午","晚上"],0,"morning＝早上。"), WORD("請寫出「貓」的英文。","cat","cat＝貓。"), MC("「我七歲。」英文是 I am ___ years old.",["six","seven","ten"],1,"seven＝7。")]},
+  {id:"sc-g3-1", skill:"school", level:"G3", title:"家人和打招呼", part:"字彙", hint:SC_HINT,
+    questions:[MC("father 的意思是什麼？",["媽媽","爸爸","哥哥"],1,"father＝爸爸，mother＝媽媽。"), MC("「這是我的妹妹。」This is my ___.",["sister","brother","mother"],0,"sister＝姊妹，brother＝兄弟。"), WORD("請寫出數字 10 的英文。","ten","10＝ten。"), MC("What's your name? 要怎麼回答？",["I'm Amy.","I'm fine.","I'm ten."],0,"問名字，回答 I'm＋名字。"), MC("How are you? 要怎麼回答？",["I'm fine. Thank you.","I'm nine.","It's a pen."],0,"How are you? 是問你好嗎。")]},
+  {id:"sc-g3-2", skill:"school", level:"G3", title:"閱讀：My Dog Lucky", part:"閱讀", hint:SCR_HINT,
+    text:"Hi, I'm Ben. I have a dog. His name is Lucky.\n\nLucky is small and brown. He likes to run. I love Lucky.",
+    questions:[MC("What is Lucky?",["a cat","a dog","a bird"],1,"I have a dog. His name is Lucky."), MC("What color is Lucky?",["brown","black","white"],0,"Lucky is small and brown."), MC("Is Lucky big?",["Yes, he is.","No, he isn't."],1,"Lucky is small，所以不大。"), MC("What does Lucky like to do?",["run","swim","sing"],0,"He likes to run."), WORD("Lucky 是誰的狗？請寫出主人的英文名字。","Ben","I'm Ben. I have a dog.")]},
+  {id:"sc-g4-1", skill:"school", level:"G4", title:"文法：be 動詞和問句", part:"文法", hint:SC_HINT,
+    questions:[MC("They ___ my friends.",["is","am","are"],2,"They 搭配 are。"), MC("___ she a teacher? — Yes, she is.",["Is","Are","Do"],0,"she 搭配 is，問句把 Is 放前面。"), WORD("填入正確的字：I ___ a student.（am / is / are）","am","I 搭配 am。"), MC("What time is it?",["It's seven o'clock.","It's Monday.","It's sunny."],0,"問幾點，回答幾點鐘。"), MC("There ___ two books on the desk.",["is","are","am"],1,"two books 是複數，用 are。")]},
+  {id:"sc-g4-2", skill:"school", level:"G4", title:"閱讀：Amy's Week", part:"閱讀", hint:SCR_HINT,
+    text:"Amy is busy every week. On Monday, she has piano class. On Wednesday, she plays basketball with her friends.\n\nOn Saturday, she goes to the park with her family. On Sunday, she stays home and reads books.",
+    questions:[MC("When does Amy have piano class?",["on Monday","on Wednesday","on Saturday"],0,"On Monday, she has piano class."), MC("What does Amy do on Wednesday?",["She plays basketball.","She reads books.","She goes to the park."],0,"On Wednesday, she plays basketball."), MC("Who goes to the park with Amy?",["her friends","her family","her teacher"],1,"she goes to the park with her family."), MC("What does Amy do on Sunday?",["She plays the piano.","She stays home and reads books.","She goes shopping."],1,"On Sunday, she stays home and reads books."), WORD("請寫出「星期六」的英文。","Saturday","Saturday＝星期六。")]},
+  {id:"sc-g5-1", skill:"school", level:"G5", title:"文法：現在進行式", part:"文法", hint:SC_HINT,
+    questions:[MC("Look! The boys ___ soccer now.",["play","are playing","plays"],1,"Look! 和 now 表示正在進行，用 be + V-ing。"), MC("What ___ you doing? — I'm reading.",["is","are","do"],1,"you 搭配 are。"), WORD("填入正確形式：She is ___ (swim) in the pool.","swimming","swim 要重複字尾 m 再加 ing。"), MC("My brother ___ TV every night.",["watch","watches","watching"],1,"every night 是習慣，主詞第三人稱單數，動詞加 es。"), MC("「貓在桌子下面。」The cat is ___ the table.",["under","on","in"],0,"under＝在……下面。")]},
+  {id:"sc-g5-2", skill:"school", level:"G5", title:"閱讀：At the Night Market", part:"閱讀", hint:SCR_HINT,
+    text:"Last Friday, Kevin and his parents went to the night market. It was very crowded.\n\nKevin ate stinky tofu and drank bubble tea. His father played a ball game and won a small toy bear. Kevin gave the bear to his little sister. She was very happy.",
+    questions:[MC("When did Kevin go to the night market?",["last Friday","last Sunday","this morning"],0,"第一句：Last Friday。"), MC("What did Kevin drink?",["milk","bubble tea","juice"],1,"Kevin ... drank bubble tea."), MC("Who won the toy bear?",["Kevin","Kevin's father","Kevin's sister"],1,"His father played a ball game and won a small toy bear."), MC("Why was Kevin's sister happy?",["She ate stinky tofu.","Kevin gave her the toy bear.","She played a game."],1,"Kevin gave the bear to his little sister."), WORD("請寫出 eat 的過去式（文中有出現）。","ate","eat 的過去式是不規則變化 ate。")]},
+  {id:"sc-g6-1", skill:"school", level:"G6", title:"文法：過去式和比較級", part:"文法", hint:SC_HINT,
+    questions:[MC("I ___ to Tainan last summer.",["go","went","going"],1,"last summer 是過去，go 的過去式是 went。"), WORD("填入比較級：An elephant is ___ than a dog. (big)","bigger","big 要重複字尾 g 再加 er。"), MC("Did you finish your homework? — Yes, I ___.",["did","do","was"],0,"用 Did 問，就用 did 回答。"), MC("Which is the ___ month of the year? — February.",["short","shorter","shortest"],2,"一年中最短的月，用最高級 shortest。"), MC("She ___ breakfast at 7:00 yesterday.",["has","had","have"],1,"yesterday 是過去，have 的過去式是 had。")]},
+  {id:"sc-g6-2", skill:"school", level:"G6", title:"閱讀：A Letter from Hualien", part:"閱讀", hint:SCR_HINT,
+    text:"Dear Grandma,\n\nOur class went on a graduation trip to Hualien last week. We rode bikes along the coast and saw the blue ocean. At night, we stayed in a hotel and talked until midnight.\n\nThe next day, we visited Taroko Gorge. The mountains were tall and beautiful. I took many photos. I will show them to you this weekend.\n\nLove,\nMia",
+    questions:[MC("Who wrote this letter?",["Grandma","Mia","the teacher"],1,"信的最後署名 Love, Mia。"), MC("Where did the class go?",["Hualien","Taipei","Kenting"],0,"a graduation trip to Hualien。"), MC("What did they do along the coast?",["They swam.","They rode bikes.","They went fishing."],1,"We rode bikes along the coast."), MC("When will Mia show Grandma the photos?",["tonight","this weekend","next year"],1,"I will show them to you this weekend."), WORD("請寫出 take 的過去式（文中有出現）。","took","take 的過去式是 took。")]},
+  {id:"sc-j1-1", skill:"school", level:"J1", title:"文法：現在簡單式與頻率副詞", part:"文法", hint:SC_HINT,
+    questions:[MC("My sister ___ to school by bus every day.",["go","goes","going"],1,"every day 是習慣，主詞是第三人稱單數，用 goes。"), MC("Tom is a good student. He ___ late for school.",["always is","is never","never is"],1,"頻率副詞放在 be 動詞後面：is never。"), WORD("填入 does not 的縮寫：He ___ like carrots.",["doesn't","does not","doesnt"],"does not 縮寫成 doesn't。"), MC("___ do you go to the library? — Twice a week.",["How often","How many","What time"],0,"問頻率用 How often。"), MC("There ___ some milk in the bottle.",["is","are","be"],0,"milk 不可數，用 is。")]},
+  {id:"sc-j1-2", skill:"school", level:"J1", title:"閱讀：社團海報", part:"閱讀", hint:SCR_HINT,
+    text:"Join the Cooking Club!\n\nWhen: Every Thursday, 4:00–5:30 p.m.\nWhere: Room 205\nWhat you will do: make cookies, sandwiches and fruit salad\nWhat to bring: an apron and 50 dollars for food each week\n\nSign up with Ms. Lin before March 10.",
+    questions:[MC("How long is each club meeting?",["one hour","an hour and a half","two hours"],1,"4:00 到 5:30 是一個半小時。"), MC("What do students need to bring?",["a cookbook","an apron and some money","a lunch box"],1,"What to bring: an apron and 50 dollars。"), MC("Who should students talk to if they want to join?",["Ms. Lin","the cook","the principal"],0,"Sign up with Ms. Lin。"), MC("Which food is NOT on the poster?",["cookies","fruit salad","noodles"],2,"海報只有 cookies、sandwiches、fruit salad。"), NUM("社團在幾號教室？請寫出教室號碼。",205,"","Where: Room 205。")]},
+  {id:"sc-j2-1", skill:"school", level:"J2", title:"文法：現在完成式、比較級與連接詞", part:"文法", hint:SC_HINT,
+    questions:[MC("I ___ in Taichung since 2020.",["live","have lived","lived"],1,"since 表示從過去持續到現在，用現在完成式。"), MC("This book is ___ interesting than that one.",["more","most","very"],0,"兩者比較，interesting 用 more。"), WORD("填入正確形式：Have you ever ___ (eat) durian?","eaten","現在完成式用過去分詞，eat → eaten。"), MC("If it ___ tomorrow, we will stay home.",["rains","will rain","rained"],0,"if 子句用現在式表示未來。"), MC("The movie was so boring ___ I fell asleep.",["that","because","but"],0,"so … that …：太……以致於……。")]},
+  {id:"sc-j2-2", skill:"school", level:"J2", title:"閱讀：Recycling in Taiwan", part:"閱讀", hint:SCR_HINT,
+    text:"In Taiwan, garbage trucks play music when they come. People bring their trash to the truck at a fixed time.\n\nRecycling is very important here. Paper, plastic bottles and cans go into different bags, and food waste goes into a special bucket. Some people also give old clothes to second-hand shops.\n\nBecause of these habits, Taiwan has become one of the best recycling places in the world. Small actions at home can make a big difference.",
+    questions:[MC("How do people know the garbage truck is coming?",["It plays music.","It rings a bell at the door.","It sends a message."],0,"garbage trucks play music when they come."), MC("Where does food waste go?",["into a special bucket","into the paper bag","to second-hand shops"],0,"food waste goes into a special bucket."), MC("What does \"a fixed time\" mean?",["a time that does not change","a broken clock","free time"],0,"fixed time＝固定的時間。"), MC("What is the main idea of the reading?",["Garbage trucks are noisy.","Good recycling habits in Taiwan make a big difference.","Old clothes are expensive."],1,"最後一段點出主旨。"), WORD("文中「舊衣服」的英文是什麼？（兩個字）","old clothes","Some people also give old clothes …")]},
+  {id:"sc-j3-1", skill:"school", level:"J3", title:"文法：被動語態與關係代名詞", part:"文法", hint:"會考題型：選出最適合的答案，填空題寫出正確的英文。",
+    questions:[MC("This bridge ___ in 1990.",["built","was built","has build","is building"],1,"橋是「被建造」，過去的事用 was + p.p.。"), MC("The girl ___ is singing on the stage is my cousin.",["who","which","what","whose"],0,"先行詞是人（the girl），用 who。"), MC("I don't know ___.（我不知道他住在哪裡）",["where does he live","where he lives","where lives he","where he live"],1,"間接問句用直述句的語序：where he lives。"), WORD("填入正確形式：English is ___ (speak) in many countries.","spoken","被動語態 be + p.p.，speak → spoken。"), MC("You'd better ___ your umbrella. It's going to rain.",["take","to take","taking","took"],0,"had better 後面接原形動詞。")]},
+  {id:"sc-j3-2", skill:"school", level:"J3", title:"閱讀題組：Bookstore Sale", part:"閱讀", hint:"會考題組風格：讀完公告，選出正確答案。",
+    text:"Bookstore Sale!\n\nAll books are 20% off this weekend (Oct. 12–13).\nBuy two comic books, get one free.\nMembers get an extra 5% off.\nOpen 10:00 a.m.–9:00 p.m.\n\nTina is a member. On Saturday, she bought a dictionary and three comic books.",
+    questions:[MC("When is the sale?",["this weekend","every Saturday","all month","next week"],0,"All books are 20% off this weekend."), MC("Who can get an extra 5% off?",["students","members","everyone","teachers"],1,"Members get an extra 5% off."), MC("How many comic books did Tina pay for?",["one","two","three","none"],1,"Buy two, get one free：三本只要付兩本的錢。"), MC("Which is TRUE about the store?",["It opens at 9:00 a.m.","The sale is only for comic books.","All books are cheaper this weekend.","Only members can buy books."],2,"All books are 20% off，所以每本書都打折。"), NUM("字典原價 500 元，打八折（20% off）後是多少元？（不算會員折扣）",400,"元","500 × 0.8 = 400。")]},
 );
 
 const PAL = {sky:"#d8edff", storm:"#bcc6d2", grass:"#b7e09c", road:"#c5c9d0", wall:"#f7ecdc", floor:"#d8b58f", skin:"#f2c7a0", hair:"#5b3b24", blond:"#d9aa3c", trunk:"#8b5a36", leaf:"#4ea95a", red:"#e2504a", blue:"#3c7bd6", yellow:"#f4c20d", green:"#3d9e57", purple:"#8b59cf", orange:"#ef8a22", pink:"#f27dab", white:"#ffffff", ink:"#2a2a33", brown:"#9b6b40", grey:"#8f98a3", water:"#7fc4ef"};
@@ -1098,13 +1168,13 @@ const state = { level:"B2", taskId:"b2-1a", guideTab:"structure", attemptId:null
 let lastWords = null, litPrev = null, prevLv = null, badgesChecked = false;
 let kid = store.get("cw.kid", false);
 let simple = store.get("cw.simple", true);
-state.skill = ["writing","reading","listening","chinese","math"].includes(store.get("cw.skill", "")) ? store.get("cw.skill", "") : "writing";
-state.grade = GRADES.some(g => g.k === store.get("cw.grade", "")) ? store.get("cw.grade", "") : "G3";
-const isSubj = (s = state.skill) => s === "chinese" || s === "math";
-const subjOf = s => isSubj(s) ? s : "english";
+state.skill = ["writing","reading","listening","school","chinese","math"].includes(store.get("cw.skill", "")) ? store.get("cw.skill", "") : "writing";
+state.grade = store.get("cw.grade", "") === "JH" ? "J1" : GRADES.some(g => g.k === store.get("cw.grade", "")) ? store.get("cw.grade", "") : "G3";
+const isSubj = (s = state.skill) => s === "chinese" || s === "math" || s === "school";
+const subjOf = s => s === "chinese" || s === "math" ? s : "english";
 const curLv = () => isSubj() ? state.grade : state.level;
-const gradeOf = k => GRADES.find(g => g.k === k);
-const skillLabel = s => s === "chinese" ? "國文" : s === "math" ? "數學" : s === "reading" ? "英文閱讀" : s === "listening" ? "英文聽力" : "英文寫作";
+const gradeOf = k => GRADES.find(g => g.k === k) || (k === "JH" ? {k, name:"國中", short:"國中"} : undefined);
+const skillLabel = s => s === "school" ? "學校英文" : s === "chinese" ? "國文" : s === "math" ? "數學" : s === "reading" ? "英文閱讀" : s === "listening" ? "英文聽力" : "英文寫作";
 const KID_NOTE = "The learner is a child. Write every explanation in short, simple, warm Traditional Chinese that a 10-year-old can understand. Praise effort first, avoid grammar jargon (explain with a tiny example instead), and keep English suggestions simple.";
 const timer = { spent:0, running:false, h:null };
 let custom = store.get("cw.custom", {prompt:"", type:"essay", min:140, max:190});
@@ -1156,10 +1226,13 @@ const persistSoon = () => { clearTimeout(persistT); persistT = setTimeout(persis
 /* ---------- rendering: levels and tasks ---------- */
 function renderLevels(){
   if (isSubj()) {
-    $("#levels").innerHTML = `<div class="lvgroup lvall"><span class="eyebrow">國小 · 國中</span><div class="lvrow" style="--n:${GRADES.length}">${GRADES.map(g => `<button class="lv" data-grade="${g.k}" aria-pressed="${g.k === state.grade}"><b>${g.b}</b><span>${g.sub}</span></button>`).join("")}</div></div>`;
+    const gb = g => `<button class="lv" data-grade="${g.k}" aria-pressed="${g.k === state.grade}"><b>${g.b}</b><span>${g.sub}</span></button>`;
+    $("#levels").classList.add("tw");
+    $("#levels").innerHTML = [["國小", GRADES.filter(g => !g.jh)], ["國中", GRADES.filter(g => g.jh)]].map(([t, gs]) => `<div class="lvgroup lvtw"><span class="eyebrow">${t}</span><div class="lvrow" style="--n:${gs.length}">${gs.map(gb).join("")}</div></div>`).join("");
     $("#lvinfo").textContent = gradeOf(state.grade).name + "　" + SUBJ[state.skill].info;
     return;
   }
+  $("#levels").classList.remove("tw");
   const groups = [["Young Learners · 兒童", LEVELS.filter(l => l.yle)], ["Main Suite", LEVELS.filter(l => !l.yle)]];
   $("#levels").innerHTML = groups.map(([g, ls]) => `<div class="lvgroup"><span class="eyebrow">${g}</span><div class="lvrow" style="--n:${ls.length}">${ls.map(l => `<button class="lv" data-lv="${l.k}" aria-pressed="${l.k === state.level}"><b>${l.cefr}</b><span>${l.short}</span></button>`).join("")}</div></div>`).join("");
   $("#lvinfo").textContent = levelOf(state.level).exam + "　" + levelOf(state.level).info;
@@ -1839,19 +1912,21 @@ const numVal = v => {
   if (m) return +m[2] ? +m[1] / +m[2] : NaN;
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN;
 };
-const fmtAns = q => String(q.answer).replace(/^-/, "−") + (q.unit ? " " + q.unit : "");
+const fmtAns = q => (Array.isArray(q.answer) ? q.answer[0] : String(q.answer).replace(/^-/, "−")) + (q.unit ? " " + q.unit : "");
+const normWord = v => String(v ?? "").toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?。]+$/, "");
 const sentLocal = (q, a) => {
   const t = String(a || "").trim(), need = {};
   if (!t) return false;
   (q.must || []).forEach(w => need[w] = (need[w] || 0) + 1);
   return Object.entries(need).every(([w, n]) => t.split(w).length - 1 >= n) && t.replace(/[\s，。、！？；：「」,.!?]/g, "").length >= (q.must || []).join("").length + 4;
 };
-const hasAns = (q, a) => q.kind === "num" || q.kind === "sent" ? String(a ?? "").trim() !== "" : a != null;
+const hasAns = (q, a) => q.kind === "num" || q.kind === "sent" || q.kind === "word" ? String(a ?? "").trim() !== "" : a != null;
 const answeredN = cur => cur.questions.filter((q, i) => hasAns(q, comp.answers[i])).length;
 function isRight(q, i){
   const a = comp.answers[i];
   if (q.kind === "num") { const x = numVal(a), y = numVal(q.answer); return !isNaN(x) && Math.abs(x - y) < 1e-6; }
   if (q.kind === "sent") return comp.marks[i] ? !!comp.marks[i].ok : sentLocal(q, a);
+  if (q.kind === "word") return [].concat(q.answer).some(x => normWord(x) === normWord(a)) && normWord(a) !== "";
   return a === q.answer;
 }
 function renderComp(){
@@ -1859,7 +1934,7 @@ function renderComp(){
   const done = new Set(attempts.filter(a => a.skill === state.skill).map(a => a.taskId));
   const btn = c => `<button class="tbtn" data-comp="${c.id}" aria-pressed="${c === cur}">${done.has(c.id) ? '<i class="done" title="已有紀錄"></i>' : ""}${esc(c.title)}${S && c.part ? `<small>${esc(c.part)}</small>` : ""}</button>`;
   $("#compCount").textContent = `${list.length} 份`;
-  $("#compList").innerHTML = `<div class="tgroup"><span class="eyebrow">${S ? sj.zh + " · " + gradeOf(state.grade).name : (L ? "聽力" : "閱讀") + "練習"}</span><div class="tlist">${list.filter(c => !c.gen).map(btn).join("")}</div></div>`
+  $("#compList").innerHTML = `<div class="tgroup"><span class="eyebrow">${S ? skillLabel(state.skill) + " · " + gradeOf(state.grade).name : (L ? "聽力" : "閱讀") + "練習"}</span><div class="tlist">${list.filter(c => !c.gen).map(btn).join("")}</div></div>`
     + `<div class="tgroup"><span class="eyebrow">AI 出的新題目</span><div class="tlist">${list.filter(c => c.gen).map(btn).join("")}<button class="tbtn genbtn" id="compGenBtn"${compBusy ? " disabled" : ""}>${compBusy ? "出題中，請稍候…" : "請 AI 出一份新的"}</button></div></div>`;
   if (!cur) { $("#compMain").innerHTML = ""; return; }
   const letters = "ABCD", n = cur.questions.length;
@@ -1868,9 +1943,9 @@ function renderComp(){
     const pick = comp.answers[i], ok = comp.done && isRight(q, i);
     const mark = comp.done ? (ok ? ' <span class="pill ok">答對了</span>' : ' <span class="pill bad">答錯了</span>') : "";
     let body = "", after = "";
-    if (q.kind === "num") {
-      const kb = /[\/-]/.test(String(q.answer)) ? "text" : "decimal";
-      body = `<div class="numrow"><input class="numin${comp.done ? (ok ? " right" : " wrong") : ""}" data-qi="${i}" inputmode="${kb}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="第 ${i + 1} 題答案" value="${esc(pick ?? "")}"${comp.done ? " disabled" : ""}>${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ""}</div>`;
+    if (q.kind === "num" || q.kind === "word") {
+      const kb = q.kind === "word" || /[\/-]/.test(String(q.answer)) ? "text" : "decimal";
+      body = `<div class="numrow"><input class="numin${q.kind === "word" ? " wordin" : ""}${comp.done ? (ok ? " right" : " wrong") : ""}" data-qi="${i}" inputmode="${kb}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="第 ${i + 1} 題答案"${q.kind === "word" ? ' lang="en" placeholder="寫英文"' : ""} value="${esc(pick ?? "")}"${comp.done ? " disabled" : ""}>${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ""}</div>`;
       if (comp.done && !ok) after += `<p class="why"><b>正確答案：</b>${esc(fmtAns(q))}</p>`;
     } else if (q.kind === "sent") {
       const m = comp.marks[i];
@@ -1901,7 +1976,7 @@ function renderComp(){
       ? `<div class="sheet-f"><div class="thinking checking"><span class="dot"></span><span>AI 老師正在批改造句，請稍候……</span></div></div>`
       : `<div class="sheet-f"><span class="status" id="compN">已作答 ${answeredN(cur)} / ${n} 題</span><span class="spacer"></span><button class="btn primary" id="compSubmit">交卷</button></div>`;
   comp.fresh = false;
-  const head = S ? `<b>${sj.zh}</b> · ${esc(gradeOf(cur.level)?.name || "")}${cur.part ? " · " + esc(cur.part) : ""}` : `<b>${L ? "Listening" : "Reading"}</b> · ${esc(levelOf(cur.level).exam)}`;
+  const head = S ? `<b>${skillLabel(state.skill)}</b> · ${esc(gradeOf(cur.level)?.name || "")}${cur.part ? " · " + esc(cur.part) : ""}` : `<b>${L ? "Listening" : "Reading"}</b> · ${esc(levelOf(cur.level).exam)}`;
   $("#compMain").innerHTML = `<article class="paper"><div class="paper-h"><span class="qno">${head}</span><span class="qmeta">${n} 題</span></div><div class="paper-b"><h3>${esc(cur.title)}</h3>${cur.hint ? `<p class="zh">${esc(cur.hint)}</p>` : ""}${source}<ol class="qs">${qs}</ol></div>${foot}</article>`;
   if (L) renderPlayerState();
 }
@@ -1994,37 +2069,43 @@ Reply with only a JSON object: {"title": "short English title", "text": "the ${L
 async function genSubj(){
   if (compBusy || needKey()) return;
   if (!ai) { toast(aiState === "off" ? "此檢視無法使用 AI 出題" : "正在連線 AI，請稍候再按一次"); return; }
-  const skill = state.skill, grade = state.grade, g = gradeOf(grade), M = skill === "math";
-  const kinds = M ? ["計算練習（選擇題和填數字）","應用題（生活情境的文字題）"] : ["閱讀測驗（一篇短文加上閱讀理解題）","字詞練習（注音、部首、量詞、相反詞、成語、修辭，最後一題是造句）"];
+  const skill = state.skill, grade = state.grade, g = gradeOf(grade), M = skill === "math", E = skill === "school";
+  const kinds = M ? ["計算練習（選擇題和填數字）","應用題（生活情境的文字題）"]
+    : E ? (["G1","G2"].includes(grade) ? ["字彙（入門的單字和打招呼）"] : ["閱讀測驗（一篇英文短文加上理解題）","字彙與文法（選擇題和填寫英文）"])
+    : ["閱讀測驗（一篇短文加上閱讀理解題）","字詞練習（注音、部首、量詞、相反詞、成語、修辭，最後一題是造句）"];
   const pick = kinds[Math.floor(Math.random() * kinds.length)], reading = pick.startsWith("閱讀");
   const titles = COMP.filter(c => c.skill === skill && c.level === grade).map(c => c.title);
-  const ex = COMP.find(c => c.skill === skill && c.level === grade && !c.gen && (M ? true : !!c.text === reading)) || COMP.find(c => c.skill === skill && c.level === grade);
-  const prompt = `你是台灣的${M ? "數學" : "國語文"}老師，依照十二年國教（108 課綱）「${g.name}」的學習內容和難度，出一份新的${M ? "數學" : "國語文"}練習卷。題型：${pick}。
+  const ex = COMP.find(c => c.skill === skill && c.level === grade && !c.gen && (M || !!c.text === reading)) || COMP.find(c => c.skill === skill && c.level === grade);
+  const subjName = M ? "數學" : E ? "英語文" : "國語文", nOpt = E && g.jh ? 4 : 3;
+  const prompt = `你是台灣的${E ? "英語" : subjName}老師，依照十二年國教（108 課綱）「${g.name}」的學習內容和難度，出一份新的${subjName}練習卷。題型：${pick}。
 題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。
-全部使用繁體中文和臺灣的用語（例如「公分」「打八折」「注音符號」）。題目要清楚、只有一個正確答案，難度符合${g.name}，不要超出這個年級學過的範圍。
-${M ? `出 5 或 6 題，至少一半是填數字的題目（kind 為 "num"），其餘是 3 個選項的選擇題（kind 為 "mc"）。${pick.startsWith("應用") ? "每一題都是應用題。" : ""}"num" 題的答案只能是一個數字：整數、小數或分數（例如 3/4），負數寫成 -3；單位放在 unit。每一題的答案都要自己再算一次確認正確，explain 寫出簡短的算式或解題步驟。`
- : reading ? `寫一篇適合${g.name}閱讀的短文（${grade === "JH" ? "可以是白話文，或一小段淺易的文言文" : "150 到 300 字"}），放在 text。再出 5 題 3 個選項的選擇題（kind 為 "mc"），考文章的內容、詞語的意思和文章的主旨。`
+${E ? `英文要符合這個年級學過的單字和句型（國小三年級才開始正式上英文，一、二年級只用最基本的單字）。題目和選項可以用英文；國小的題目可以加上中文說明。說明、hint 和 explain 用繁體中文（臺灣用語）。` : `全部使用繁體中文和臺灣的用語（例如「公分」「打八折」「注音符號」）。`}題目要清楚、只有一個正確答案，難度符合${g.name}，不要超出這個年級學過的範圍。${grade === "J3" ? "國三請參考國中教育會考的題型和難度（情境題、題組、圖表或公告判讀）。" : ""}
+${E ? (reading ? `寫一篇適合${g.name}的英文短文（${g.jh ? "80 到 150 字，可以是文章、書信、公告或海報" : "40 到 80 字"}），放在 text。再出 4 題 ${nOpt} 個選項的選擇題（kind 為 "mc"）考內容理解，最後 1 題是填空（kind 為 "word"，answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列）。`
+ : `出 4 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考字彙和文法；再出 1 題填空（kind 為 "word"），answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列。text 留空字串。`)
+ : M ? `出 5 或 6 題，至少一半是填數字的題目（kind 為 "num"），其餘是 3 個選項的選擇題（kind 為 "mc"）。${pick.startsWith("應用") ? "每一題都是應用題。" : ""}"num" 題的答案只能是一個數字：整數、小數或分數（例如 3/4），負數寫成 -3；單位放在 unit。每一題的答案都要自己再算一次確認正確，explain 寫出簡短的算式或解題步驟。`
+ : reading ? `寫一篇適合${g.name}閱讀的短文（${g.jh ? "可以是白話文，或一小段淺易的文言文" : "150 到 300 字"}），放在 text。再出 5 題 3 個選項的選擇題（kind 為 "mc"），考文章的內容、詞語的意思和文章的主旨。`
  : `出 5 題 3 個選項的選擇題（kind 為 "mc"），內容可以是注音、部首、量詞、相反詞、字形、成語或修辭；注音要標出正確的聲調。最後再加 1 題造句（kind 為 "sent"），q 寫「用「……」造一個句子。」，must 列出句子裡一定要出現的詞語（例如 ["因為","所以"]），explain 寫一個例句。text 留空字串。`}
 選擇題的正確答案要平均分散在不同的位置。每一題的 explain 用一、兩句話說明為什麼。
 
 這是這個年級現有的一份練習，給你參考格式和難度：
 ${JSON.stringify({title:ex.title, text:ex.text || "", questions:ex.questions.slice(0, 2).map(q => ({kind:q.kind || "mc", ...q}))})}
 
-請只回覆一個 JSON 物件：{"title": "簡短的標題", "hint": "一句話告訴學生怎麼作答", "text": "短文（沒有就留空字串）", "questions": [{"kind": "mc", "q": "題目", "options": ["選項", "選項", "選項"], "answer": 正確選項的索引（從 0 開始）, "explain": "解說"}, {"kind": "num", "q": "題目", "answer": "數字", "unit": "單位（沒有就留空）", "explain": "解說"}, {"kind": "sent", "q": "題目", "must": ["詞語"], "explain": "例句"}]}`;
+請只回覆一個 JSON 物件：{"title": "簡短的標題", "hint": "一句話告訴學生怎麼作答", "text": "短文（沒有就留空字串）", "questions": [{"kind": "mc", "q": "題目", "options": ["選項", "選項", "選項"], "answer": 正確選項的索引（從 0 開始）, "explain": "解說"}, {"kind": "num", "q": "題目", "answer": "數字", "unit": "單位（沒有就留空）", "explain": "解說"}, ${E ? '{"kind": "word", "q": "題目", "answer": "英文答案", "explain": "解說"}' : '{"kind": "sent", "q": "題目", "must": ["詞語"], "explain": "例句"}'}]}`;
   compBusy = true; renderComp();
   try {
     const r = await ai.json(prompt, {modelTier:"default", cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
     const str = v => typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "";
     const questions = (Array.isArray(r?.questions) ? r.questions : []).map(q => {
-      const kind = q?.kind === "num" || q?.kind === "sent" ? q.kind : "mc", out = {q:str(q?.q), explain:str(q?.explain).slice(0, 240)};
+      const kind = ["num","sent","word"].includes(q?.kind) ? q.kind : "mc", out = {q:str(q?.q), explain:str(q?.explain).slice(0, 240)};
       if (kind === "num") { const a = str(q?.answer).replace(/[−–]/g, "-"); return isNaN(numVal(a)) || !/^-?[\d.\/]+$/.test(a) ? null : {kind, ...out, answer:a, unit:str(q?.unit).slice(0, 12)}; }
-      if (kind === "sent") { const must = (Array.isArray(q?.must) ? q.must : []).map(str).filter(Boolean).slice(0, 4); return must.length && !M ? {kind, ...out, must} : null; }
+      if (kind === "word") { const ans = [].concat(q?.answer).map(str).filter(x => x && x.length <= 30).slice(0, 4); return E && ans.length ? {kind, ...out, answer:ans.length === 1 ? ans[0] : ans} : null; }
+      if (kind === "sent") { const must = (Array.isArray(q?.must) ? q.must : []).map(str).filter(Boolean).slice(0, 4); return must.length && !M && !E ? {kind, ...out, must} : null; }
       const options = (Array.isArray(q?.options) ? q.options : []).map(str).filter(Boolean).slice(0, 4), answer = Math.round(Number(q?.answer));
       return options.length >= 2 && answer >= 0 && answer < options.length ? {...out, options, answer} : null;
     }).filter(q => q && q.q);
-    if (questions.length < 3 || (reading && !M && !str(r?.text))) throw {code:"invalid_json"};
-    const item = {id:`gc-${skill}-${grade}-${Date.now().toString(36)}`, gen:true, skill, level:grade, title:str(r.title).slice(0, 40) || "新的練習", part:M ? (pick.startsWith("應用") ? "應用題" : "計算") : reading ? "閱讀測驗" : "字詞",
-      hint:str(r.hint).slice(0, 120) || (M ? MC_HINT : reading ? ZR_HINT : ZW_HINT), questions, ...(!M && reading ? {text:str(r.text)} : {})};
+    if (questions.length < 3 || (reading && !str(r?.text))) throw {code:"invalid_json"};
+    const item = {id:`gc-${skill}-${grade}-${Date.now().toString(36)}`, gen:true, skill, level:grade, title:str(r.title).slice(0, 40) || "新的練習", part:M ? (pick.startsWith("應用") ? "應用題" : "計算") : E ? (reading ? "閱讀" : "字彙文法") : reading ? "閱讀測驗" : "字詞",
+      hint:str(r.hint).slice(0, 120) || (M ? MC_HINT : E ? (reading ? SCR_HINT : SC_HINT) : reading ? ZR_HINT : ZW_HINT), questions, ...(reading ? {text:str(r.text)} : {})};
     const saved = store.get(compGenKey(skill, grade), []).concat(item);
     while (saved.length > 10) { const old = saved.shift(), i = COMP.findIndex(c => c.id === old.id); if (i >= 0) COMP.splice(i, 1); }
     store.set(compGenKey(skill, grade), saved);
@@ -2043,7 +2124,7 @@ function renderSkill(){
   const w = state.skill === "writing", subj = subjOf(state.skill), S = isSubj();
   document.querySelectorAll("#subjects [data-subj]").forEach(b => b.setAttribute("aria-selected", b.dataset.subj === subj));
   document.querySelectorAll("#skills [data-skill]").forEach(b => b.setAttribute("aria-selected", b.dataset.skill === state.skill));
-  $("#skills").hidden = S;
+  $("#skills").hidden = subj !== "english";
   document.querySelector("#view-practice .grid").hidden = !w;
   $("#compView").hidden = w;
   $("#daily").hidden = !w;
@@ -2058,12 +2139,12 @@ function selectSkill(s){
   if (s === state.skill) return;
   persistWork(); timerPause(); resetComp();
   state.skill = s; store.set("cw.skill", s);
-  if (!isSubj(s)) store.set("cw.enSkill", s);
+  if (subjOf(s) === "english") store.set("cw.enSkill", s);
   renderSkill(); renderLevels();
 }
 function selectSubject(subj){
   const en = store.get("cw.enSkill", "writing");
-  selectSkill(subj === "english" ? (["writing","reading","listening"].includes(en) ? en : "writing") : subj);
+  selectSkill(subj === "english" ? (["writing","reading","listening","school"].includes(en) ? en : "writing") : subj);
 }
 function selectGrade(k){
   if (k === state.grade) return;
@@ -2073,7 +2154,9 @@ function selectGrade(k){
 function openComp(a){
   if (a.genComp && !COMP.some(c => c.id === a.taskId)) COMP.push(Object.assign({}, a.genComp, {gen:true}));
   persistWork(); timerPause();
-  if (isSubj(a.skill)) { state.grade = a.level; store.set("cw.grade", a.level); } else { state.level = a.level; store.set("cw.enSkill", a.skill); }
+  const c = COMP.find(x => x.id === a.taskId), lv = c ? c.level : a.level === "JH" ? "J1" : a.level;
+  if (isSubj(a.skill)) { state.grade = lv; store.set("cw.grade", lv); } else state.level = a.level;
+  if (subjOf(a.skill) === "english") store.set("cw.enSkill", a.skill);
   state.skill = a.skill; store.set("cw.skill", a.skill);
   store.set(compKey(), a.taskId); resetComp();
   showTab("practice"); renderAll(); scrollTo({top:0});
@@ -2235,7 +2318,8 @@ document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.ke
 addEventListener("pagehide", persistWork);
 
 /* ---------- boot ---------- */
-[["reading",LEVELS],["listening",LEVELS],["chinese",GRADES],["math",GRADES]].forEach(([s, ls]) => ls.forEach(l => (store.get(compGenKey(s, l.k), []) || []).forEach(c => { if (c?.id && Array.isArray(c.questions) && !COMP.some(x => x.id === c.id)) COMP.push(Object.assign(c, {gen:true})); })));
+["chinese","math"].forEach(s => { const old = store.get(compGenKey(s, "JH"), null); if (Array.isArray(old) && old.length) { store.set(compGenKey(s, "J1"), (store.get(compGenKey(s, "J1"), []) || []).concat(old.map(c => Object.assign(c, {level:"J1"}))).slice(-10)); try { localStorage.removeItem(compGenKey(s, "JH")); } catch {} } });
+[["reading",LEVELS],["listening",LEVELS],["school",GRADES],["chinese",GRADES],["math",GRADES]].forEach(([s, ls]) => ls.forEach(l => (store.get(compGenKey(s, l.k), []) || []).forEach(c => { if (c?.id && Array.isArray(c.questions) && !COMP.some(x => x.id === c.id)) COMP.push(Object.assign(c, {gen:true})); })));
 LEVELS.forEach(l => (store.get(genKey(l.k), []) || []).forEach(t => { if (t?.id && TYPES[t.type] && !TASKS.some(x => x.id === t.id)) TASKS.push(Object.assign(t, {gen:true})); }));
 const last = store.get("cw.last", null);
 if (last && LEVELS.some(l => l.k === last.level)) { state.level = last.level; state.taskId = last.taskId === "custom" || TASKS.some(t => t.id === last.taskId) ? last.taskId : TASKS.find(t => t.level === last.level).id; }

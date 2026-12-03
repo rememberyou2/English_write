@@ -47,10 +47,10 @@ h1,h2,h3,h4{text-wrap:balance;margin:0}
 
 /* header */
 .top{background:var(--sheet);border-bottom:1px solid var(--rule);border-top:4px solid var(--accent)}
-/* the Cambridge English page has its own teal palette */
-body.cam{--desk:#ebf3f1; --rule:#d3e1dd; --line:#dfeae7; --accent:#0f6b5c; --accent-ink:#ffffff; --accent-soft:#dcefea}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.cam{--desk:#0b1413; --sheet:#14201e; --rule:#24352f; --line:#1f2e2a; --accent:#5fd3bd; --accent-ink:#06120f; --accent-soft:#16332c} }
-:root[data-theme="dark"] body.cam{--desk:#0b1413; --sheet:#14201e; --rule:#24352f; --line:#1f2e2a; --accent:#5fd3bd; --accent-ink:#06120f; --accent-soft:#16332c}
+/* the Cambridge English page uses a warm, low-glare paper palette: cream instead of white, brown ink instead of black */
+body.cam{--desk:#f3ede2; --sheet:#fbf7ef; --ink:#3a3128; --muted:#75685a; --rule:#e2d8c7; --line:#ebe2d3; --accent:#8a5a2b; --accent-ink:#fffaf2; --accent-soft:#f1e4d0; --shadow:0 1px 2px rgb(58 49 40 / .06), 0 6px 20px rgb(58 49 40 / .05)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.cam{--desk:#1b1916; --sheet:#24211d; --ink:#e4d9c6; --muted:#a89b88; --rule:#3a352e; --line:#2f2b25; --accent:#d4a46a; --accent-ink:#1b1916; --accent-soft:#3a2f22; --shadow:0 1px 2px rgb(0 0 0 / .3)} }
+:root[data-theme="dark"] body.cam{--desk:#1b1916; --sheet:#24211d; --ink:#e4d9c6; --muted:#a89b88; --rule:#3a352e; --line:#2f2b25; --accent:#d4a46a; --accent-ink:#1b1916; --accent-soft:#3a2f22; --shadow:0 1px 2px rgb(0 0 0 / .3)}
 .top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:14px}
 .brand h1{font-size:21px;font-weight:700;letter-spacing:.02em}
 .brand .eyebrow{display:block;margin-bottom:2px}

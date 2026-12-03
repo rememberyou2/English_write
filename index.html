@@ -16,24 +16,24 @@
 <style>
 /* Layout: an exam paper on a desk. Task sheet on the left, lined answer sheet on the right, the examiner's red pen marks the feedback. */
 :root{
-  --desk:#eef0f4; --sheet:#ffffff; --ink:#172031; --muted:#586379; --rule:#d9dee7; --line:#e4e9f1;
-  --accent:#23409e; --accent-ink:#ffffff; --accent-soft:#e7ecfa;
+  --desk:#f3ede2; --sheet:#fbf7ef; --ink:#3a3128; --muted:#75685a; --rule:#e2d8c7; --line:#ebe2d3;
+  --accent:#8a5a2b; --accent-ink:#fffaf2; --accent-soft:#f1e4d0;
   --pen:#c0392b; --pen-soft:#fbe8e5; --ok:#2b7549; --ok-soft:#e1f1e7; --warn:#9a6210; --warn-soft:#faefd9;
-  --shadow:0 1px 2px rgb(23 32 49 / .06), 0 6px 20px rgb(23 32 49 / .05);
+  --shadow:0 1px 2px rgb(58 49 40 / .06), 0 6px 20px rgb(58 49 40 / .05);
   --f-ui:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;
   --f-text:"Literata","Noto Sans TC",Georgia,serif;
   --f-mono:"IBM Plex Mono","Noto Sans TC",ui-monospace,monospace;
   --lh:32px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --desk:#0e1219; --sheet:#171c26; --ink:#e3e7ee; --muted:#97a1b3; --rule:#2a3141; --line:#232a37;
-  --accent:#93a8ff; --accent-ink:#0e1219; --accent-soft:#1e2846;
+  --desk:#1b1916; --sheet:#24211d; --ink:#e4d9c6; --muted:#a89b88; --rule:#3a352e; --line:#2f2b25;
+  --accent:#d4a46a; --accent-ink:#1b1916; --accent-soft:#3a2f22;
   --pen:#ff8072; --pen-soft:#3b201e; --ok:#72cf98; --ok-soft:#16301f; --warn:#efb45c; --warn-soft:#352914;
   --shadow:0 1px 2px rgb(0 0 0 / .3); color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --desk:#0e1219; --sheet:#171c26; --ink:#e3e7ee; --muted:#97a1b3; --rule:#2a3141; --line:#232a37;
-  --accent:#93a8ff; --accent-ink:#0e1219; --accent-soft:#1e2846;
+  --desk:#1b1916; --sheet:#24211d; --ink:#e4d9c6; --muted:#a89b88; --rule:#3a352e; --line:#2f2b25;
+  --accent:#d4a46a; --accent-ink:#1b1916; --accent-soft:#3a2f22;
   --pen:#ff8072; --pen-soft:#3b201e; --ok:#72cf98; --ok-soft:#16301f; --warn:#efb45c; --warn-soft:#352914;
   --shadow:0 1px 2px rgb(0 0 0 / .3); color-scheme:dark;
 }
@@ -47,10 +47,6 @@ h1,h2,h3,h4{text-wrap:balance;margin:0}
 
 /* header */
 .top{background:var(--sheet);border-bottom:1px solid var(--rule);border-top:4px solid var(--accent)}
-/* the Cambridge English page uses a warm, low-glare paper palette: cream instead of white, brown ink instead of black */
-body.cam{--desk:#f3ede2; --sheet:#fbf7ef; --ink:#3a3128; --muted:#75685a; --rule:#e2d8c7; --line:#ebe2d3; --accent:#8a5a2b; --accent-ink:#fffaf2; --accent-soft:#f1e4d0; --shadow:0 1px 2px rgb(58 49 40 / .06), 0 6px 20px rgb(58 49 40 / .05)}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.cam{--desk:#1b1916; --sheet:#24211d; --ink:#e4d9c6; --muted:#a89b88; --rule:#3a352e; --line:#2f2b25; --accent:#d4a46a; --accent-ink:#1b1916; --accent-soft:#3a2f22; --shadow:0 1px 2px rgb(0 0 0 / .3)} }
-:root[data-theme="dark"] body.cam{--desk:#1b1916; --sheet:#24211d; --ink:#e4d9c6; --muted:#a89b88; --rule:#3a352e; --line:#2f2b25; --accent:#d4a46a; --accent-ink:#1b1916; --accent-soft:#3a2f22; --shadow:0 1px 2px rgb(0 0 0 / .3)}
 .top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:14px}
 .brand h1{font-size:21px;font-weight:700;letter-spacing:.02em}
 .brand .eyebrow{display:block;margin-bottom:2px}
@@ -335,7 +331,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .skills{display:flex;gap:6px;padding-top:16px;flex-wrap:wrap}
 .skills button{flex:1 1 0;max-width:180px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:10px 14px;font-size:15px;font-weight:600;color:var(--muted)}
 .skills button[aria-selected="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
-body.cam .skills button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.skills button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 html{overflow-x:hidden;overflow-x:clip}
 #levels.tw{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 @media (max-width:900px){#levels.tw{grid-template-columns:minmax(0,1fr)}}

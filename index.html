@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="寫作練習">
+<meta name="apple-mobile-web-app-title" content="練習室">
 <title>劍橋寫作練習室</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,11 @@ h1,h2,h3,h4{text-wrap:balance;margin:0}
 .eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
 /* header */
-.top{background:var(--sheet);border-bottom:1px solid var(--rule)}
+.top{background:var(--sheet);border-bottom:1px solid var(--rule);border-top:4px solid var(--accent)}
+/* the Cambridge English page has its own teal palette */
+body.cam{--desk:#ebf3f1; --rule:#d3e1dd; --line:#dfeae7; --accent:#0f6b5c; --accent-ink:#ffffff; --accent-soft:#dcefea}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.cam{--desk:#0b1413; --sheet:#14201e; --rule:#24352f; --line:#1f2e2a; --accent:#5fd3bd; --accent-ink:#06120f; --accent-soft:#16332c} }
+:root[data-theme="dark"] body.cam{--desk:#0b1413; --sheet:#14201e; --rule:#24352f; --line:#1f2e2a; --accent:#5fd3bd; --accent-ink:#06120f; --accent-soft:#16332c}
 .top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:14px}
 .brand h1{font-size:21px;font-weight:700;letter-spacing:.02em}
 .brand .eyebrow{display:block;margin-bottom:2px}
@@ -331,10 +335,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .skills{display:flex;gap:6px;padding-top:16px;flex-wrap:wrap}
 .skills button{flex:1 1 0;max-width:180px;border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:10px 14px;font-size:15px;font-weight:600;color:var(--muted)}
 .skills button[aria-selected="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+body.cam .skills button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 html{overflow-x:hidden;overflow-x:clip}
-.subskills{padding-top:8px}
-.subskills button{flex:0 1 auto;padding:7px 18px;font-size:14px;border-radius:999px}
-.subskills button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 #levels.tw{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 @media (max-width:900px){#levels.tw{grid-template-columns:minmax(0,1fr)}}
 .lvtw .lv b{white-space:nowrap}
@@ -409,7 +411,8 @@ body.kid .paper-b{font-size:17px}
     <button class="kidbtn" id="modeBtn">顯示更多功能</button>
     <button class="kidbtn" id="kidBtn" aria-pressed="false" title="批改語氣更簡單、更鼓勵，字體放大，不自動計時">孩子模式</button>
     <nav class="tabs" role="tablist" aria-label="檢視">
-      <button id="tab-practice" role="tab" aria-selected="true">練習</button>
+      <button id="tab-practice" role="tab" aria-selected="true">課綱練習</button>
+      <button id="tab-cam" role="tab" aria-selected="false">劍橋英文</button>
       <button id="tab-history" role="tab" aria-selected="false">我的紀錄<span class="count" id="histCount"></span></button>
     </nav>
   </div>
@@ -418,15 +421,14 @@ body.kid .paper-b{font-size:17px}
 <main class="wrap">
   <section id="view-practice">
     <div class="skills" id="subjects" role="tablist" aria-label="科目">
-      <button role="tab" data-subj="english" aria-selected="true">英文</button>
-      <button role="tab" data-subj="chinese" aria-selected="false">國文</button>
+      <button role="tab" data-subj="chinese" aria-selected="true">國文</button>
+      <button role="tab" data-subj="school" aria-selected="false">英文</button>
       <button role="tab" data-subj="math" aria-selected="false">數學</button>
     </div>
-    <div class="skills subskills" id="skills" role="tablist" aria-label="英文練習項目">
+    <div class="skills" id="skills" role="tablist" aria-label="劍橋英文練習項目" hidden>
       <button role="tab" data-skill="writing" aria-selected="true">寫作</button>
       <button role="tab" data-skill="reading" aria-selected="false">閱讀</button>
       <button role="tab" data-skill="listening" aria-selected="false">聽力</button>
-      <button role="tab" data-skill="school" aria-selected="false" title="依台灣國小、國中年級出題">學校英文</button>
     </div>
     <h2 class="steph only-simple"><i>1</i><span id="stepLv">選級數</span></h2>
     <div class="levels" id="levels" role="group" aria-label="選擇級數"></div>
@@ -547,7 +549,7 @@ body.kid .paper-b{font-size:17px}
   </section>
 
   <p class="foot" id="footEn">題目為仿照劍橋考試形式自行編寫的練習題。官方樣題與評分標準請見 <a href="https://www.cambridgeenglish.org/exams-and-tests/" target="_blank" rel="noopener">cambridgeenglish.org</a>。AI 評分僅供練習參考，不代表正式成績。</p>
-  <p class="foot" id="footTw" hidden>國文、數學和學校英文題目依台灣國小、國中課程（108 課綱）的程度自行編寫，僅供練習。AI 出的題目和批改僅供參考，有疑問請和老師、家長一起確認。</p>
+  <p class="foot" id="footTw" hidden>國文、英文、數學題目依台灣國小、國中課程（108 課綱）的程度自行編寫，僅供練習。AI 出的題目和批改僅供參考，有疑問請和老師、家長一起確認。</p>
 </main>
 <div class="toast" id="toast" hidden></div>
 
@@ -1168,13 +1170,20 @@ const state = { level:"B2", taskId:"b2-1a", guideTab:"structure", attemptId:null
 let lastWords = null, litPrev = null, prevLv = null, badgesChecked = false;
 let kid = store.get("cw.kid", false);
 let simple = store.get("cw.simple", true);
-state.skill = ["writing","reading","listening","school","chinese","math"].includes(store.get("cw.skill", "")) ? store.get("cw.skill", "") : "writing";
+const CAM = ["writing","reading","listening"], TW = ["chinese","school","math"];
+const pageOf = s => CAM.includes(s) ? "cam" : "tw";
+const camSkill = () => { const v = store.get("cw.camSkill", store.get("cw.enSkill", "writing")); return CAM.includes(v) ? v : "writing"; };
+const twSkill = () => { const v = store.get("cw.twSkill", "chinese"); return TW.includes(v) ? v : "chinese"; };
+const rememberSkill = s => store.set(pageOf(s) === "cam" ? "cw.camSkill" : "cw.twSkill", s);
+state.skill = CAM.concat(TW).includes(store.get("cw.skill", "")) ? store.get("cw.skill", "") : "chinese";
+try { if (location.hash === "#cambridge" && pageOf(state.skill) !== "cam") state.skill = camSkill(); } catch {}
+let view = "practice";
 state.grade = store.get("cw.grade", "") === "JH" ? "J1" : GRADES.some(g => g.k === store.get("cw.grade", "")) ? store.get("cw.grade", "") : "G3";
 const isSubj = (s = state.skill) => s === "chinese" || s === "math" || s === "school";
 const subjOf = s => s === "chinese" || s === "math" ? s : "english";
 const curLv = () => isSubj() ? state.grade : state.level;
 const gradeOf = k => GRADES.find(g => g.k === k) || (k === "JH" ? {k, name:"國中", short:"國中"} : undefined);
-const skillLabel = s => s === "school" ? "學校英文" : s === "chinese" ? "國文" : s === "math" ? "數學" : s === "reading" ? "英文閱讀" : s === "listening" ? "英文聽力" : "英文寫作";
+const skillLabel = s => s === "school" ? "英文" : s === "chinese" ? "國文" : s === "math" ? "數學" : s === "reading" ? "劍橋閱讀" : s === "listening" ? "劍橋聽力" : "劍橋寫作";
 const KID_NOTE = "The learner is a child. Write every explanation in short, simple, warm Traditional Chinese that a 10-year-old can understand. Praise effort first, avoid grammar jargon (explain with a tiny example instead), and keep English suggestions simple.";
 const timer = { spent:0, running:false, h:null };
 let custom = store.get("cw.custom", {prompt:"", type:"essay", min:140, max:190});
@@ -1584,7 +1593,8 @@ function saveAttempt(silent){
   return saveChain;
 }
 function openAttempt(a){
-  persistWork(); timerPause();
+  persistWork(); timerPause(); resetComp();
+  state.skill = "writing"; store.set("cw.skill", "writing"); rememberSkill("writing");
   state.level = a.level;
   if (a.taskId === "custom") { custom = {prompt:a.customPrompt || "", type:a.type, min:a.min, max:a.max}; store.set("cw.custom", custom); }
   if (a.genTask && !TASKS.some(t => t.id === a.taskId)) TASKS.push(Object.assign({}, a.genTask, {gen:true}));
@@ -2122,16 +2132,19 @@ ${JSON.stringify({title:ex.title, text:ex.text || "", questions:ex.questions.sli
 }
 function renderSkill(){
   const w = state.skill === "writing", subj = subjOf(state.skill), S = isSubj();
-  document.querySelectorAll("#subjects [data-subj]").forEach(b => b.setAttribute("aria-selected", b.dataset.subj === subj));
+  const cam = pageOf(state.skill) === "cam";
+  document.querySelectorAll("#subjects [data-subj]").forEach(b => b.setAttribute("aria-selected", b.dataset.subj === state.skill));
+  $("#subjects").hidden = cam;
   document.querySelectorAll("#skills [data-skill]").forEach(b => b.setAttribute("aria-selected", b.dataset.skill === state.skill));
-  $("#skills").hidden = subj !== "english";
+  $("#skills").hidden = !cam;
   document.querySelector("#view-practice .grid").hidden = !w;
   $("#compView").hidden = w;
   $("#daily").hidden = !w;
   $("#stepLv").textContent = S ? "選年級" : "選級數";
   $("#levels").setAttribute("aria-label", S ? "選擇年級" : "選擇級數");
   $("#brandEy").textContent = S ? SUBJ[state.skill].eyebrow : "Cambridge English · " + (state.skill === "reading" ? "Reading" : state.skill === "listening" ? "Listening" : "Writing");
-  $("#brandH").textContent = S ? SUBJ[state.skill].h1 : "劍橋寫作練習室";
+  $("#brandH").textContent = S ? SUBJ[state.skill].h1 : "劍橋英文練習室";
+  syncTabs();
   $("#footEn").hidden = S; $("#footTw").hidden = !S;
   if (!w) renderComp();
 }
@@ -2139,12 +2152,20 @@ function selectSkill(s){
   if (s === state.skill) return;
   persistWork(); timerPause(); resetComp();
   state.skill = s; store.set("cw.skill", s);
-  if (subjOf(s) === "english") store.set("cw.enSkill", s);
+  rememberSkill(s);
   renderSkill(); renderLevels();
 }
-function selectSubject(subj){
-  const en = store.get("cw.enSkill", "writing");
-  selectSkill(subj === "english" ? (["writing","reading","listening","school"].includes(en) ? en : "writing") : subj);
+function selectSubject(subj){ selectSkill(subj); }
+function goPage(p){
+  if (pageOf(state.skill) !== p) selectSkill(p === "cam" ? camSkill() : twSkill());
+  showTab("practice"); scrollTo({top:0});
+}
+function syncTabs(){
+  const cam = pageOf(state.skill) === "cam", pr = view === "practice";
+  $("#tab-practice").setAttribute("aria-selected", pr && !cam); $("#tab-cam").setAttribute("aria-selected", pr && cam); $("#tab-history").setAttribute("aria-selected", !pr);
+  document.body.classList.toggle("cam", cam);
+  document.title = cam ? "劍橋英文練習室" : "國文・英文・數學練習室";
+  if (pr) try { history.replaceState(null, "", cam ? "#cambridge" : location.pathname + location.search); } catch {}
 }
 function selectGrade(k){
   if (k === state.grade) return;
@@ -2156,7 +2177,7 @@ function openComp(a){
   persistWork(); timerPause();
   const c = COMP.find(x => x.id === a.taskId), lv = c ? c.level : a.level === "JH" ? "J1" : a.level;
   if (isSubj(a.skill)) { state.grade = lv; store.set("cw.grade", lv); } else state.level = a.level;
-  if (subjOf(a.skill) === "english") store.set("cw.enSkill", a.skill);
+  rememberSkill(a.skill);
   state.skill = a.skill; store.set("cw.skill", a.skill);
   store.set(compKey(), a.taskId); resetComp();
   showTab("practice"); renderAll(); scrollTo({top:0});
@@ -2164,8 +2185,9 @@ function openComp(a){
 
 /* ---------- tabs and top-level render ---------- */
 function showTab(tab){
-  $("#view-practice").hidden = tab !== "practice"; $("#view-history").hidden = tab !== "history";
-  $("#tab-practice").setAttribute("aria-selected", tab === "practice"); $("#tab-history").setAttribute("aria-selected", tab === "history");
+  view = tab === "history" ? "history" : "practice";
+  $("#view-practice").hidden = view !== "practice"; $("#view-history").hidden = view !== "history";
+  syncTabs();
 }
 function renderAll(){ renderSkill(); renderLevels(); renderDaily(); renderPlayer(); renderTaskList(); renderPaper(); renderGuide(); renderMeter(); renderTimer(); renderSaveStatus(); renderScores(); renderFeedback(); }
 function selectTask(id){
@@ -2303,7 +2325,8 @@ $("#fbBody").addEventListener("click", e => {
   li.scrollIntoView({block:"center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1400);
 });
-$("#tab-practice").addEventListener("click", () => showTab("practice"));
+$("#tab-practice").addEventListener("click", () => goPage("tw"));
+$("#tab-cam").addEventListener("click", () => goPage("cam"));
 $("#tab-history").addEventListener("click", () => { persistWork(); showTab("history"); });
 $("#rows").addEventListener("click", e => {
   const o = e.target.closest("[data-open]");

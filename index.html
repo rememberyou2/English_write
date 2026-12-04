@@ -119,6 +119,10 @@ body:has(#zoom:not([hidden])) .mascot,body:has(#login:not([hidden])) .mascot{dis
 .tbtn small{font-size:11.5px;color:var(--muted)}
 .tbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
 .tbtn.genbtn{border-style:dashed;border-color:var(--accent);color:var(--accent)}
+.bookpick label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
+.bookpick select{font:inherit;font-size:14px;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;width:100%;min-width:0}
+.bkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.bknote{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
 .tbtn.genbtn:disabled{opacity:.6}
 .tbtn .done{width:6px;height:6px;border-radius:50%;background:var(--ok);align-self:center}
 
@@ -1308,6 +1312,59 @@ const SUBJ = {
   school:{zh:"英文", en:"English", eyebrow:"學校英文 · 依 108 課綱", h1:"英文練習室", info:"依 108 課綱英語文的程度出題：字彙、文法和閱讀。國小三年級開始正式上英文，一、二年級是入門題；國三有會考題型。"},
   math:{zh:"數學", en:"Math", eyebrow:"數學 · 計算與應用題", h1:"數學練習室", info:"依 108 課綱數學的程度出題：選擇題、填數字和應用題。交卷後每一題都有解說。"},
 };
+/* 115 學年度課本單元（只有單元名稱）。數學取自均一教育平台依各版本整理的單元；國語文和英語取自彰化縣各校公開的 115 學年度課程計畫。 */
+const BOOKS = {
+  G4:{
+    chinese:{
+      "康軒":{up:["水陸小高手","放學後","我的籃球夢","永遠的馬偕","假如給我三天光明","攀登生命的高峰","美味的一堂課","建築界的長頸鹿","請到我的家鄉來","奇幻旋律","兔子先生等等我","老鞋匠和小精靈"],
+        down:["一束鮮花","心動不如行動","選拔動物之星","米食飄香","讀書報告——藍色小洋裝","我愛鹿港","未來的模樣","動物老師的智慧","向太空出發","小青蛙想看海","窗前的月光","如來佛的手掌心"]},
+      "南一":{up:["窗口邊的臺灣欒樹","奶奶","充滿希望的五味屋","玉山之歌","高舉臺灣之光","臺灣的驕傲","到此「藝」遊","四季的頭髮","阿白觀察記","老鼠嫁女兒","豆粥婆婆","戴斗笠的地藏"],
+        down:["火旁龍慶元宵","看戲","舞吧！小飛魚","蝶之生","活出生命奇蹟","走過就知道","不一樣的母親花","屋頂上的小貓","用一公斤愛嘉明湖","想像與發明","小事物大驚奇","九蛙傳奇"]},
+      "翰林":{up:["美麗島","請到我的家鄉來","鏡頭下的家鄉","飛行夢","月光下","又遠又近的月亮","松鼠先生的麵包","平凡的大俠","王子折箭","海中的熱帶雨林","美食島","寧靜的音樂會"],
+        down:["稻間鴨","綠色魔法學校","石虎兄妹","阿里棒棒","快樂兒童日","阿公的祕密","棒球英雄夢","夢幻全壘打","單車遊日月潭","孫悟空三借芭蕉扇","最後一片葉子","閱讀課"]},
+    },
+    math:{
+      "康軒":{up:["一億以內的數","整數的乘法","角度","整數的除法","公里","三角形","小數","整數四則計算","分數","統計圖"],
+        down:["多位數的乘與除","四邊形","概數","數量規律","小數乘法","周長與面積","等值分數","簡化計算","時間的計算","立方公分"]},
+      "南一":{up:["一億以內的數","乘法","角度","除法","三角形","分數","數量關係","整數四則","小數","長度"],
+        down:["多位數的乘與除","四邊形","分數的加減和整數倍","概數","統計圖表","小數乘以整數","周長與面積","等值分數","時間的加減","立方公分"]},
+      "翰林":{up:["一億以內的數","乘法","角度","假分數與帶分數","公里","除法","三角形與全等","兩步驟問題與併式","二位小數","統計圖表"],
+        down:["概數","四則運算","垂直、平行與四邊形","分數（一）","形體的大小","小數乘法","周長與面積","分數（二）","時間的計算","規律"]},
+    },
+    school:{
+      "康軒 Wonder World":{up:["The Big Wind","Going Back Home","Be Honest","Earthquake Drill"],down:["A Dollhouse for Jello","A Video Call from Boka","Let’s Have Lunch!","At the Zoo"]},
+      "翰林":{up:["Starter","How’s the Weather?","Are You Thirsty?","What Are These?","Do You Want Some Pizza?"],down:["What Time Is It?","What Are You Doing?","Where Are You?","Where’s My Hat?"]},
+      "何嘉仁 Super Fun":{up:["Family","Jobs","Rooms & Location","Animals"],down:["Toys","Positions","Time","Food"]},
+    },
+  },
+  J1:{
+    chinese:{
+      "康軒":{up:["夏夜","生之歌選","吃冰的滋味","語文天地：標點符號使用法","差不多先生傳","論語選","那默默的一群","兒時記趣","紙船印象","下雨天，真好","鬧元宵"],
+        down:["樹","早發白帝城","山居秋暝","聞官軍收河南河北","四種讀書的方法","語文天地：文字構造介紹","聲音鐘","今夜看螢去","謝天","另一個春天"]},
+    },
+    math:{
+      "康軒":{up:["整數的運算","分數的運算","一元一次方程式"],down:["二元一次聯立方程式","直角坐標與二元一次方程式的圖形","比與比例式","一元一次不等式","統計","生活中的幾何"]},
+      "南一":{up:["整數運算與科學記號","因數分解與分數運算","一元一次方程式"],down:["二元一次聯立方程式","平面直角坐標系","比例","一元一次不等式","統計圖表與資料分析","生活中的幾何圖形"]},
+      "翰林":{up:["數與數線","標準分解式與分數運算","一元一次方程式"],down:["二元一次聯立方程式","直角坐標與二元一次方程式的圖形","比例","一元一次不等式","統計圖表與統計數據","線對稱與三視圖"]},
+    },
+    school:{
+      "康軒":{up:["Get Ready","Who’s That Young Man?","What Are These?","Let’s Get Some Ideas from RoomGPT","I Can Listen to Their Songs Again and Again","What Are You Doing?","Are There Any Shelves Outside the Door?"],
+        down:["Alan Plays Basketball Every Day","How Often Do You Clean Your Room?","What’s the Date Today?","How Much Cake Do You Want?","You Helped Me a Lot","They Got Lots of People Together and Cleaned Up Bali’s Beaches"]},
+      "翰林":{up:["Starter Unit","Who’s That Handsome Boy?","Where Are My Pencils?","Open the Magic Door","What Time Is the Concert?","What’s the Date?","There Are Some Elephants Over There"],
+        down:["What Do You Do in Your Free Time?","How Often Do You Go to the Library?","Which Painting Do You Like?","How Much Flour Do You Need?","There Was a Lot of Trash in the Sea","I Took a Trip to India Last Month"]},
+    },
+  },
+};
+const booksFor = (grade = state.grade, skill = state.skill) => BOOKS[grade]?.[skill] || null;
+const bookKey = (grade = state.grade, skill = state.skill) => `cw.book.${grade}.${skill}`;
+/* 現在的版本、學期、單元。學期預設看月份：8 月到 1 月是上學期。 */
+function bookSel(grade = state.grade, skill = state.skill){
+  const bk = booksFor(grade, skill); if (!bk) return null;
+  const s = store.get(bookKey(grade, skill), {}) || {}, m = new Date().getMonth() + 1;
+  const pub = bk[s.pub] ? s.pub : Object.keys(bk)[0], sem = s.sem === "up" || s.sem === "down" ? s.sem : (m >= 8 || m === 1 ? "up" : "down");
+  const units = bk[pub][sem] || [], u = Number.isInteger(s.u) && s.u >= 0 && s.u < units.length ? s.u : -1;
+  return {pub, sem, units, u, unit:u >= 0 ? units[u] : ""};
+}
 const MC = (q, options, answer, explain) => ({q, options, answer, explain});
 const NUM = (q, answer, unit, explain) => ({kind:"num", q, answer, unit, explain});
 const SENT = (q, must, explain) => ({kind:"sent", q, must, explain});
@@ -2592,12 +2649,31 @@ function isRight(q, i){
   if (q.kind === "word") return [].concat(q.answer).some(x => normWord(x) === normWord(a)) && normWord(a) !== "";
   return a === q.answer;
 }
+function bookPicker(){
+  const b = bookSel(); if (!b) return "";
+  const bk = booksFor(), opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
+  return `<div class="tgroup bookpick"><span class="eyebrow">課本單元 · 115 學年度</span>
+    <div class="bkrow"><label>版本<select id="bkPub">${Object.keys(bk).map(k => opt(k, k, k === b.pub)).join("")}</select></label>
+    <label>學期<select id="bkSem">${opt("up", "上學期", b.sem === "up")}${opt("down", "下學期", b.sem === "down")}</select></label></div>
+    <label class="bkunit">單元<select id="bkUnit">${opt(-1, "不指定，綜合練習", b.u < 0)}${b.units.map((t, i) => opt(i, `${i + 1}. ${t}`, i === b.u)).join("")}</select></label>
+    <p class="bknote">${b.u >= 0 ? "按下面的「請 AI 出一份新的」，就會照這個單元出題。" : "選一個單元，AI 就會照課本的進度出題。"}</p></div>`;
+}
+function bookChange(e){
+  const t = e.target; if (!t.matches("#bkPub,#bkSem,#bkUnit")) return;
+  const b = bookSel(), s = {pub:b.pub, sem:b.sem, u:b.u};
+  if (t.id === "bkPub") { s.pub = t.value; s.u = -1; }
+  if (t.id === "bkSem") { s.sem = t.value; s.u = -1; }
+  if (t.id === "bkUnit") s.u = +t.value;
+  store.set(bookKey(), s); renderComp();
+  const el = $("#" + t.id); if (el) el.focus();
+}
 function renderComp(){
   const list = compList(), cur = currentComp(), L = state.skill === "listening", S = isSubj(), sj = SUBJ[state.skill];
   const done = new Set(attempts.filter(a => a.skill === state.skill).map(a => a.taskId));
   const btn = c => `<button class="tbtn" data-comp="${c.id}" aria-pressed="${c === cur}">${done.has(c.id) ? '<i class="done" title="已有紀錄"></i>' : ""}${esc(c.title)}${S && c.part ? `<small>${esc(c.part)}</small>` : ""}</button>`;
   $("#compCount").textContent = `${list.length} 份`;
   $("#compList").innerHTML = `<div class="tgroup"><span class="eyebrow">${S ? skillLabel(state.skill) + " · " + gradeOf(state.grade).name : (L ? "聽力" : "閱讀") + "練習"}</span><div class="tlist">${list.filter(c => !c.gen).map(btn).join("")}</div></div>`
+    + (S ? bookPicker() : "")
     + `<div class="tgroup"><span class="eyebrow">AI 出的新題目</span><div class="tlist">${list.filter(c => c.gen).map(btn).join("")}<button class="tbtn genbtn" id="compGenBtn"${compBusy ? " disabled" : ""}>${compBusy ? "出題中，請稍候…" : "請 AI 出一份新的"}</button></div></div>`;
   if (!cur) { $("#compMain").innerHTML = ""; return; }
   const letters = "ABCD", n = cur.questions.length, firstTF = cur.questions.findIndex(q => q.tfng);
@@ -2743,9 +2819,12 @@ async function genSubj(){
   const pick = kinds[Math.floor(Math.random() * kinds.length)], reading = pick.startsWith("閱讀");
   const titles = COMP.filter(c => c.skill === skill && c.level === grade).map(c => c.title);
   const ex = COMP.find(c => c.skill === skill && c.level === grade && !c.gen && (M || !!c.text === reading)) || COMP.find(c => c.skill === skill && c.level === grade);
-  const subjName = M ? "數學" : E ? "英語文" : "國語文", nOpt = E && g.jh ? 4 : 3;
+  const subjName = M ? "數學" : E ? "英語文" : "國語文", nOpt = E && g.jh ? 4 : 3, bk = bookSel(grade, skill), unit = bk && bk.u >= 0 ? bk.unit : "";
+  const semName = bk ? (bk.sem === "up" ? "上學期" : "下學期") : "";
+  const bookLine = unit ? `
+這份練習要配合 115 學年度${bk.pub}版${g.name}${semName}的課本單元「${unit}」（第 ${bk.u + 1} 單元）。題目只考這個單元和之前學過的內容，難度要符合課本進度。${M ? "" : E ? "主題、單字和句型要對應這一課；單元名稱就是這一課的主題或主要句型。" : "只借用這一課的主題和會學到的語文知識（生字詞、修辭、文體、寫作手法）。課文受著作權保護，不要引用或改寫課文原文，短文要自己原創。"}` : "";
   const prompt = `你是台灣的${E ? "英語" : subjName}老師，依照十二年國教（108 課綱）「${g.name}」的學習內容和難度，出一份新的${subjName}練習卷。題型：${pick}。
-題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。
+題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。${bookLine}
 ${E ? `英文要符合這個年級學過的單字和句型（國小三年級才開始正式上英文，一、二年級只用最基本的單字）。題目和選項可以用英文；國小的題目可以加上中文說明。說明、hint 和 explain 用繁體中文（臺灣用語）。` : `全部使用繁體中文和臺灣的用語（例如「公分」「打八折」「注音符號」）。`}題目要清楚、只有一個正確答案，難度符合${g.name}，不要超出這個年級學過的範圍。${grade === "J3" ? "國三請參考國中教育會考的題型和難度（情境題、題組、圖表或公告判讀）。" : ""}
 ${E ? (reading ? `寫一篇適合${g.name}的英文短文（${g.jh ? "80 到 150 字，可以是文章、書信、公告或海報" : "40 到 80 字"}），放在 text。再出 4 題 ${nOpt} 個選項的選擇題（kind 為 "mc"）考內容理解，最後 1 題是填空（kind 為 "word"，answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列）。`
  : `出 4 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考字彙和文法；再出 1 題填空（kind 為 "word"），answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列。text 留空字串。`)
@@ -2771,7 +2850,7 @@ ${JSON.stringify({title:ex.title, text:ex.text || "", questions:ex.questions.sli
       return options.length >= 2 && answer >= 0 && answer < options.length ? {...out, options, answer} : null;
     }).filter(q => q && q.q);
     if (questions.length < 3 || (reading && !str(r?.text))) throw {code:"invalid_json"};
-    const item = {id:`gc-${skill}-${grade}-${Date.now().toString(36)}`, gen:true, skill, level:grade, title:str(r.title).slice(0, 40) || "新的練習", part:M ? (pick.startsWith("應用") ? "應用題" : "計算") : E ? (reading ? "閱讀" : "字彙文法") : reading ? "閱讀測驗" : "字詞",
+    const item = {id:`gc-${skill}-${grade}-${Date.now().toString(36)}`, gen:true, skill, level:grade, title:str(r.title).slice(0, 40) || "新的練習", ...(unit ? {book:`${bk.pub} ${semName} ${unit}`} : {}), part:unit ? unit.slice(0, 14) : M ? (pick.startsWith("應用") ? "應用題" : "計算") : E ? (reading ? "閱讀" : "字彙文法") : reading ? "閱讀測驗" : "字詞",
       hint:str(r.hint).slice(0, 120) || (M ? MC_HINT : E ? (reading ? SCR_HINT : SC_HINT) : reading ? ZR_HINT : ZW_HINT), questions, ...(reading ? {text:str(r.text)} : {})};
     const saved = store.get(compGenKey(skill, grade), []).concat(item);
     while (saved.length > 10) { const old = saved.shift(), i = COMP.findIndex(c => c.id === old.id); if (i >= 0) COMP.splice(i, 1); }
@@ -3466,6 +3545,7 @@ $("#compMain").addEventListener("keydown", e => {
   const ins = [...document.querySelectorAll("#compMain [data-qi]")], next = ins[ins.indexOf(e.target) + 1];
   if (next) next.focus(); else e.target.blur();
 });
+$("#compList").addEventListener("change", bookChange);
 $("#compList").addEventListener("click", e => {
   if (e.target.closest("#compGenBtn")) { genComp(); return; }
   const b = e.target.closest("[data-comp]"); if (b) selectComp(b.dataset.comp);

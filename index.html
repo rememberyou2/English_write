@@ -2945,7 +2945,7 @@ function boardReq(c, query, init = {}, table = "scores"){
   const h = {apikey:c.key, "Content-Type":"application/json"};
   if (!c.key.startsWith("sb_")) h.Authorization = "Bearer " + c.key;
   return fetch(c.url.replace(/\/+$/, "") + "/rest/v1/" + table + query, {...init, headers:{...h, ...(init.headers || {})}})
-    .catch(() => { throw new Error("連不上排行榜資料庫，請檢查網路或 Project URL。"); })
+    .catch(() => { throw new Error("連不上排行榜資料庫。如果網路正常，可能是 Supabase 專案被暫停了，請家長登入 supabase.com 按「Restore project」恢復。"); })
     .then(async r => {
       if (r.ok) return r;
       const e = new Error(r.status === 401 || r.status === 403 ? "排行榜金鑰無效，請檢查 publishable key。" : r.status === 404 ? `找不到 ${table} 資料表，請先在 Supabase 執行設定用的 SQL。` : r.status === 409 ? "這筆紀錄已經存在。" : `排行榜資料庫回應錯誤（${r.status}）。`);

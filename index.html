@@ -119,6 +119,17 @@ body:has(#zoom:not([hidden])) .mascot,body:has(#login:not([hidden])) .mascot{dis
 .tbtn small{font-size:11.5px;color:var(--muted)}
 .tbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
 .tbtn.genbtn{border-style:dashed;border-color:var(--accent);color:var(--accent)}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 4px}
+#pWho{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);max-width:45%}
+.prow .t{min-width:0}
+.prow .pwrong{grid-column:1/-1;margin-top:-2px}
+.rows .pwrong li{display:list-item;padding:0;border:0;margin:0 0 10px}
+.pwrong summary{cursor:pointer;color:var(--pen);font-size:13.5px}
+.pwrong ol{margin:6px 0 0;padding-left:18px;font-size:14px}
+.pwrong li{margin:0 0 8px}
+.pwrong p{margin:2px 0;overflow-wrap:anywhere}
+.pwrong .qq{color:var(--muted)}
+@media (max-width:520px){.pstats{gap:6px;padding:10px 12px 2px}.pstats .stat b{font-size:20px}}
 .bookpick label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
 .bookpick select{font:inherit;font-size:14px;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;width:100%;min-width:0}
 .bkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
@@ -704,6 +715,10 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
       <div class="panel">
         <div class="panel-h"><h2>分數紀錄 <span class="eyebrow" id="bN"></span></h2></div>
         <ul class="rows" id="bRows"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>國英數練習紀錄 <span class="eyebrow" id="pN"></span></h2><select id="pWho" aria-label="看誰的紀錄" hidden></select></div>
+        <div id="pBody"></div>
       </div>
     </div>
   </section>
@@ -2754,12 +2769,13 @@ async function compSubmit(){
   comp.done = true; comp.fresh = true;
   const right = cur.questions.filter((q, i) => isRight(q, i)).length, xp = compXP(right, n);
   rewardEarn(5 + (right === n ? 5 : 0), `c-${cur.id}-${dayKey(Date.now())}`.slice(0, 80), `${skillLabel(state.skill)}：${cur.title}`, cur.level);
+  practiceSubmit(cur, right, n);
   renderComp();
   $("#compMain").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
   if (right / n >= .6) setTimeout(() => confetti(), 400);
   if (dbState === "ready") {
     const now = Date.now();
-    col.doc().set({skill:state.skill, level:cur.level, taskId:cur.id, taskTitle:cur.title, part:cur.part, type:state.skill, score:right, outOf:n, xp, words:0, total:null, scores:null, createdAt:now, updatedAt:now, ...(cur.gen ? {genComp:cur} : {})})
+    col.doc().set({skill:state.skill, level:cur.level, taskId:cur.id, taskTitle:cur.title, part:cur.part, type:state.skill, score:right, outOf:n, xp, words:0, total:null, scores:null, answers:{...comp.answers}, marks:{...comp.marks}, createdAt:now, updatedAt:now, ...(cur.gen ? {genComp:cur} : {})})
       .then(() => toast(`答對 ${right} / ${n} · +${xp} XP`, "gold"))
       .catch(e => toast(e?.code === "quota_exceeded" ? "紀錄空間已滿，請先刪除幾篇舊作品" : "儲存失敗，請再試一次"));
   }
@@ -2918,10 +2934,33 @@ function openComp(a){
   rememberSkill(a.skill);
   state.skill = a.skill; store.set("cw.skill", a.skill);
   store.set(compKey(), a.taskId); resetComp();
+  if (a.answers && COMP.some(x => x.id === a.taskId)) {
+    comp.answers = {...a.answers}; comp.marks = {...(a.marks || {})}; comp.done = true;
+    toast(`這是 ${fmtDate(a.updatedAt)} 的作答紀錄，按「再做一次」可以重新寫`);
+  }
   showTab("practice"); renderAll(); scrollTo({top:0});
 }
 
 /* ---------- family leaderboard: AI-marked writing scores shared through a small Supabase table (GitHub Pages only) ---------- */
+/* 國英數 practice results, so a parent can follow them from another device */
+const PRAC_SQL = `create table practice (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  room text not null check (char_length(room) between 1 and 40),
+  name text not null check (char_length(name) between 1 and 20),
+  subject text not null check (subject in ('chinese', 'school', 'math')),
+  grade text not null check (char_length(grade) <= 10),
+  title text not null check (char_length(title) <= 80),
+  unit text check (char_length(unit) <= 40),
+  score integer not null check (score between 0 and 100),
+  out_of integer not null check (out_of between 1 and 100),
+  wrong jsonb not null default '[]'::jsonb check (pg_column_size(wrong) <= 12000),
+  ref text not null check (char_length(ref) <= 80),
+  unique (room, name, ref)
+);
+alter table practice enable row level security;
+create policy "read practice" on practice for select to anon using (true);
+create policy "add practice" on practice for insert to anon with check (true);`;
 const BOARD_SQL = `create table scores (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
@@ -2935,7 +2974,8 @@ const BOARD_SQL = `create table scores (
 );
 alter table scores enable row level security;
 create policy "read scores" on scores for select to anon using (true);
-create policy "add scores" on scores for insert to anon with check (true);`;
+create policy "add scores" on scores for insert to anon with check (true);
+${PRAC_SQL}`;
 const board = {rows:[], state:"idle", error:"", exam:"cambridge", mode:"avg"};
 // this site's own Supabase project; the publishable key is meant to be public, and access is limited by the table's RLS policies
 const BOARD_DEFAULT = {url:"https://fcpcbjhhbdwyxgcrkuvv.supabase.co", key:"sb_publishable_JJVhGX6iCmyaaG7w9yVEOQ_Et9yNGHu"};
@@ -2961,6 +3001,7 @@ async function boardLoad(){
     board.rows = await r.json(); board.state = "ready";
   } catch (e) { board.state = "error"; board.error = e.message; }
   renderBoard();
+  if (board.state === "ready") pracLoad(); else { prac.state = "error"; prac.error = board.error; renderPractice(); }
 }
 const boardSent = () => new Set(store.get("cw.board.sent", []));
 function boardSubmit(t, total){
@@ -2973,6 +3014,64 @@ function boardSubmit(t, total){
     board.rows.unshift({...row, created_at:new Date().toISOString()});
     toast("分數已送到排行榜", "gold"); renderBoard();
   }).catch(e => toast(e.message));
+}
+const prac = {rows:[], state:"idle", error:"", missing:false, who:""};
+function pracAnsText(q, a){
+  if (a == null || String(a).trim() === "") return "（沒作答）";
+  return q.kind === "num" || q.kind === "word" || q.kind === "sent" ? String(a).trim() : q.options?.[a] ?? String(a);
+}
+function practiceSubmit(cur, right, n){
+  if (!STANDALONE || !boardReady() || !isSubj(cur.skill)) return;
+  const c = boardConf(), cut = (v, k) => String(v ?? "").slice(0, k);
+  const wrong = cur.questions.map((q, i) => [q, i]).filter(([q, i]) => !isRight(q, i)).slice(0, 20).map(([q, i]) => ({
+    n:i + 1, q:cut(q.q, 120), a:cut(pracAnsText(q, comp.answers[i]), 80),
+    r:cut(q.kind === "sent" ? comp.marks[i]?.fix || "" : q.kind === "num" || q.kind === "word" ? fmtAns(q) : q.options?.[q.answer], 80),
+  }));
+  const row = {room:c.room, name:c.name, subject:cur.skill, grade:cut(cur.level, 10), title:cut(cur.title, 80), unit:cut(cur.part, 40) || null,
+    score:right, out_of:n, wrong, ref:cut(`${cur.id}-${Date.now().toString(36)}`, 80)};
+  boardReq(c, "", {method:"POST", headers:{Prefer:"return=minimal"}, body:JSON.stringify(row)}, "practice").then(() => {
+    prac.missing = false; prac.rows.unshift({...row, created_at:new Date().toISOString()}); renderPractice();
+  }).catch(e => { if (e.status === 404) { prac.missing = true; renderPractice(); } });
+}
+async function pracLoad(){
+  if (!STANDALONE || !boardReady()) { renderPractice(); return; }
+  const c = boardConf();
+  prac.state = "loading"; renderPractice();
+  try {
+    const r = await boardReq(c, `?room=eq.${encodeURIComponent(c.room)}&select=created_at,name,subject,grade,title,unit,score,out_of,wrong&order=created_at.desc&limit=1000`, {}, "practice");
+    prac.rows = await r.json(); prac.state = "ready"; prac.missing = false;
+  } catch (e) { prac.state = "error"; prac.error = e.message; prac.missing = e.status === 404; }
+  renderPractice();
+}
+function renderPractice(){
+  const box = $("#pBody"); if (!STANDALONE || !box) return;
+  const msg = h => `<p class="status" style="margin:0;padding:14px 16px">${h}</p>`, sel = $("#pWho");
+  if (!boardReady()) { box.innerHTML = msg("設定好排行榜的暱稱和房間代碼後，這裡會列出全家做過的國文、英文、數學練習。"); sel.hidden = true; $("#pN").textContent = ""; return; }
+  if (prac.missing) {
+    sel.hidden = true; $("#pN").textContent = "";
+    box.innerHTML = `<div style="padding:14px 16px"><p class="status" style="margin:0 0 8px">要讓家長在別的裝置看到國英數紀錄，需要在 Supabase 多建一個資料表（只要做一次）：到 Supabase 左側的「SQL Editor」，貼上下面這段，按「Run」。</p><pre class="sql">${esc(PRAC_SQL)}</pre><div class="api-acts"><button class="btn primary" id="pCopySql">複製 SQL</button><button class="btn" id="pRetry">建好了，重新整理</button></div></div>`;
+    return;
+  }
+  if (prac.state === "loading" && !prac.rows.length) { box.innerHTML = msg("載入中……"); return; }
+  if (prac.state === "error") { box.innerHTML = `<p class="err-msg" style="margin:0;padding:14px 16px">${esc(prac.error)}</p>`; return; }
+  const names = [...new Set(prac.rows.map(r => r.name))];
+  if (prac.who && !names.includes(prac.who)) prac.who = "";
+  sel.hidden = names.length < 2;
+  sel.innerHTML = `<option value="">全部的人</option>` + names.map(n => `<option value="${esc(n)}"${n === prac.who ? " selected" : ""}>${esc(n)}</option>`).join("");
+  const rows = prac.rows.filter(r => !prac.who || r.name === prac.who);
+  $("#pN").textContent = rows.length ? `${rows.length} 份` : "";
+  if (!rows.length) { box.innerHTML = msg(`房間「${esc(boardConf().room)}」還沒有國英數的練習紀錄。到「課綱練習」做完一份按「交卷」，就會出現在這裡。`); return; }
+  const pct = (a, b) => Math.round(a / b * 100);
+  const stats = ["chinese", "school", "math"].map(s => {
+    const rs = rows.filter(r => r.subject === s), sc = rs.reduce((x, r) => x + r.score, 0), of = rs.reduce((x, r) => x + r.out_of, 0);
+    return `<div class="stat"><b>${rs.length ? pct(sc, of) + "<small style=\"font-size:14px;color:var(--muted)\"> %</small>" : "—"}</b><span>${skillLabel(s)} · ${rs.length} 份${rs.length ? " · 答對率" : ""}</span></div>`;
+  }).join("");
+  const item = r => {
+    const w = Array.isArray(r.wrong) ? r.wrong : [], g = gradeOf(r.grade)?.name || r.grade;
+    const det = w.length ? `<details class="pwrong"><summary>看錯的 ${w.length} 題</summary><ol>${w.map(x => `<li><p class="qq">第 ${+x.n || "?"} 題：${esc(x.q)}</p><p>寫的答案：<span class="pen">${esc(x.a)}</span>${x.r ? `　正確答案：<b>${esc(x.r)}</b>` : ""}</p></li>`).join("")}</ol></details>` : "";
+    return `<li class="prow"><span class="lvtag">${esc(skillLabel(r.subject))}</span><div class="t"><b>${esc(r.name)} · ${esc(r.title)}</b><small>${fmtDate(Date.parse(r.created_at))} · ${esc(g)}${r.unit ? " · " + esc(r.unit) : ""}</small></div><div class="acts"><span class="pill ${r.score / r.out_of >= .6 ? "ok" : "warn"}">答對 ${r.score}/${r.out_of}</span></div>${det}</li>`;
+  };
+  box.innerHTML = `<div class="pstats">${stats}</div><ul class="rows">${rows.slice(0, 200).map(item).join("")}</ul>`;
 }
 function boardFillForm(){ const c = boardConf(); $("#bName").value = c.name; $("#bRoom").value = c.room; $("#bCode").value = c.code; $("#bUrl").value = c.url; $("#bKey").value = c.key; $("#bDb").open = !c.url || !c.key; }
 function boardOpenSetup(){ boardFillForm(); $("#boardSetup").hidden = false; $("#bState").textContent = ""; $((boardConf().name ? "#bRoom" : "#bName")).focus(); }
@@ -3615,6 +3714,8 @@ $("#rwMsg").addEventListener("click", e => { if (e.target.closest("#rwToBoard"))
 $("#rwParentBtn").addEventListener("click", () => { rw.parentOpen = !rw.parentOpen; if (!rw.parentOpen) { rw.unlocked = false; rw.edit = null; } renderRewardParent(); });
 $("#rwParent").addEventListener("click", async e => {
   const t = e.target;
+  if (t.closest("#pCopySql")) { navigator.clipboard?.writeText(PRAC_SQL).then(() => toast("已複製 SQL"), () => toast("無法複製，請手動選取")); return; }
+  if (t.closest("#pRetry")) { pracLoad(); return; }
   if (t.closest("#rwCopySql")) { navigator.clipboard?.writeText(REWARD_SQL).then(() => toast("已複製 SQL"), () => toast("無法複製，請手動選取")); return; }
   if (t.closest("#rwRetry")) { rw.state = "loading"; rewardsLoad(); return; }
   if (t.closest("#rwUnlock")) {
@@ -3658,6 +3759,7 @@ document.querySelector(".board-h").addEventListener("click", e => {
   const b = e.target.closest("[data-bexam]"); if (b) { board.exam = b.dataset.bexam; renderBoard(); }
   const m = e.target.closest("[data-bmode]"); if (m) { board.mode = m.dataset.bmode; renderBoard(); }
 });
+$("#pWho").addEventListener("change", e => { prac.who = e.target.value; renderPractice(); });
 $("#bCopySql").addEventListener("click", () => navigator.clipboard?.writeText(BOARD_SQL).then(() => toast("已複製 SQL"), () => toast("無法複製，請手動選取")));
 $("#bSave").addEventListener("click", () => {
   const v = id => $(id).value.trim(), url = v("#bUrl").replace(/\/+$/, ""), name = v("#bName").slice(0, 20), room = v("#bRoom").slice(0, 40);

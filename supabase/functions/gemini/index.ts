@@ -13,6 +13,7 @@
 const ORIGINS = ["https://rememberyou2.github.io"];
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const MAX_PROMPT = 60000;
+const THINK = ["low"]; // the site asks for "low" on easy work so marking comes back faster
 
 function fail(status: number, code: string, message: string, cors: Record<string, string>) {
   return new Response(JSON.stringify({ error: { status: code, message } }), {
@@ -50,18 +51,22 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) return fail(500, "FAMILY_NO_KEY", "GEMINI_API_KEY is not set.", cors);
 
-  let body: { prompt?: unknown; model?: unknown };
+  let body: { prompt?: unknown; model?: unknown; think?: unknown };
   try { body = await req.json(); } catch { return fail(400, "FAMILY_BAD_REQUEST", "Invalid JSON.", cors); }
   const prompt = typeof body.prompt === "string" ? body.prompt : "";
   if (!prompt || prompt.length > MAX_PROMPT) return fail(400, "FAMILY_BAD_REQUEST", "Invalid prompt.", cors);
   const model = MODELS.includes(body.model as string) ? (body.model as string) : MODELS[0];
+  const think = THINK.includes(body.think as string) ? (body.think as string) : "";
 
   const upstream = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
     {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }),
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        ...(think ? { generationConfig: { thinkingConfig: { thinkingLevel: think } } } : {}),
+      }),
       signal: req.signal,
     },
   );

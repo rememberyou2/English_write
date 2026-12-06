@@ -2139,7 +2139,7 @@ Reply with ONLY one JSON object of this exact shape:
 "next_steps":["3 concrete things to practise next"]}
 Include up to ${kidish ? 6 : 12} corrections (real errors only, most important first) and up to ${kidish ? 3 : 5} upgrades.`;
   try {
-    const r = await ai.json(prompt, { signal: fbRun.ctl.signal, modelTier: "default" });
+    const r = await ai.json(prompt, { signal: fbRun.ctl.signal, modelTier: "default", think: thinkLv(t.level) });
     if (!r || typeof r !== "object" || !r.scores) throw {code:"invalid_json"};
     const clamp = v => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(scoreMax(t.level), n)) : null; };
     const arr = v => Array.isArray(v) ? v : [];
@@ -2202,7 +2202,7 @@ After the answer, write a line containing only "---", then a heading line "## �
   $("#assistBody").innerHTML = `<div class="thinking"><span class="dot"></span><span>Claude 思考中……</span></div>`;
   $("#assist").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"nearest"});
   try {
-    const r = await ai(prompt, { signal: ctl.signal, modelTier: "default", ...(STANDALONE ? {apiEffort: "low"} : {}), onText: ({text}) => { $("#assistBody").innerHTML = md(text); } });
+    const r = await ai(prompt, { signal: ctl.signal, modelTier: "default", think: thinkLv(t.level), ...(STANDALONE ? {apiEffort: "low"} : {}), onText: ({text}) => { $("#assistBody").innerHTML = md(text); } });
     $("#assistBody").innerHTML = md(r.text) + (r.truncated ? `<p class="status">回覆被截斷。</p>` : "");
   } catch (e) {
     if (e?.code === "cancelled") { if (asRun.ctl === ctl) $("#assistBody").innerHTML = e.text ? md(e.text) : `<p class="status">已停止。</p>`; }
@@ -2239,7 +2239,7 @@ This is Academic Task 1, so the task needs a chart. Put a line containing only "
 Reply with only a JSON object: {"title": "short English title", "part": "the exam part, e.g. Part 2, or Practice", "prompt": "the full task text", "min": number of words, "max": number of words, "hint": "one short sentence in Traditional Chinese (繁體中文) telling the learner what to do"${pref === "chart" ? ', "chart": {...}' : ""}}`;
   genBusy = true; renderTaskList();
   try {
-    const r = await ai.json(prompt, {modelTier:"default", cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
+    const r = await ai.json(prompt, {modelTier:"default", think:thinkLv(level), cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
     const str = v => typeof v === "string" ? v.trim() : "";
     let text = str(r?.prompt);
     const chart = pref === "chart" ? normChart(r?.chart) : null;
@@ -2474,14 +2474,20 @@ function localDb(){
   };
   return c;
 }
-async function callGemini(prompt, opts, {provider, key, model}){
+/* Gemini thinks less on easy work so marking comes back faster; maths and B2+ / IELTS keep the default */
+const thinkLv = level => ["PA1", "A1", "FLY"].includes(level) ? "low" : undefined;
+async function callGemini(prompt, opts, conf){
+  try { return await callGeminiOnce(prompt, opts, conf); }
+  catch (e) { if (opts.think && e?.code === "invalid_request") return callGeminiOnce(prompt, {...opts, think:undefined}, conf); throw e; }
+}
+async function callGeminiOnce(prompt, opts, {provider, key, model}){
   // the family relay (a Supabase Edge Function) keeps the key server-side and streams Gemini's reply back unchanged
   const fam = provider === "family", bc = boardConf();
   if (fam && !bc.room) throw {code:"no_room", message:"no room"};
   if (fam && !bc.code) throw {code:"no_code", message:"no family code"};
   const req = fam
-    ? [bc.url.replace(/\/+$/, "") + "/functions/v1/gemini", {"content-type":"application/json", apikey:bc.key, "x-family-room":bc.room, "x-family-code":bc.code}, {prompt, model}]
-    : [`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {"content-type":"application/json", "x-goog-api-key":key}, {contents:[{role:"user", parts:[{text:prompt}]}]}];
+    ? [bc.url.replace(/\/+$/, "") + "/functions/v1/gemini", {"content-type":"application/json", apikey:bc.key, "x-family-room":bc.room, "x-family-code":bc.code}, {prompt, model, ...(opts.think ? {think:opts.think} : {})}]
+    : [`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {"content-type":"application/json", "x-goog-api-key":key}, {contents:[{role:"user", parts:[{text:prompt}]}], ...(opts.think ? {generationConfig:{thinkingConfig:{thinkingLevel:opts.think}}} : {})}];
   let res;
   try { res = await fetch(req[0], {method:"POST", headers:req[1], body:JSON.stringify(req[2]), signal:opts.signal}); }
   catch (e) { throw {code: e?.name === "AbortError" ? "cancelled" : "network", message:String(e)}; }
@@ -2745,7 +2751,7 @@ async function markSentences(cur, items){
 ${items.map(([q, i], k) => `${k + 1}. 題目：${q.q}\n   學生的句子：${String(comp.answers[i]).trim()}`).join("\n")}
 
 請只回覆一個 JSON 物件，依照題號順序：{"results": [{"ok": true 或 false, "comment": "一句講評", "fix": "如果有錯，寫出修改後的句子；正確就留空字串"}]}`;
-  const r = await ai.json(prompt, {modelTier:"default", cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
+  const r = await ai.json(prompt, {modelTier:"default", think:"low", cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
   const str = v => typeof v === "string" ? v.trim() : "";
   const res = Array.isArray(r?.results) ? r.results : [];
   items.forEach(([q, i], k) => { const x = res[k]; if (x && typeof x.ok === "boolean") comp.marks[i] = {ok:x.ok, comment:str(x.comment).slice(0, 200), fix:x.ok ? "" : str(x.fix).slice(0, 200), by:"ai"}; });
@@ -2802,7 +2808,7 @@ FIRST QUESTION: ${JSON.stringify(ex.questions[0])}
 Reply with only a JSON object: {"title": "short English title", "text": "the ${L ? "script" : "reading text"}", "questions": [{"q": "question", "options": ["option", "..."], "answer": index of the correct option starting at 0, "explain": "one short sentence in Traditional Chinese (繁體中文) saying why this is the answer"}]}`;
   compBusy = true; renderComp();
   try {
-    const r = await ai.json(prompt, {modelTier:"default", cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
+    const r = await ai.json(prompt, {modelTier:"default", think:thinkLv(level), cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
     const str = v => typeof v === "string" ? v.trim() : "";
     const questions = (Array.isArray(r?.questions) ? r.questions : []).map(q => ({
       q: str(q?.q), options: (Array.isArray(q?.options) ? q.options : []).map(str).filter(Boolean).slice(0, 4),
@@ -2855,7 +2861,7 @@ ${JSON.stringify({title:ex.title, text:ex.text || "", questions:ex.questions.sli
 請只回覆一個 JSON 物件：{"title": "簡短的標題", "hint": "一句話告訴學生怎麼作答", "text": "短文（沒有就留空字串）", "questions": [{"kind": "mc", "q": "題目", "options": ["選項", "選項", "選項"], "answer": 正確選項的索引（從 0 開始）, "explain": "解說"}, {"kind": "num", "q": "題目", "answer": "數字", "unit": "單位（沒有就留空）", "explain": "解說"}, ${E ? '{"kind": "word", "q": "題目", "answer": "英文答案", "explain": "解說"}' : '{"kind": "sent", "q": "題目", "must": ["詞語"], "explain": "例句"}'}]}`;
   compBusy = true; renderComp();
   try {
-    const r = await ai.json(prompt, {modelTier:"default", cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
+    const r = await ai.json(prompt, {modelTier:"default", think:skill === "math" ? undefined : "low", cache:false, ...(STANDALONE ? {apiEffort:"low"} : {})});
     const str = v => typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "";
     const questions = (Array.isArray(r?.questions) ? r.questions : []).map(q => {
       const kind = ["num","sent","word"].includes(q?.kind) ? q.kind : "mc", out = {q:str(q?.q), explain:str(q?.explain).slice(0, 240)};

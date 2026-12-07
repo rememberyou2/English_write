@@ -1377,8 +1377,11 @@ function bookSel(grade = state.grade, skill = state.skill){
   const bk = booksFor(grade, skill); if (!bk) return null;
   const s = store.get(bookKey(grade, skill), {}) || {}, m = new Date().getMonth() + 1;
   const pub = bk[s.pub] ? s.pub : Object.keys(bk)[0], sem = s.sem === "up" || s.sem === "down" ? s.sem : (m >= 8 || m === 1 ? "up" : "down");
-  const units = bk[pub][sem] || [], u = Number.isInteger(s.u) && s.u >= 0 && s.u < units.length ? s.u : -1;
-  return {pub, sem, units, u, unit:u >= 0 ? units[u] : ""};
+  const units = bk[pub][sem] || [], ok = v => Number.isInteger(v) && v >= 0 && v < units.length;
+  // a range of units, like a 段考 covering 第 1 到第 9 課; older saves kept one unit in s.u
+  const u = ok(s.u) ? s.u : -1, to = u < 0 ? -1 : ok(s.to) && s.to >= u ? s.to : u;
+  const unit = u < 0 ? "" : to > u ? `第 ${u + 1}–${to + 1} 單元` : units[u];
+  return {pub, sem, units, u, to, unit, list:u < 0 ? [] : units.slice(u, to + 1)};
 }
 const MC = (q, options, answer, explain) => ({q, options, answer, explain});
 const NUM = (q, answer, unit, explain) => ({kind:"num", q, answer, unit, explain});
@@ -2676,15 +2679,17 @@ function bookPicker(){
   return `<div class="tgroup bookpick"><span class="eyebrow">課本單元 · 115 學年度</span>
     <div class="bkrow"><label>版本<select id="bkPub">${Object.keys(bk).map(k => opt(k, k, k === b.pub)).join("")}</select></label>
     <label>學期<select id="bkSem">${opt("up", "上學期", b.sem === "up")}${opt("down", "下學期", b.sem === "down")}</select></label></div>
-    <label class="bkunit">單元<select id="bkUnit">${opt(-1, "不指定，綜合練習", b.u < 0)}${b.units.map((t, i) => opt(i, `${i + 1}. ${t}`, i === b.u)).join("")}</select></label>
-    <p class="bknote">${b.u >= 0 ? "按下面的「請 AI 出一份新的」，就會照這個單元出題。" : "選一個單元，AI 就會照課本的進度出題。"}</p></div>`;
+    <div class="bkrow"><label>從<select id="bkUnit">${opt(-1, "不指定，綜合練習", b.u < 0)}${b.units.map((t, i) => opt(i, `${i + 1}. ${t}`, i === b.u)).join("")}</select></label>
+    <label>到<select id="bkTo"${b.u < 0 ? " disabled" : ""}>${b.u < 0 ? opt(-1, "—", true) : b.units.map((t, i) => i < b.u ? "" : opt(i, `${i + 1}. ${t}`, i === b.to)).join("")}</select></label></div>
+    <p class="bknote">${b.u < 0 ? "選要考的單元，AI 就會照課本的進度出題。" : b.to > b.u ? `會從第 ${b.u + 1} 到第 ${b.to + 1} 單元平均出題，像段考一樣。按下面的「請 AI 出一份新的」。` : "只考這一個單元。想考好幾課，就在「到」選最後一課。按下面的「請 AI 出一份新的」。"}</p></div>`;
 }
 function bookChange(e){
-  const t = e.target; if (!t.matches("#bkPub,#bkSem,#bkUnit")) return;
-  const b = bookSel(), s = {pub:b.pub, sem:b.sem, u:b.u};
-  if (t.id === "bkPub") { s.pub = t.value; s.u = -1; }
-  if (t.id === "bkSem") { s.sem = t.value; s.u = -1; }
-  if (t.id === "bkUnit") s.u = +t.value;
+  const t = e.target; if (!t.matches("#bkPub,#bkSem,#bkUnit,#bkTo")) return;
+  const b = bookSel(), s = {pub:b.pub, sem:b.sem, u:b.u, to:b.to};
+  if (t.id === "bkPub") { s.pub = t.value; s.u = s.to = -1; }
+  if (t.id === "bkSem") { s.sem = t.value; s.u = s.to = -1; }
+  if (t.id === "bkUnit") { s.u = +t.value; s.to = Math.max(s.u, s.to); }
+  if (t.id === "bkTo") s.to = +t.value;
   store.set(bookKey(), s); renderComp();
   const el = $("#" + t.id); if (el) el.focus();
 }
@@ -2841,10 +2846,10 @@ async function genSubj(){
   const pick = kinds[Math.floor(Math.random() * kinds.length)], reading = pick.startsWith("閱讀");
   const titles = COMP.filter(c => c.skill === skill && c.level === grade).map(c => c.title);
   const ex = COMP.find(c => c.skill === skill && c.level === grade && !c.gen && (M || !!c.text === reading)) || COMP.find(c => c.skill === skill && c.level === grade);
-  const subjName = M ? "數學" : E ? "英語文" : "國語文", nOpt = E && g.jh ? 4 : 3, bk = bookSel(grade, skill), unit = bk && bk.u >= 0 ? bk.unit : "";
+  const subjName = M ? "數學" : E ? "英語文" : "國語文", nOpt = E && g.jh ? 4 : 3, bk = bookSel(grade, skill), unit = bk && bk.u >= 0 ? bk.unit : "", multi = !!unit && bk.to > bk.u;
   const semName = bk ? (bk.sem === "up" ? "上學期" : "下學期") : "";
   const bookLine = unit ? `
-這份練習要配合 115 學年度${bk.pub}版${g.name}${semName}的課本單元「${unit}」（第 ${bk.u + 1} 單元）。題目只考這個單元和之前學過的內容，難度要符合課本進度。${M ? "" : E ? "主題、單字和句型要對應這一課；單元名稱就是這一課的主題或主要句型。" : "只借用這一課的主題和會學到的語文知識（生字詞、修辭、文體、寫作手法）。課文受著作權保護，不要引用或改寫課文原文，短文要自己原創。"}` : "";
+這份練習要配合 115 學年度${bk.pub}版${g.name}${semName}${multi ? `的課本第 ${bk.u + 1} 到第 ${bk.to + 1} 單元：${bk.list.map((t, i) => `${bk.u + i + 1}.「${t}」`).join("、")}。這是一次段考的範圍，題目要平均分配到這幾個單元，不要集中在同一課；只考這些單元和之前學過的內容，難度要符合課本進度。` : `的課本單元「${unit}」（第 ${bk.u + 1} 單元）。題目只考這個單元和之前學過的內容，難度要符合課本進度。`}${M ? "" : E ? "主題、單字和句型要對應" + (multi ? "這幾課" : "這一課") + "；單元名稱就是那一課的主題或主要句型。" : "只借用" + (multi ? "這幾課" : "這一課") + "的主題和會學到的語文知識（生字詞、修辭、文體、寫作手法）。課文受著作權保護，不要引用或改寫課文原文，短文要自己原創。"}` : "";
   const prompt = `你是台灣的${E ? "英語" : subjName}老師，依照十二年國教（108 課綱）「${g.name}」的學習內容和難度，出一份新的${subjName}練習卷。題型：${pick}。
 題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。${bookLine}
 ${E ? `英文要符合這個年級學過的單字和句型（國小三年級才開始正式上英文，一、二年級只用最基本的單字）。題目和選項可以用英文；國小的題目可以加上中文說明。說明、hint 和 explain 用繁體中文（臺灣用語）。` : `全部使用繁體中文和臺灣的用語（例如「公分」「打八折」「注音符號」）。`}題目要清楚、只有一個正確答案，難度符合${g.name}，不要超出這個年級學過的範圍。${grade === "J3" ? "國三請參考國中教育會考的題型和難度（情境題、題組、圖表或公告判讀）。" : ""}

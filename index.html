@@ -2801,16 +2801,6 @@ ${S && cur.skill === "math" ? "數學題請多用 numberline、bars、fraction�
     return steps;
   }
 }
-/* after 交卷: get the wrong questions' animations ready in the background, one at a time (free quotas limit requests per minute) */
-async function animPrefetch(cur){
-  if (!ai || (STANDALONE && !apiConf().key)) return;
-  const wrong = cur.questions.map((q, i) => i).filter(i => !isRight(cur.questions[i], i)).slice(0, 8);
-  for (const i of wrong) {
-    if (currentComp()?.id !== cur.id || !comp.done) return;
-    try { await animGen(cur, i); }
-    catch (e) { if (e?.code !== "invalid_json") return; }
-  }
-}
 /* keep only well-formed, small pictures; anything else falls back to no picture */
 function animClean(v){
   if (!v || typeof v !== "object") return null;
@@ -3004,7 +2994,6 @@ async function compSubmit(){
   rewardEarn(5 + (right === n ? 5 : 0), `c-${cur.id}-${dayKey(Date.now())}`.slice(0, 80), `${skillLabel(state.skill)}：${cur.title}`, cur.level);
   practiceSubmit(cur, right, n);
   renderComp();
-  animPrefetch(cur);
   $("#compMain").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
   if (right / n >= .6) setTimeout(() => confetti(), 400);
   if (dbState === "ready") {

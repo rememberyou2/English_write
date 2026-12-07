@@ -2741,9 +2741,32 @@ async function animOpen(i){
   animStop();
   const key = animKey(cur, i), cache = store.get(ANIM_CACHE, {});
   if (cache[key]) { anim = {cid:cur.id, i, state:"ready", steps:cache[key], k:0}; renderComp(); animFocus(); return; }
-  if (needKey()) return;
-  if (!ai) { toast(aiState === "off" ? "此檢視無法使用 AI" : "正在連線 AI，請稍候再按一次"); return; }
+  if (!animJobs.has(key)) {
+    if (needKey()) return;
+    if (!ai) { toast(aiState === "off" ? "此檢視無法使用 AI" : "正在連線 AI，請稍候再按一次"); return; }
+  }
   const me = anim = {cid:cur.id, i, state:"loading", steps:[], k:0}; renderComp(); animFocus();
+  try {
+    const steps = await animGen(cur, i);
+    if (anim !== me) return;
+    me.state = "ready"; me.steps = steps;
+  } catch (e) {
+    if (anim !== me) return;
+    me.state = "error"; me.err = e?.code === "invalid_json" ? "AI 這次沒有寫好解說，請再按一次。" : aiMsg(e);
+  }
+  animRender();
+}
+/* one request per question+answer: a click while the background job runs waits for the same job */
+const animJobs = new Map();
+function animGen(cur, i){
+  const q = cur.questions[i], key = animKey(cur, i), hit = store.get(ANIM_CACHE, {})[key];
+  if (hit) return Promise.resolve(hit);
+  if (animJobs.has(key)) return animJobs.get(key);
+  const job = animAsk(cur, i, q, key).finally(() => animJobs.delete(key));
+  animJobs.set(key, job);
+  return job;
+}
+async function animAsk(cur, i, q, key){
   const S = isSubj(cur.skill), g = S ? gradeOf(cur.level)?.name || "" : levelOf(cur.level)?.exam || "";
   const subj = S ? skillLabel(cur.skill) : (cur.skill === "listening" ? "英文聽力" : "英文閱讀");
   const passage = cur.text ? String(cur.text).slice(0, 1800) : "";
@@ -2767,20 +2790,26 @@ ${q.explain ? `參考解說：${q.explain}\n` : ""}
 ${S && cur.skill === "math" ? "數學題請多用 numberline、bars、fraction、grid、groups 把數量畫出來。" : passage ? "閱讀題請用 quote 指出文章裡的線索。" : ""}最後一步用 compare 對照學生的答案和正確答案，並說一句記住的訣竅。
 
 只回覆一個 JSON 物件：{"steps":[{"say":"…","visual":{…}}]}`;
-  try {
+  {
     const r = await ai.json(prompt, {modelTier:"default", cache:false, ...(cur.skill === "math" ? {} : {think:"low"}), ...(STANDALONE ? {apiEffort:"low"} : {})});
     const steps = (Array.isArray(r?.steps) ? r.steps : []).slice(0, 7).map(x => ({say:String(x?.say ?? "").trim().slice(0, 160), visual:animClean(x?.visual)})).filter(x => x.say);
     if (steps.length < 2) throw {code:"invalid_json"};
     const c = store.get(ANIM_CACHE, {}), keys = Object.keys(c); c[key] = steps;
     while (keys.length >= 40) delete c[keys.shift()];
     store.set(ANIM_CACHE, c);
-    if (anim !== me) return;
-    me.state = "ready"; me.steps = steps;
-  } catch (e) {
-    if (anim !== me) return;
-    me.state = "error"; me.err = e?.code === "invalid_json" ? "AI 這次沒有寫好解說，請再按一次。" : aiMsg(e);
+    const b = $(`#compMain [data-anim="${i}"]`); if (b && currentComp()?.id === cur.id) b.textContent = "看動畫解說 ✓ 已準備好";
+    return steps;
   }
-  animRender();
+}
+/* after 交卷: get the wrong questions' animations ready in the background, one at a time (free quotas limit requests per minute) */
+async function animPrefetch(cur){
+  if (!ai || (STANDALONE && !apiConf().key)) return;
+  const wrong = cur.questions.map((q, i) => i).filter(i => !isRight(cur.questions[i], i)).slice(0, 8);
+  for (const i of wrong) {
+    if (currentComp()?.id !== cur.id || !comp.done) return;
+    try { await animGen(cur, i); }
+    catch (e) { if (e?.code !== "invalid_json") return; }
+  }
 }
 /* keep only well-formed, small pictures; anything else falls back to no picture */
 function animClean(v){
@@ -2919,7 +2948,7 @@ function renderComp(){
       }).join("")}</div>`;
     }
     const tfHead = i === firstTF ? `<div class="tf-help"><b>是非題：True / False / Not Given</b><span>判斷每一句和文章的關係。<b>True</b>＝文章有寫，意思一樣；<b>False</b>＝文章寫的剛好相反；<b>Not Given</b>＝文章沒有提到，無法判斷。不要用自己的常識猜，只看文章！</span></div>` : "";
-    if (comp.done && !ok) after += anim && anim.cid === cur.id && anim.i === i ? animHtml() : `<button class="ibtn animbtn" data-anim="${i}">看動畫解說</button>`;
+    if (comp.done && !ok) after += anim && anim.cid === cur.id && anim.i === i ? animHtml() : `<button class="ibtn animbtn" data-anim="${i}">${store.get(ANIM_CACHE, {})[animKey(cur, i)] ? "看動畫解說 ✓ 已準備好" : "看動畫解說"}</button>`;
     if (comp.done && q.explain) after += `<p class="why">${q.kind === "sent" ? "<b>例句：</b>" : S ? "<b>解說：</b>" : ""}${esc(q.kind === "sent" ? q.explain.replace(/^例句[:：]\s*/, "") : q.explain)}</p>`;
     return `<li>${tfHead}<p class="qq">${esc(q.q)}${mark}</p>${body}${after}</li>`;
   }).join("");
@@ -2975,6 +3004,7 @@ async function compSubmit(){
   rewardEarn(5 + (right === n ? 5 : 0), `c-${cur.id}-${dayKey(Date.now())}`.slice(0, 80), `${skillLabel(state.skill)}：${cur.title}`, cur.level);
   practiceSubmit(cur, right, n);
   renderComp();
+  animPrefetch(cur);
   $("#compMain").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
   if (right / n >= .6) setTimeout(() => confetti(), 400);
   if (dbState === "ready") {

@@ -2517,8 +2517,22 @@ function localDb(){
 /* Gemini thinks less on easy work so marking comes back faster; maths and B2+ / IELTS keep the default */
 const thinkLv = level => ["PA1", "A1", "FLY"].includes(level) ? "low" : undefined;
 async function callGemini(prompt, opts, conf){
+  try { return await callGeminiThink(prompt, opts, conf); }
+  catch (e) { if (opts.think && e?.code === "invalid_request") return callGeminiThink(prompt, {...opts, think:undefined}, conf); throw e; }
+}
+/* the free tier gives Gemini 3.8 Flash only 20 requests a day but Flash-Lite 500: when Flash runs out, switch to Flash-Lite until Google resets the quota (midnight Pacific ≈ 08:00 UTC) */
+const LITE_MODEL = "gemini-3.5-flash-lite", LITE_UNTIL = "cw.ai.liteUntil";
+function nextQuotaReset(){ const d = new Date(); d.setUTCHours(8, 0, 0, 0); if (d <= new Date()) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); }
+async function callGeminiThink(prompt, opts, conf){
+  if (conf.model === LITE_MODEL) return callGeminiOnce(prompt, opts, conf);
+  const lite = {...conf, model:LITE_MODEL};
+  if (store.get(LITE_UNTIL, 0) > Date.now()) return callGeminiOnce(prompt, opts, lite);
   try { return await callGeminiOnce(prompt, opts, conf); }
-  catch (e) { if (opts.think && e?.code === "invalid_request") return callGeminiOnce(prompt, {...opts, think:undefined}, conf); throw e; }
+  catch (e) {
+    if (e?.code !== "free_quota") throw e;
+    if (e.perDay) { store.set(LITE_UNTIL, nextQuotaReset()); toast("Gemini 3.8 Flash 今天的免費次數用完了，先自動改用 Flash-Lite（每天 500 次），明天會換回來"); }
+    return callGeminiOnce(prompt, opts, lite);
+  }
 }
 async function callGeminiOnce(prompt, opts, {provider, key, model}){
   // the family relay (a Supabase Edge Function) keeps the key server-side and streams Gemini's reply back unchanged
@@ -2533,10 +2547,10 @@ async function callGeminiOnce(prompt, opts, {provider, key, model}){
   catch (e) { throw {code: e?.name === "AbortError" ? "cancelled" : "network", message:String(e)}; }
   if (!res.ok) {
     let err = {}; try { err = (await res.json())?.error || {}; } catch {}
-    const s = res.status, m = err.message || "";
+    const s = res.status, m = err.message || "", perDay = s === 429 && /per ?day|daily/i.test(JSON.stringify(err));
     if (fam && (s === 404 && !err.status || s === 401)) throw {code: s === 401 ? "family_jwt" : "family_missing", message:m};
     if (fam && /^FAMILY_/.test(err.status || "")) throw {code: {FAMILY_ROOM:"family_room", FAMILY_NO_KEY:"family_no_key", FAMILY_CODE:"family_code", FAMILY_NO_CODE:"family_no_code"}[err.status] || "family_denied", message:m};
-    throw {code: /api key/i.test(m) || s === 401 || s === 403 ? (fam ? "family_bad_key" : "bad_key") : s === 429 ? "free_quota" : s === 404 ? "bad_model" : s === 400 ? "invalid_request" : "upstream_error", message:m};
+    throw {code: /api key/i.test(m) || s === 401 || s === 403 ? (fam ? "family_bad_key" : "bad_key") : s === 429 ? "free_quota" : s === 404 ? "bad_model" : s === 400 ? "invalid_request" : "upstream_error", message:m, perDay};
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = "", text = "", stop = null;

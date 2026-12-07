@@ -130,6 +130,42 @@ body:has(#zoom:not([hidden])) .mascot,body:has(#login:not([hidden])) .mascot{dis
 .pwrong p{margin:2px 0;overflow-wrap:anywhere}
 .pwrong .qq{color:var(--muted)}
 @media (max-width:520px){.pstats{gap:6px;padding:10px 12px 2px}.pstats .stat b{font-size:20px}}
+.anim{margin:10px 0 4px;border:1px solid var(--rule);border-radius:10px;background:var(--desk);overflow:hidden;font-family:var(--f-ui)}
+.anim-h{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.anim-h b{color:var(--accent);font-weight:600}
+.anim-stage{padding:12px;min-height:120px;display:flex;align-items:center;justify-content:center}
+.anim-stage svg{width:100%;max-width:440px;height:auto;display:block;overflow:visible}
+.anim-say{margin:0;padding:10px 14px 12px;font-size:15.5px;line-height:1.7;color:var(--ink);animation:anFade .5s ease both}
+.anim-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 12px 12px}
+.anim-ctl .sp{flex:1}
+.anim-ctl .btn{padding:7px 12px;font-size:14px}
+.anim-dots{display:flex;gap:4px}
+.anim-dots i{width:7px;height:7px;border-radius:50%;background:var(--rule)}
+.anim-dots i.on{background:var(--accent)}
+.anim-wait{padding:18px 14px;color:var(--muted);font-size:14px}
+.an-t{fill:var(--ink);font-family:var(--f-ui)}
+.an-m{fill:var(--muted);font-family:var(--f-ui)}
+.an-acc{fill:var(--accent);font-family:var(--f-ui)}
+.an-ax{stroke:var(--ink);stroke-width:2;fill:none}
+.an-in{opacity:0;animation:anFade .45s ease both}
+.an-draw{stroke-dasharray:var(--len,600);stroke-dashoffset:var(--len,600);animation:anDraw .8s ease forwards}
+.an-grow{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:anGrow .7s cubic-bezier(.2,.8,.3,1) forwards}
+.an-pop{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:anPop .35s cubic-bezier(.3,1.6,.5,1) forwards}
+.an-quote{font-size:15.5px;line-height:1.9;margin:0;padding:4px 6px;color:var(--ink)}
+.an-quote mark{background:linear-gradient(var(--hi),var(--hi)) no-repeat left/0 100%;color:inherit;padding:1px 2px;border-radius:3px;animation:anSweep .9s .3s ease forwards}
+.an-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.an-card{border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.6;opacity:0;animation:anUp .5s ease forwards;overflow-wrap:anywhere}
+.an-card small{display:block;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.an-card.no{background:var(--pen-soft);color:var(--pen)}
+.an-card.yes{background:var(--ok-soft);color:var(--ok);animation-delay:.35s}
+@keyframes anFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes anUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes anDraw{to{stroke-dashoffset:0}}
+@keyframes anGrow{to{transform:scaleX(1)}}
+@keyframes anPop{to{transform:scale(1)}}
+@keyframes anSweep{to{background-size:100% 100%}}
+@media (prefers-reduced-motion: reduce){.anim *{animation-duration:.01s!important;animation-delay:0s!important}}
+@media (max-width:520px){.an-cmp{grid-template-columns:1fr}.anim-ctl .btn{padding:7px 10px}}
 .bookpick label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
 .bookpick select{font:inherit;font-size:14px;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;width:100%;min-width:0}
 .bkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
@@ -407,6 +443,7 @@ html{overflow-x:hidden;overflow-x:clip}
 .sentin.wrong{border-color:var(--pen)}
 .qs .why b{color:var(--ink);font-weight:600}
 .qs .why .pen{color:var(--pen)}
+.qs .animbtn{margin:8px 0 2px;color:var(--accent);border-color:var(--accent)}
 .checking{display:flex;align-items:center;gap:10px}
 .cgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:20px;align-items:start;padding-block:16px 48px}
 @media (max-width:980px){.cgrid{grid-template-columns:minmax(0,1fr)}}
@@ -2614,13 +2651,13 @@ async function importBackup(file){
 
 /* ---------- reading and listening practice ---------- */
 const TTS = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-let comp = {answers:{}, marks:{}, done:false, fresh:false, confirm:false, checking:false}, compBusy = false, ttsOn = false, ttsPlays = 0, ttsRate = 0.9;
+let anim = null, comp = {answers:{}, marks:{}, done:false, fresh:false, confirm:false, checking:false}, compBusy = false, ttsOn = false, ttsPlays = 0, ttsRate = 0.9;
 const compKey = () => `cw.comp.${state.skill}.${curLv()}`;
 const compGenKey = (skill, level) => `cw.compgen.${skill}.${level}`;
 const compList = () => COMP.filter(c => c.skill === state.skill && c.level === curLv());
 function currentComp(){ const list = compList(), id = store.get(compKey(), null); return list.find(c => c.id === id) || list[0]; }
 const compXP = (right, n) => right * 5 + (right === n ? 10 : 0);
-function resetComp(){ ttsStop(); ttsPlays = 0; comp = {answers:{}, marks:{}, done:false, fresh:false, confirm:false, checking:false}; }
+function resetComp(){ ttsStop(); ttsPlays = 0; anim = null; comp = {answers:{}, marks:{}, done:false, fresh:false, confirm:false, checking:false}; }
 function ttsVoices(){
   const vs = TTS ? speechSynthesis.getVoices() : [];
   const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang)), en = vs.filter(v => /^en/i.test(v.lang) && !gb.includes(v));
@@ -2693,6 +2730,161 @@ function bookChange(e){
   store.set(bookKey(), s); renderComp();
   const el = $("#" + t.id); if (el) el.focus();
 }
+/* ---------- 動畫解說: for a wrong answer, AI writes a short step-by-step explanation and each step gets an animated picture ---------- */
+const ANIM_CACHE = "cw.anim";
+const animKey = (cur, i) => `${cur.id}:${i}:${String(comp.answers[i] ?? "")}`.slice(0, 120);
+function animAnsText(q, a){ return pracAnsText(q, a); }
+function animRight(q, i){ return q.kind === "sent" ? (comp.marks[i]?.fix || (q.explain || "").replace(/^例句[:：]\s*/, "")) : q.kind === "num" || q.kind === "word" ? fmtAns(q) : q.options?.[q.answer] ?? ""; }
+async function animOpen(i){
+  const cur = currentComp(), q = cur?.questions[i]; if (!q) return;
+  if (anim && anim.cid === cur.id && anim.i === i) { anim = null; animStop(); renderComp(); return; }
+  animStop();
+  const key = animKey(cur, i), cache = store.get(ANIM_CACHE, {});
+  if (cache[key]) { anim = {cid:cur.id, i, state:"ready", steps:cache[key], k:0}; renderComp(); animFocus(); return; }
+  if (needKey()) return;
+  if (!ai) { toast(aiState === "off" ? "此檢視無法使用 AI" : "正在連線 AI，請稍候再按一次"); return; }
+  const me = anim = {cid:cur.id, i, state:"loading", steps:[], k:0}; renderComp(); animFocus();
+  const S = isSubj(cur.skill), g = S ? gradeOf(cur.level)?.name || "" : levelOf(cur.level)?.exam || "";
+  const subj = S ? skillLabel(cur.skill) : (cur.skill === "listening" ? "英文聽力" : "英文閱讀");
+  const passage = cur.text ? String(cur.text).slice(0, 1800) : "";
+  const prompt = `你是很會用圖解說的台灣${S ? g : ""}老師。學生剛剛做${subj}練習${S ? "" : `（${g}）`}，這一題答錯了。請把正確的想法拆成 3 到 6 個小步驟，像動畫一樣一步一步講給${S ? g : "小"}學生聽。
+用繁體中文（臺灣用語），每一步的 say 只寫一、兩句短短的話，語氣溫暖，用學生聽得懂的詞，不要用艱深術語。
+正確答案已經確定，絕對不要改變它，也不要說題目有錯。數字和計算要完全正確。${kid ? " 學生年紀小，句子要特別簡單。" : ""}
+
+${passage ? `${cur.skill === "listening" ? "錄音原文" : "文章"}：\n${passage}\n\n` : ""}題目：${q.q}
+${q.options ? `選項：${q.options.map((o, j) => `${"ABCD"[j]}. ${o}`).join("　")}\n` : ""}學生的答案：${animAnsText(q, comp.answers[i])}
+正確答案：${animRight(q, i)}
+${q.explain ? `參考解說：${q.explain}\n` : ""}
+每一步可以配一張圖（visual），從下面挑最能幫助理解的一種；不需要圖就省略 visual。圖裡的文字要很短。
+- {"type":"text","lines":["算式或重點，一行一個，最多 4 行"]}
+- {"type":"numberline","min":0,"max":20,"jumps":[{"from":3,"to":8,"label":"+5"}],"marks":[8]}（數線，min 到 max 最多 40 格，jumps 是跳躍的箭頭）
+- {"type":"bars","items":[{"label":"小明","value":12},{"label":"小華","value":8}]}（長條比較，最多 5 條）
+- {"type":"fraction","parts":4,"filled":3,"label":"3/4"}（分數條，parts 最多 12）
+- {"type":"grid","rows":3,"cols":4,"filled":12,"label":"3 × 4 = 12"}（方格，面積或乘法，最多 10×10）
+- {"type":"groups","groups":3,"each":4,"label":"3 組，每組 4 個"}（分組的點，總數最多 40）
+- {"type":"quote","text":"從文章原文抄一小段（60 字以內）","highlight":"其中要畫重點的那幾個字，必須一字不差出現在 text 裡"}（閱讀題找線索用）
+- {"type":"compare","wrong":"學生的答案","right":"正確答案"}（最後一步用來對照）
+${S && cur.skill === "math" ? "數學題請多用 numberline、bars、fraction、grid、groups 把數量畫出來。" : passage ? "閱讀題請用 quote 指出文章裡的線索。" : ""}最後一步用 compare 對照學生的答案和正確答案，並說一句記住的訣竅。
+
+只回覆一個 JSON 物件：{"steps":[{"say":"…","visual":{…}}]}`;
+  try {
+    const r = await ai.json(prompt, {modelTier:"default", cache:false, ...(cur.skill === "math" ? {} : {think:"low"}), ...(STANDALONE ? {apiEffort:"low"} : {})});
+    const steps = (Array.isArray(r?.steps) ? r.steps : []).slice(0, 7).map(x => ({say:String(x?.say ?? "").trim().slice(0, 160), visual:animClean(x?.visual)})).filter(x => x.say);
+    if (steps.length < 2) throw {code:"invalid_json"};
+    const c = store.get(ANIM_CACHE, {}), keys = Object.keys(c); c[key] = steps;
+    while (keys.length >= 40) delete c[keys.shift()];
+    store.set(ANIM_CACHE, c);
+    if (anim !== me) return;
+    me.state = "ready"; me.steps = steps;
+  } catch (e) {
+    if (anim !== me) return;
+    me.state = "error"; me.err = e?.code === "invalid_json" ? "AI 這次沒有寫好解說，請再按一次。" : aiMsg(e);
+  }
+  animRender();
+}
+/* keep only well-formed, small pictures; anything else falls back to no picture */
+function animClean(v){
+  if (!v || typeof v !== "object") return null;
+  const n = (x, lo, hi) => { const k = Number(x); return Number.isFinite(k) ? Math.max(lo, Math.min(hi, k)) : null; }, t = (x, k) => String(x ?? "").trim().slice(0, k);
+  switch (v.type) {
+    case "text": { const lines = (Array.isArray(v.lines) ? v.lines : []).map(x => t(x, 40)).filter(Boolean).slice(0, 4); return lines.length ? {type:"text", lines} : null; }
+    case "numberline": {
+      let min = n(v.min, -1000, 1000), max = n(v.max, -1000, 1000); if (min == null || max == null || max <= min) return null;
+      if (max - min > 40) return null;
+      const inR = x => x != null && x >= min && x <= max;
+      const jumps = (Array.isArray(v.jumps) ? v.jumps : []).slice(0, 6).map(j => ({from:n(j?.from, -1000, 1000), to:n(j?.to, -1000, 1000), label:t(j?.label, 8)})).filter(j => inR(j.from) && inR(j.to) && j.from !== j.to);
+      const marks = (Array.isArray(v.marks) ? v.marks : []).map(x => n(x, -1000, 1000)).filter(inR).slice(0, 4);
+      return {type:"numberline", min, max, jumps, marks};
+    }
+    case "bars": { const items = (Array.isArray(v.items) ? v.items : []).slice(0, 5).map(x => ({label:t(x?.label, 10), value:n(x?.value, 0, 1e9)})).filter(x => x.label && x.value != null); return items.length ? {type:"bars", items} : null; }
+    case "fraction": { const parts = n(v.parts, 1, 12), filled = n(v.filled, 0, 12); return parts && filled != null ? {type:"fraction", parts:Math.round(parts), filled:Math.min(Math.round(filled), Math.round(parts)), label:t(v.label, 16)} : null; }
+    case "grid": { const rows = n(v.rows, 1, 10), cols = n(v.cols, 1, 10); if (!rows || !cols) return null; const f = n(v.filled, 0, 100); return {type:"grid", rows:Math.round(rows), cols:Math.round(cols), filled:f == null ? Math.round(rows) * Math.round(cols) : Math.min(Math.round(f), Math.round(rows) * Math.round(cols)), label:t(v.label, 24)}; }
+    case "groups": { const g = n(v.groups, 1, 10), e = n(v.each, 1, 20); return g && e && Math.round(g) * Math.round(e) <= 40 ? {type:"groups", groups:Math.round(g), each:Math.round(e), label:t(v.label, 24)} : null; }
+    case "quote": { const text = t(v.text, 120), hl = t(v.highlight, 60); return text ? {type:"quote", text, highlight:hl && text.includes(hl) ? hl : ""} : null; }
+    case "compare": { const w = t(v.wrong, 60), r = t(v.right, 60); return w || r ? {type:"compare", wrong:w, right:r} : null; }
+  }
+  return null;
+}
+function animSvg(v){
+  const W = 320, d = i => `style="animation-delay:${(i * .12).toFixed(2)}s"`, tx = (x, y, s, cls = "an-t", size = 13, anchor = "middle", i = 0) => `<text class="${cls} an-in" ${d(i)} x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}">${esc(s)}</text>`;
+  switch (v.type) {
+    case "text": {
+      const h = 24 + v.lines.length * 30;
+      return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(v.lines.join("，"))}">${v.lines.map((l, i) => { const last = i === v.lines.length - 1 && v.lines.length > 1; return `<text class="${last ? "an-acc" : "an-t"} an-in" style="animation-delay:${(i * .45).toFixed(2)}s" x="${W / 2}" y="${30 + i * 30}" font-size="${last ? 19 : 16}" font-weight="${last ? 600 : 400}" text-anchor="middle">${esc(l)}</text>`; }).join("")}</svg>`;
+    }
+    case "numberline": {
+      const pad = 18, span = v.max - v.min, step = span > 20 ? 5 : span > 10 ? 2 : 1, X = x => pad + (x - v.min) / span * (W - 2 * pad), y = 100;
+      let out = `<line class="an-ax an-draw" style="--len:${W}" x1="${pad - 6}" y1="${y}" x2="${W - pad + 6}" y2="${y}"/>`;
+      for (let k = Math.ceil(v.min); k <= v.max; k++) { const big = k % step === 0; out += `<line class="an-ax an-in" ${d(k - v.min)} x1="${X(k)}" y1="${y - (big ? 6 : 3)}" x2="${X(k)}" y2="${y + (big ? 6 : 3)}" stroke-width="${big ? 2 : 1}"/>${big ? tx(X(k), y + 22, k, "an-m", 11, "middle", k - v.min) : ""}`; }
+      v.jumps.forEach((j, i) => {
+        const x1 = X(j.from), x2 = X(j.to), h = Math.min(60, 18 + Math.abs(x2 - x1) * .35), len = Math.round(Math.abs(x2 - x1) * 1.4 + 40), del = .6 + i * .7;
+        out += `<path class="an-draw" style="--len:${len};animation-delay:${del}s" d="M${x1} ${y - 4} Q${(x1 + x2) / 2} ${y - 4 - h * 2} ${x2} ${y - 4}" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle class="an-pop" style="animation-delay:${del + .7}s" cx="${x2}" cy="${y - 4}" r="4" fill="var(--accent)"/>${j.label ? `<text class="an-in" style="animation-delay:${del + .3}s;fill:var(--accent)" x="${(x1 + x2) / 2}" y="${y - 10 - h}" font-size="13" font-weight="600" text-anchor="middle">${esc(j.label)}</text>` : ""}`;
+      });
+      v.marks.forEach((m, i) => { out += `<circle class="an-pop" style="animation-delay:${(.6 + v.jumps.length * .7 + i * .2).toFixed(2)}s" cx="${X(m)}" cy="${y}" r="7" fill="none" stroke="var(--pen)" stroke-width="2.5"/>`; });
+      return `<svg viewBox="0 0 ${W} 130" role="img" aria-label="數線">${out}</svg>`;
+    }
+    case "bars": {
+      const max = Math.max(...v.items.map(x => x.value)) || 1, h = 16 + v.items.length * 34, lw = 70;
+      return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="長條圖">${v.items.map((x, i) => { const y = 12 + i * 34, w = Math.max(2, (x.value / max) * (W - lw - 50)); return `${tx(lw - 8, y + 15, x.label, "an-t", 13, "end", i)}<rect class="an-grow" style="animation-delay:${(.2 + i * .25).toFixed(2)}s" x="${lw}" y="${y}" width="${w}" height="22" rx="4" fill="${i % 2 ? "var(--ok)" : "var(--accent)"}"/><text class="an-t an-in" style="animation-delay:${(.7 + i * .25).toFixed(2)}s" x="${lw + w + 6}" y="${y + 16}" font-size="13" font-weight="600">${esc(+x.value.toFixed(3))}</text>`; }).join("")}</svg>`;
+    }
+    case "fraction": {
+      const w = (W - 40) / v.parts;
+      return `<svg viewBox="0 0 ${W} 100" role="img" aria-label="分數 ${esc(v.label)}">${Array.from({length:v.parts}, (_, i) => `<rect x="${20 + i * w}" y="20" width="${w}" height="40" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5"/>${i < v.filled ? `<rect class="an-grow" style="animation-delay:${(.2 + i * .2).toFixed(2)}s" x="${20 + i * w + 2}" y="22" width="${w - 4}" height="36" fill="var(--accent)" opacity=".85"/>` : ""}`).join("")}${v.label ? tx(W / 2, 88, v.label, "an-t", 16, "middle", v.parts + 2) : ""}</svg>`;
+    }
+    case "grid": {
+      const s = Math.min(24, 200 / Math.max(v.rows, v.cols)), gw = v.cols * s, x0 = (W - gw) / 2, h = v.rows * s + (v.label ? 40 : 16);
+      let out = "", k = 0;
+      for (let r = 0; r < v.rows; r++) for (let c = 0; c < v.cols; c++, k++) out += `<rect class="${k < v.filled ? "an-pop" : ""}" style="${k < v.filled ? `animation-delay:${(k * Math.min(.06, 2.4 / v.filled)).toFixed(2)}s` : ""}" x="${x0 + c * s + 1}" y="${8 + r * s + 1}" width="${s - 2}" height="${s - 2}" rx="2" fill="${k < v.filled ? "var(--accent)" : "var(--sheet)"}" stroke="var(--rule)"/>`;
+      return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="方格 ${esc(v.label)}">${out}${v.label ? `<text class="an-t an-in" style="animation-delay:${Math.min(2.6, v.filled * .06 + .3).toFixed(2)}s" x="${W / 2}" y="${h - 10}" font-size="15" font-weight="600" text-anchor="middle">${esc(v.label)}</text>` : ""}</svg>`;
+    }
+    case "groups": {
+      const per = v.groups > 5 ? 5 : v.groups, rows = Math.ceil(v.groups / per), gw = (W - 20) / per, ew = Math.min(5, v.each), eh = Math.ceil(v.each / ew), gh = eh * 14 + 16, h = rows * (gh + 8) + (v.label ? 30 : 6);
+      let out = "", k = 0;
+      for (let g = 0; g < v.groups; g++) {
+        const gx = 10 + (g % per) * gw, gy = 6 + Math.floor(g / per) * (gh + 8), cw = ew * 14 + 10;
+        out += `<rect class="an-in" style="animation-delay:${(g * .35).toFixed(2)}s" x="${gx + (gw - cw) / 2}" y="${gy}" width="${cw}" height="${gh}" rx="10" fill="none" stroke="var(--rule)" stroke-width="1.5"/>`;
+        for (let e = 0; e < v.each; e++, k++) out += `<circle class="an-pop" style="animation-delay:${(g * .35 + e * .05 + .1).toFixed(2)}s" cx="${gx + (gw - cw) / 2 + 12 + (e % ew) * 14}" cy="${gy + 14 + Math.floor(e / ew) * 14}" r="5" fill="${g % 2 ? "var(--ok)" : "var(--accent)"}"/>`;
+      }
+      return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(v.label || "分組")}">${out}${v.label ? `<text class="an-t an-in" style="animation-delay:${(v.groups * .35 + .2).toFixed(2)}s" x="${W / 2}" y="${h - 8}" font-size="15" font-weight="600" text-anchor="middle">${esc(v.label)}</text>` : ""}</svg>`;
+    }
+  }
+  return "";
+}
+function animVisual(v){
+  if (!v) return "";
+  if (v.type === "quote") { const i = v.highlight ? v.text.indexOf(v.highlight) : -1; return `<p class="an-quote an-in">「${i < 0 ? esc(v.text) : esc(v.text.slice(0, i)) + `<mark>${esc(v.highlight)}</mark>` + esc(v.text.slice(i + v.highlight.length))}」</p>`; }
+  if (v.type === "compare") return `<div class="an-cmp"><div class="an-card no"><small>你的答案</small>${esc(v.wrong || "（沒作答）")}</div><div class="an-card yes"><small>正確答案</small>${esc(v.right)}</div></div>`;
+  return animSvg(v);
+}
+function animHtml(){
+  const a = anim, head = `<div class="anim-h"><b>動畫解說</b><button class="ibtn" data-anim-close>關閉</button></div>`;
+  if (a.state === "loading") return `<div class="anim" data-anim-box>${head}<div class="anim-wait thinking"><span class="dot"></span><span>AI 老師正在畫解說，請稍候……</span></div></div>`;
+  if (a.state === "error") return `<div class="anim" data-anim-box>${head}<p class="anim-wait">${esc(a.err)}</p><div class="anim-ctl"><button class="btn" data-anim-retry>再試一次</button></div></div>`;
+  const st = a.steps[a.k], last = a.k === a.steps.length - 1, pic = animVisual(st.visual);
+  return `<div class="anim" data-anim-box>${head}${pic ? `<div class="anim-stage">${pic}</div>` : ""}<p class="anim-say">${esc(st.say)}</p>
+    <div class="anim-ctl"><button class="btn" data-anim-prev${a.k ? "" : " disabled"}>上一步</button><span class="anim-dots" aria-label="第 ${a.k + 1} 步，共 ${a.steps.length} 步">${a.steps.map((_, j) => `<i class="${j <= a.k ? "on" : ""}"></i>`).join("")}</span><span class="sp"></span>${TTS ? `<button class="btn" data-anim-read>念給我聽</button>` : ""}<button class="btn primary" data-anim-next>${last ? "重新播放" : "下一步"}</button></div></div>`;
+}
+function animRender(){ const box = document.querySelector("[data-anim-box]"); if (box && anim) box.outerHTML = animHtml(); }
+function animFocus(){ const box = document.querySelector("[data-anim-box]"); if (box) box.scrollIntoView({behavior:reduced() ? "auto" : "smooth", block:"nearest"}); }
+function animStop(){ if (TTS) speechSynthesis.cancel(); }
+function animSpeak(){
+  if (!TTS || !anim?.steps?.[anim.k]) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(anim.steps[anim.k].say), v = speechSynthesis.getVoices().find(x => /^zh[-_](TW|Hant)/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^zh/i.test(x.lang));
+  u.lang = "zh-TW"; u.rate = .95; if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function animClick(e){
+  const t = e.target;
+  const open = t.closest("[data-anim]"); if (open) { animOpen(+open.dataset.anim); return true; }
+  if (!anim || !t.closest("[data-anim-box]")) return false;
+  if (t.closest("[data-anim-close]")) { anim = null; animStop(); renderComp(); return true; }
+  if (t.closest("[data-anim-retry]")) { const i = anim.i; anim = null; animOpen(i); return true; }
+  if (t.closest("[data-anim-read]")) { animSpeak(); return true; }
+  const prev = t.closest("[data-anim-prev]"), next = t.closest("[data-anim-next]");
+  if (prev || next) { animStop(); anim.k = next ? (anim.k + 1) % anim.steps.length : Math.max(0, anim.k - 1); animRender(); return true; }
+  return false;
+}
 function renderComp(){
   const list = compList(), cur = currentComp(), L = state.skill === "listening", S = isSubj(), sj = SUBJ[state.skill];
   const done = new Set(attempts.filter(a => a.skill === state.skill).map(a => a.taskId));
@@ -2727,6 +2919,7 @@ function renderComp(){
       }).join("")}</div>`;
     }
     const tfHead = i === firstTF ? `<div class="tf-help"><b>是非題：True / False / Not Given</b><span>判斷每一句和文章的關係。<b>True</b>＝文章有寫，意思一樣；<b>False</b>＝文章寫的剛好相反；<b>Not Given</b>＝文章沒有提到，無法判斷。不要用自己的常識猜，只看文章！</span></div>` : "";
+    if (comp.done && !ok) after += anim && anim.cid === cur.id && anim.i === i ? animHtml() : `<button class="ibtn animbtn" data-anim="${i}">看動畫解說</button>`;
     if (comp.done && q.explain) after += `<p class="why">${q.kind === "sent" ? "<b>例句：</b>" : S ? "<b>解說：</b>" : ""}${esc(q.kind === "sent" ? q.explain.replace(/^例句[:：]\s*/, "") : q.explain)}</p>`;
     return `<li>${tfHead}<p class="qq">${esc(q.q)}${mark}</p>${body}${after}</li>`;
   }).join("");
@@ -3694,6 +3887,7 @@ $("#compList").addEventListener("click", e => {
   const b = e.target.closest("[data-comp]"); if (b) selectComp(b.dataset.comp);
 });
 $("#compMain").addEventListener("click", e => {
+  if (animClick(e)) return;
   const o = e.target.closest(".opt[data-q]");
   if (o && !comp.done && !comp.checking) { comp.answers[+o.dataset.q] = +o.dataset.o; renderComp(); return; }
   if (e.target.closest("#compSubmit")) { compSubmit(); return; }

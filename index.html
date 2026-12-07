@@ -3196,21 +3196,54 @@ async function rewardsLoad(){
     rw.ledger = led; rw.state = "ready"; rw.error = "";
   } catch (e) { rw.state = "error"; rw.error = e.message; rw.errStatus = e.status || 0; }
   renderRewards();
+  rewardFlush();
 }
 function rewardInsert(rows){
   return boardReq(boardConf(), "", {method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify(rows)}, "reward_ledger")
     .then(r => r.json()).then(saved => { rw.ledger.unshift(...saved.reverse()); return saved; });
 }
+/* points earned while the database can't be reached wait on this device and are sent once it can */
+const RW_PENDING = "cw.rw.pending";
+const rwRetryable = e => !e?.status || e.status >= 500;
+const rwSameDay = ref => /^c-/.test(ref) ? "這份練習今天已經拿過點數了。換一份新的（或按「請 AI 出一份新的」）才會再加點數。" : "這篇已經拿過點數了。";
+function rewardQueue(c, points, ref, note, level){
+  const q = store.get(RW_PENDING, []).filter(x => !(x.room === c.room && x.name === c.name && x.ref === ref));
+  q.push({room:c.room, name:c.name, points, ref, note:note.slice(0, 80), level, at:Date.now()});
+  store.set(RW_PENDING, q.slice(-100));
+  toast(`連不上獎勵資料庫，這次的 ${points} 點先存在這台裝置，連上後會自動補上`);
+}
+let rwFlushing = false;
+async function rewardFlush(){
+  if (rwFlushing || rw.state !== "ready" || !boardReady()) return;
+  const c = boardConf(), all = store.get(RW_PENDING, []), mine = all.filter(x => x.room === c.room && x.name === c.name);
+  if (!mine.length) return;
+  rwFlushing = true;
+  const keep = all.filter(x => !mine.includes(x)); let got = 0;
+  for (const x of mine) {
+    if (rw.ledger.some(r => r.name === x.name && r.ref === x.ref)) continue;
+    const pts = Math.min(1000, x.points * rewardMult(x.level, x.name));
+    try { await rewardInsert([{room:x.room, name:x.name, kind:"earn", points:pts, note:x.note, prize:null, ref:x.ref}]); got += pts; }
+    catch (e) { if (rwRetryable(e)) keep.push(x); }
+  }
+  store.set(RW_PENDING, keep); rwFlushing = false;
+  if (got) { toast(`之前連不上時賺的 ${got} 點已經補上了`, "gold"); await rewardBonuses(); renderRewards(); }
+}
 async function rewardEarn(points, ref, note, level){
   if (!STANDALONE || !boardReady()) return;
+  const c = boardConf();
   if (rw.state !== "ready") await rewardsLoad();
-  if (rw.state !== "ready") return;
-  const c = boardConf(), mult = rewardMult(level, c.name), pts = Math.min(1000, points * mult);
+  if (rw.state !== "ready") { if (rw.errStatus !== 404) rewardQueue(c, points, ref, note, level); return; }
+  if (rw.ledger.some(r => r.name === c.name && r.ref === ref)) { toast(rwSameDay(ref)); return; }
+  const mult = rewardMult(level, c.name), pts = Math.min(1000, points * mult);
   try {
     await rewardInsert([{room:c.room, name:c.name, kind:"earn", points:pts, note:note.slice(0, 80), prize:null, ref}]);
     toast(`+${pts} 抽獎點數${mult > 1 ? "（挑戰高一級 ×2）" : ""}`, "gold");
-    await rewardBonuses(); renderRewards();
-  } catch (e) { if (e.status !== 409 && e.status !== 404) toast(e.message); }
+    await rewardBonuses(); renderRewards(); rewardFlush();
+  } catch (e) {
+    if (e.status === 409) toast(rwSameDay(ref));
+    else if (rwRetryable(e)) rewardQueue(c, points, ref, note, level);
+    else if (e.status !== 404) toast(e.message);
+  }
 }
 function rewardPick(prizes){
   const pool = prizes.map((p, i) => ({p, i})).filter(x => x.p.weight > 0), total = pool.reduce((s, x) => s + x.p.weight, 0);

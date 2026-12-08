@@ -619,6 +619,8 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
         <select id="apiModel"></select>
         <div class="api-acts"><button class="btn primary" id="apiSave">儲存</button><button class="btn" id="apiClear">清除金鑰</button><span class="status" id="apiState"></span></div>
         <p class="hint" id="apiHelp"></p>
+        <label>題庫</label>
+        <div class="api-acts"><button class="btn" id="bankReload">重新下載題庫</button><span class="status" id="bankState"></span></div>
       </div>
     </div>
 
@@ -2698,7 +2700,7 @@ function renderApiPanel(provider){
   $("#apiHelp").innerHTML = def.help + (p === "family" ? "" : " 不要在別人的裝置上輸入你的金鑰。");
   $("#apiState").textContent = fam ? (!boardConf().room ? "還沒加入房間：請先打開家長傳的排行榜邀請連結。" : !boardConf().code ? "還沒有家庭通行碼：請打開家長傳的最新邀請連結。" : p === s.provider ? `使用中：房間「${boardConf().room}」，已設定通行碼。` : "按「儲存」改用家庭 AI 伺服器。") : key ? (p === s.provider ? "已設定金鑰，AI 功能可以使用。" : "已有金鑰，按「儲存」改用這個服務。") : "還沒有設定金鑰。";
 }
-function openApiPanel(){ renderApiPanel(); $("#apiPanel").hidden = false; showTab("practice"); $("#apiPanel").scrollIntoView({block:"start"}); $("#apiKey").focus(); }
+function openApiPanel(){ renderApiPanel(); renderBankState(); $("#apiPanel").hidden = false; showTab("practice"); $("#apiPanel").scrollIntoView({block:"start"}); $("#apiKey").focus(); }
 function needKey(){ if (STANDALONE && !apiConf().key) { openApiPanel(); toast("請先在「AI 設定」選擇 AI 服務並輸入金鑰"); return true; } return false; }
 function exportBackup(){
   const data = JSON.stringify({app:"cambridge-writing", version:1, exportedAt:Date.now(), attempts:store.get(LOCAL_KEY, {})}, null, 1);
@@ -4067,6 +4069,7 @@ $("#rwOwl").addEventListener("click", e => {
 });
 $("#rwLogF").addEventListener("click", e => { const b = e.target.closest("[data-rwlog]"); if (!b) return; rw.logFilter = b.dataset.rwlog; rw.logLimit = 30; renderRewards(); });
 $("#rwLogMoreBtn").addEventListener("click", () => { rw.logLimit = (rw.logLimit || 30) + 30; renderRewards(); });
+$("#bankReload").addEventListener("click", () => bankRefresh(true));
 $("#rwShop").addEventListener("click", e => { const b = e.target.closest("[data-redeem]"); if (b) armed(b, "確定兌換？", () => rewardRedeem(+b.dataset.redeem)); });
 $("#rwMsg").addEventListener("click", e => { if (e.target.closest("#rwToBoard")) { showTab("board"); boardOpenSetup(); } });
 $("#rwParentBtn").addEventListener("click", () => { rw.parentOpen = !rw.parentOpen; if (!rw.parentOpen) { rw.unlocked = false; rw.edit = null; } renderRewardParent(); });
@@ -4149,14 +4152,145 @@ $("#rows").addEventListener("click", e => {
 document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveAttempt(false); } });
 addEventListener("pagehide", persistWork);
 
+/* ---------- question bank: every built-in question also lives in a Google Sheet the parent can edit.
+   The site downloads the whole sheet, keeps a copy on the device, and falls back to the built-in questions. ---------- */
+const BANK_DEFAULT = "1SdIrX637XDL1BePj0VU9WBK6d6BBOrYviZX-GfNZgmc";
+const BANK_CACHE = "cw.bank";
+const BANK_SUBJ = {"英文閱讀":"reading","英文聽力":"listening","學校英文":"school","國文":"chinese","數學":"math","自然":"science","社會":"social"};
+const BANK_KIND = {"選擇題":"mc","是非題":"tf","填數字":"num","填英文":"word","造句":"sent"};
+const bankId = () => store.get("cw.bank.id", "") || BANK_DEFAULT;
+let bankInfo = {state:"idle", err:""}, bankBuiltin = null;
+function csvRows(t){
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function csvObjs(t){
+  const [h = [], ...rows] = csvRows(t), H = h.map(x => x.trim());
+  return rows.filter(r => r.some(c => c.trim())).map(r => Object.fromEntries(H.map((k, i) => [k, (r[i] ?? "").trim()])));
+}
+async function bankFetch(id){
+  const get = async name => {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`, {cache:"no-store"});
+    const t = await r.text();
+    if (!r.ok || /^\s*</.test(t)) throw new Error(r.status === 404 ? "找不到題庫試算表" : "讀不到題庫試算表：請確認試算表已設定「知道連結的使用者可以檢視」");
+    return csvObjs(t);
+  };
+  const [sets, qs, tasks] = await Promise.all(["題組", "題目", "寫作題目"].map(get));
+  return {sets, qs, tasks};
+}
+function bankQuestion(r){
+  const kind = BANK_KIND[r["題型"]] || "mc", q = r["題目"], ans = r["答案"] || "";
+  if (!q) return null;
+  const base = {q, ...(r["解說"] ? {explain:r["解說"]} : {})};
+  if (kind === "num") {
+    const a = ans.replace(/[−–]/g, "-");
+    if (!/^-?[\d.\/]+$/.test(a) || isNaN(numVal(a))) return null;
+    return {kind, ...base, answer:/^-?\d+(\.\d+)?$/.test(a) ? Number(a) : a, unit:r["單位"] || ""};
+  }
+  if (kind === "word") { const a = ans.split(/\s*[\/／|]\s*/).filter(Boolean); return a.length ? {kind, ...base, answer:a.length === 1 ? a[0] : a} : null; }
+  if (kind === "sent") { const must = ans.split(/[、,，\s]+/).filter(Boolean); return must.length ? {kind, ...base, must} : null; }
+  const options = kind === "tf" ? TFNG : ["選項A", "選項B", "選項C", "選項D"].map(h => r[h] || "").filter(Boolean);
+  const A = ans.trim(), up = A.toUpperCase();
+  let answer = kind === "tf" ? ({T:0, TRUE:0, F:1, FALSE:1, NG:2, "NOT GIVEN":2}[up] ?? -1) : -1;
+  if (answer < 0) answer = /^[A-D]$/.test(up) ? "ABCD".indexOf(up) : options.indexOf(A);
+  if (options.length < 2 || answer < 0 || answer >= options.length) return null;
+  return {...base, options, answer, ...(kind === "tf" ? {tfng:true} : {})};
+}
+function bankParse(raw){
+  const yes = v => /^(是|y|yes|true|1|v|✓|○)$/i.test(v || "");
+  const int = (v, d) => { const n = Math.round(Number(v)); return v !== "" && v != null && Number.isFinite(n) ? n : d; };
+  const lvOf = v => LEVELS.find(l => l.exam === v || l.k === v)?.k;
+  const grOf = v => GRADES.find(g => g.name === v || g.k === v)?.k;
+  const byId = new Map();
+  raw.qs.forEach(r => { const id = r["題組編號"]; if (id) (byId.get(id) || byId.set(id, []).get(id)).push(r); });
+  const seen = new Set(), comp = [];
+  for (const r of raw.sets) {
+    const id = r["題組編號"], skill = BANK_SUBJ[r["科目"]] || r["科目"];
+    const level = skill === "reading" || skill === "listening" ? lvOf(r["年級／級數"]) : TW.includes(skill) ? grOf(r["年級／級數"]) : null;
+    if (!id || seen.has(id) || !level) continue;
+    const questions = (byId.get(id) || []).sort((a, b) => int(a["第幾題"], 0) - int(b["第幾題"], 0)).map(bankQuestion).filter(Boolean);
+    if (!questions.length) continue;
+    seen.add(id);
+    comp.push({id, skill, level, title:r["標題"] || "練習", part:r["類型"] || "", hint:r["作答說明"] || "", ...(r["文章／錄音稿"] ? {text:r["文章／錄音稿"]} : {}), questions});
+  }
+  const tasks = [];
+  for (const r of raw.tasks) {
+    const id = r["題目編號"], level = lvOf(r["考試級數"]), type = Object.keys(TYPES).find(k => k === r["題型"] || TYPES[k].zh === r["題型"]), prompt = r["題目"];
+    if (!id || seen.has(id) || !level || !type || !prompt) continue;
+    const pics = (r["圖片"] || "").split(/[,，\s]+/).filter(x => SCENES[x]);
+    if (/^@pics$/m.test(prompt) && !pics.length) continue;
+    let chart = null;
+    if (r["圖表資料"]) { try { chart = JSON.parse(r["圖表資料"]); } catch { continue; } }
+    if (/^@chart$/m.test(prompt) && !chart) continue;
+    const d = LEVEL_DEFAULTS[level] || {}, min = int(r["最少字數"], d.min ?? 0), about = int(r["建議字數"], 0);
+    seen.add(id);
+    tasks.push({level, id, part:r["Part"] || "", type, title:r["標題"] || "寫作", min, max:Math.max(min, int(r["最多字數"], d.max ?? min)), minutes:int(r["建議時間（分鐘）"], d.minutes ?? 20), prompt,
+      ...(yes(r["開放式"]) ? {open:true} : {}), ...(yes(r["必考"]) ? {compulsory:true} : {}), ...(about ? {about} : {}), ...(r["提示"] ? {hint:r["提示"]} : {}),
+      ...(pics.length ? {pics} : {}), ...(chart ? {chart} : {}), ...(r["標準答案"] ? {key:r["標準答案"]} : {})});
+  }
+  return {comp, tasks};
+}
+/* swap in the sheet's questions; a level or a subject-grade the sheet leaves empty keeps its built-in questions so nothing is ever blank */
+function bankApply(b){
+  if (!b || !Array.isArray(b.comp) || !Array.isArray(b.tasks) || b.comp.length < 20 || b.tasks.length < 20) return false;
+  bankBuiltin ||= {comp:COMP.filter(c => !c.gen), tasks:TASKS.filter(t => !t.gen)};
+  const comp = b.comp.concat(bankBuiltin.comp.filter(c => !b.comp.some(x => x.skill === c.skill && x.level === c.level)));
+  const tasks = b.tasks.concat(bankBuiltin.tasks.filter(t => !b.tasks.some(x => x.level === t.level)));
+  COMP.splice(0, COMP.length, ...comp, ...COMP.filter(c => c.gen));
+  TASKS.splice(0, TASKS.length, ...tasks, ...TASKS.filter(t => t.gen));
+  return true;
+}
+const bankIdle = () => !$("#answer").value.trim() && !Object.keys(comp.answers).length;
+function bankRerender(){
+  if (!TASKS.some(t => t.id === state.taskId) && state.taskId !== "custom") { state.taskId = TASKS.find(t => t.level === state.level).id; loadWork(state.taskId); }
+  renderAll(); if (state.skill !== "writing") { resetComp(); renderComp(); }
+}
+function renderBankState(){
+  const el = $("#bankState"); if (!el) return;
+  const c = store.get(BANK_CACHE, null), n = c?.comp ? c.comp.reduce((s, x) => s + x.questions.length, 0) : 0;
+  el.textContent = bankInfo.state === "loading" ? "正在下載題庫……"
+    : bankInfo.state === "error" ? `${bankInfo.err}${c?.at ? `（先用 ${fmtDate(c.at)} 下載的題庫）` : "（先用網站內建的題目）"}`
+    : c?.at ? `使用 Google 試算表題庫：${n} 題、${c.tasks.length} 個寫作題目，${fmtDate(c.at)} 更新` : "使用網站內建的題目";
+}
+async function bankRefresh(manual){
+  if (!STANDALONE || !bankId()) return;
+  bankInfo = {state:"loading", err:""}; renderBankState();
+  try {
+    const b = bankParse(await bankFetch(bankId()));
+    if (b.comp.length < 20 || b.tasks.length < 20) throw new Error("題庫試算表裡的題目太少，可能是表格被改壞了");
+    const old = store.get(BANK_CACHE, null), changed = !old?.comp || JSON.stringify({comp:old.comp, tasks:old.tasks}) !== JSON.stringify(b);
+    store.set(BANK_CACHE, {...b, at:Date.now()});
+    bankInfo = {state:"ok", err:""};
+    if (changed) {
+      if (bankIdle()) { bankApply(b); bankRerender(); if (old?.comp || manual) toast("題庫已更新"); }
+      else toast("題庫有更新，下次打開網站就會用新的題目");
+    } else if (manual) toast("題庫已經是最新的");
+  } catch (e) {
+    bankInfo = {state:"error", err:e?.message && !/fetch/i.test(e.message) ? e.message : "連不上 Google 題庫"};
+    if (manual) toast(bankInfo.err);
+  }
+  renderBankState();
+}
+
 /* ---------- boot ---------- */
 ["chinese","math"].forEach(s => { const old = store.get(compGenKey(s, "JH"), null); if (Array.isArray(old) && old.length) { store.set(compGenKey(s, "J1"), (store.get(compGenKey(s, "J1"), []) || []).concat(old.map(c => Object.assign(c, {level:"J1"}))).slice(-10)); try { localStorage.removeItem(compGenKey(s, "JH")); } catch {} } });
 [["reading",LEVELS],["listening",LEVELS],["school",GRADES],["chinese",GRADES],["math",GRADES],["science",GRADES],["social",GRADES]].forEach(([s, ls]) => ls.forEach(l => (store.get(compGenKey(s, l.k), []) || []).forEach(c => { if (c?.id && Array.isArray(c.questions) && !COMP.some(x => x.id === c.id)) COMP.push(Object.assign(c, {gen:true})); })));
 LEVELS.forEach(l => (store.get(genKey(l.k), []) || []).forEach(t => { if (t?.id && TYPES[t.type] && !TASKS.some(x => x.id === t.id)) TASKS.push(Object.assign(t, {gen:true})); }));
+if (STANDALONE) bankApply(store.get(BANK_CACHE, null));
 const last = store.get("cw.last", null);
 if (last && LEVELS.some(l => l.k === last.level)) { state.level = last.level; state.taskId = last.taskId === "custom" || TASKS.some(t => t.id === last.taskId) ? last.taskId : TASKS.find(t => t.level === last.level).id; }
 loadWork(state.taskId);
 renderAll(); renderHistory();
+if (STANDALONE) bankRefresh();
 
 const C = window.claude;
 const use = n => C?.use ? C.use(n).catch(() => null) : Promise.resolve(null);

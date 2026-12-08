@@ -2802,6 +2802,27 @@ function bookChange(e){
 }
 /* ---------- 動畫解說: for a wrong answer, AI writes a short step-by-step explanation and each step gets an animated picture ---------- */
 const ANIM_CACHE = "cw.anim";
+/* animations are shared through an Apps Script on the question-bank sheet: made once, reused on every device */
+const ANIM_DEFAULT = "https://script.google.com/macros/s/AKfycbxDnzoy6Q5B-67PY_7usSX9RxTHXN1R1MPf7wHzR6RYpOd-YmTeMlY7ZqmuV0i_S6AhAQ/exec", ANIM_SHARED = "cw.anim.shared";
+const animUrl = () => store.get("cw.anim.url", "") || (/^https:/.test(ANIM_DEFAULT) ? ANIM_DEFAULT : "");
+const animLookup = key => store.get(ANIM_CACHE, {})[key] || store.get(ANIM_SHARED, {})[key];
+let animSharedAt = 0;
+async function animSharedLoad(force){
+  if (!STANDALONE || !animUrl() || (!force && Date.now() - animSharedAt < 60000)) return;
+  animSharedAt = Date.now();
+  try {
+    const j = await (await fetch(animUrl(), {cache:"no-store"})).json(), m = {};
+    for (const [k, v] of Object.entries(j && typeof j === "object" ? j : {}).slice(-1500)) {
+      try { const steps = (JSON.parse(v) || []).slice(0, 7).map(x => ({say:String(x?.say ?? "").trim().slice(0, 160), visual:animClean(x?.visual)})).filter(x => x.say); if (steps.length >= 2) m[k] = steps; } catch {}
+    }
+    store.set(ANIM_SHARED, m);
+  } catch {}
+}
+function animShare(cur, key, steps){
+  if (!STANDALONE || !animUrl() || cur.gen) return;
+  const m = store.get(ANIM_SHARED, {}); m[key] = steps; store.set(ANIM_SHARED, m);
+  fetch(animUrl(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({key, steps})}).catch(() => {});
+}
 const animKey = (cur, i) => `${cur.id}:${i}:${String(comp.answers[i] ?? "")}`.slice(0, 120);
 function animAnsText(q, a){ return pracAnsText(q, a); }
 function animRight(q, i){ return q.kind === "sent" ? (comp.marks[i]?.fix || (q.explain || "").replace(/^例句[:：]\s*/, "")) : q.kind === "num" || q.kind === "word" ? fmtAns(q) : q.options?.[q.answer] ?? ""; }
@@ -2809,8 +2830,10 @@ async function animOpen(i){
   const cur = currentComp(), q = cur?.questions[i]; if (!q) return;
   if (anim && anim.cid === cur.id && anim.i === i) { anim = null; animStop(); renderComp(); return; }
   animStop();
-  const key = animKey(cur, i), cache = store.get(ANIM_CACHE, {});
-  if (cache[key]) { anim = {cid:cur.id, i, state:"ready", steps:cache[key], k:0}; renderComp(); animFocus(); return; }
+  const key = animKey(cur, i);
+  if (!animLookup(key) && !animJobs.has(key)) await animSharedLoad();
+  const hit = animLookup(key);
+  if (hit) { anim = {cid:cur.id, i, state:"ready", steps:hit, k:0}; renderComp(); animFocus(); return; }
   if (!animJobs.has(key)) {
     if (needKey()) return;
     if (!ai) { toast(aiState === "off" ? "此檢視無法使用 AI" : "正在連線 AI，請稍候再按一次"); return; }
@@ -2829,7 +2852,7 @@ async function animOpen(i){
 /* one request per question+answer: a click while the background job runs waits for the same job */
 const animJobs = new Map();
 function animGen(cur, i){
-  const q = cur.questions[i], key = animKey(cur, i), hit = store.get(ANIM_CACHE, {})[key];
+  const q = cur.questions[i], key = animKey(cur, i), hit = animLookup(key);
   if (hit) return Promise.resolve(hit);
   if (animJobs.has(key)) return animJobs.get(key);
   const job = animAsk(cur, i, q, key).finally(() => animJobs.delete(key));
@@ -2867,6 +2890,7 @@ ${S && cur.skill === "math" ? "數學題請多用 numberline、bars、fraction�
     const c = store.get(ANIM_CACHE, {}), keys = Object.keys(c); c[key] = steps;
     while (keys.length >= 40) delete c[keys.shift()];
     store.set(ANIM_CACHE, c);
+    animShare(cur, key, steps);
     const b = $(`#compMain [data-anim="${i}"]`); if (b && currentComp()?.id === cur.id) b.textContent = "看動畫解說 ✓ 已準備好";
     return steps;
   }
@@ -3008,7 +3032,7 @@ function renderComp(){
       }).join("")}</div>`;
     }
     const tfHead = i === firstTF ? `<div class="tf-help"><b>是非題：True / False / Not Given</b><span>判斷每一句和文章的關係。<b>True</b>＝文章有寫，意思一樣；<b>False</b>＝文章寫的剛好相反；<b>Not Given</b>＝文章沒有提到，無法判斷。不要用自己的常識猜，只看文章！</span></div>` : "";
-    if (comp.done && !ok) after += anim && anim.cid === cur.id && anim.i === i ? animHtml() : `<button class="ibtn animbtn" data-anim="${i}">${store.get(ANIM_CACHE, {})[animKey(cur, i)] ? "看動畫解說 ✓ 已準備好" : "看動畫解說"}</button>`;
+    if (comp.done && !ok) after += anim && anim.cid === cur.id && anim.i === i ? animHtml() : `<button class="ibtn animbtn" data-anim="${i}">${animLookup(animKey(cur, i)) ? "看動畫解說 ✓ 已準備好" : "看動畫解說"}</button>`;
     if (comp.done && q.explain) after += `<p class="why">${q.kind === "sent" ? "<b>例句：</b>" : S ? "<b>解說：</b>" : ""}${esc(q.kind === "sent" ? q.explain.replace(/^例句[:：]\s*/, "") : q.explain)}</p>`;
     return `<li>${tfHead}<p class="qq">${esc(q.q)}${mark}</p>${body}${after}</li>`;
   }).join("");
@@ -4290,7 +4314,7 @@ const last = store.get("cw.last", null);
 if (last && LEVELS.some(l => l.k === last.level)) { state.level = last.level; state.taskId = last.taskId === "custom" || TASKS.some(t => t.id === last.taskId) ? last.taskId : TASKS.find(t => t.level === last.level).id; }
 loadWork(state.taskId);
 renderAll(); renderHistory();
-if (STANDALONE) bankRefresh();
+if (STANDALONE) { bankRefresh(); animSharedLoad(); }
 
 const C = window.claude;
 const use = n => C?.use ? C.use(n).catch(() => null) : Promise.resolve(null);

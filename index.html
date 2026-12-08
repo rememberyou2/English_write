@@ -492,6 +492,10 @@ body.kid .answer{font-size:19.5px;--lh:38px}
 body.kid .paper-b{font-size:17px}
 /* rewards: points, prize wheel, shop and the parents' prize editor */
 .rw-earn{font-size:13.5px;color:var(--muted);margin:0}
+.rw-log .pts{font-family:var(--f-mono);font-weight:600;text-align:right;white-space:nowrap}
+.rw-log .pts.up{color:var(--ok)}.rw-log .pts.down{color:var(--pen)}
+.rw-log .pts small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.rw-logmore{padding:10px 16px;text-align:center}
 .wheel-wrap{display:grid;justify-items:center;gap:14px}
 .wheel{position:relative;width:min(300px, 78vw);aspect-ratio:1}
 .wheel .disc{width:100%;height:100%;border-radius:50%;overflow:hidden}
@@ -781,6 +785,11 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
       <div class="panel" id="rwMineP">
         <div class="panel-h"><h2>我的獎品</h2><span class="eyebrow" id="rwMineN"></span></div>
         <ul class="rows" id="rwMine"></ul>
+      </div>
+      <div class="panel" id="rwLogP">
+        <div class="panel-h board-h"><h2>點數紀錄</h2><span class="tabs" role="group" aria-label="紀錄種類" id="rwLogF"><button data-rwlog="all" aria-pressed="true">全部</button><button data-rwlog="earn" aria-pressed="false">賺到的</button><button data-rwlog="spend" aria-pressed="false">抽獎和兌換</button></span></div>
+        <ul class="rows rw-log" id="rwLog"></ul>
+        <div class="rw-logmore" id="rwLogMore" hidden><button class="ibtn" id="rwLogMoreBtn">顯示更多</button></div>
       </div>
       <div class="panel" id="rwWishP">
         <div class="panel-h"><h2>許願池</h2><span class="eyebrow">告訴家長你想要的獎品</span></div>
@@ -3674,8 +3683,28 @@ function renderRewards(){
     $("#rwMine").innerHTML = mine.length ? mine.map(r => `<li><span class="lvtag">${r.kind === "spin" ? "轉盤" : "兌換"}</span><div class="t"><b>${esc(r.prize)}</b><small>${fmtDate(Date.parse(r.created_at))}</small></div><div class="acts"><span class="pill ${given.has("given-" + r.id) ? "ok" : "warn"}">${given.has("given-" + r.id) ? "已領取" : "待領取"}</span></div></li>`).join("")
       : `<li class="empty" style="display:block">還沒有獎品。轉轉盤或兌換之後，獎品會出現在這裡。</li>`;
   }
+  $("#rwLogP").hidden = !(ready && boardReady());
+  if (ready && boardReady()) renderRewardLog(me);
   renderRewardParent();
   guideSoon();
+}
+/* every point that came in or went out for this child, newest first, with the balance after each one */
+const RW_LOG_TAG = {earn:"賺點", spin:"轉盤", redeem:"兌換"};
+function renderRewardLog(me){
+  const all = rw.ledger.filter(r => r.name === me && +r.points).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || (b.id > a.id ? 1 : -1));
+  let after = rewardBalance(me);
+  const rows = all.map(r => { const row = {r, after}; after -= +r.points; return row; });
+  const f = rw.logFilter || "all";
+  const shown = rows.filter(x => f === "all" || (f === "earn" ? x.r.points > 0 : x.r.points < 0));
+  const lim = rw.logLimit || 30;
+  document.querySelectorAll("#rwLogF [data-rwlog]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rwlog === f)));
+  $("#rwLog").innerHTML = shown.length ? shown.slice(0, lim).map(({r, after}) => {
+    const tag = /^q-/.test(r.ref) ? "任務" : /-b$/.test(r.ref) ? "轉盤" : RW_LOG_TAG[r.kind] || "其他";
+    const up = r.points > 0;
+    return `<li><span class="lvtag">${tag}</span><div class="t"><b>${esc(r.note || (up ? "加點" : "扣點"))}</b><small>${fmtDate(Date.parse(r.created_at))}</small></div><div class="pts ${up ? "up" : "down"}">${up ? "+" : "−"}${Math.abs(r.points)}<small>剩 ${after} 點</small></div></li>`;
+  }).join("") : `<li class="empty" style="display:block">${f === "spend" ? "還沒有抽獎或兌換的紀錄。" : "還沒有點數紀錄。做練習賺到點數後，會出現在這裡。"}</li>`;
+  $("#rwLogMore").hidden = shown.length <= lim;
+  $("#rwLogMoreBtn").textContent = `顯示更多（還有 ${shown.length - lim} 筆）`;
 }
 
 /* motivation: level-up bonus, streak milestones, weekly quests, Ollie's wardrobe and the wish box (all kept in reward_ledger) */
@@ -4036,6 +4065,8 @@ $("#rwOwl").addEventListener("click", e => {
   if (w[o.slot] === o.id) delete w[o.slot]; else w[o.slot] = o.id;
   store.set("cw.owl.wear", w); renderOwlAcc(); renderMotivation();
 });
+$("#rwLogF").addEventListener("click", e => { const b = e.target.closest("[data-rwlog]"); if (!b) return; rw.logFilter = b.dataset.rwlog; rw.logLimit = 30; renderRewards(); });
+$("#rwLogMoreBtn").addEventListener("click", () => { rw.logLimit = (rw.logLimit || 30) + 30; renderRewards(); });
 $("#rwShop").addEventListener("click", e => { const b = e.target.closest("[data-redeem]"); if (b) armed(b, "確定兌換？", () => rewardRedeem(+b.dataset.redeem)); });
 $("#rwMsg").addEventListener("click", e => { if (e.target.closest("#rwToBoard")) { showTab("board"); boardOpenSetup(); } });
 $("#rwParentBtn").addEventListener("click", () => { rw.parentOpen = !rw.parentOpen; if (!rw.parentOpen) { rw.unlocked = false; rw.edit = null; } renderRewardParent(); });

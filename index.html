@@ -3751,16 +3751,17 @@ function rewardStreak(name){
 }
 const STREAK_BONUS = [[3, 10], [7, 30], [14, 50], [30, 100]];
 const QUESTS = [
-  {id:"w", name:"寫 2 篇作文並請 AI 批改", prefix:"寫作：", need:2, pts:30},
-  {id:"r", name:"完成 3 份閱讀", prefix:"閱讀：", need:3, pts:20},
-  {id:"l", name:"完成 3 份聽力", prefix:"聽力：", need:3, pts:20},
+  /* a practice row's note starts with its skill label; the Cambridge labels were 閱讀／聽力 before they became 劍橋閱讀／劍橋聽力 */
+  {id:"w", name:"寫 2 篇作文並請 AI 批改", prefix:["寫作：", "劍橋寫作："], need:2, pts:30},
+  {id:"r", name:"完成 3 份劍橋閱讀", prefix:["閱讀：", "劍橋閱讀："], need:3, pts:20},
+  {id:"l", name:"完成 3 份劍橋聽力", prefix:["聽力：", "劍橋聽力："], need:3, pts:20},
 ];
 const QUEST_ALL = 30;
 function rewardQuests(name){
   const wk = weekKey(Date.now()), mine = rw.ledger.filter(r => r.name === name);
   const rows = mine.filter(r => isPractice(r) && weekKey(Date.parse(r.created_at)) === wk);
   const has = ref => mine.some(r => r.ref === ref);
-  const list = QUESTS.map(q => ({...q, done:Math.min(q.need, rows.filter(r => r.note?.startsWith(q.prefix)).length), ref:`q-${wk}-${q.id}`}));
+  const list = QUESTS.map(q => ({...q, done:Math.min(q.need, rows.filter(r => q.prefix.some(p => r.note?.startsWith(p))).length), ref:`q-${wk}-${q.id}`}));
   list.forEach(q => { q.claimed = has(q.ref); });
   return {wk, list, allRef:`q-${wk}-all`, allClaimed:has(`q-${wk}-all`)};
 }

@@ -4290,6 +4290,11 @@ function bankSwap(b, note){
   bankPending = null; bankApply(b); bankRerender(before); if (note) toast("題庫已更新，有新的題目了");
 }
 setInterval(() => { if (bankPending && bankIdle()) bankSwap(bankPending, true); }, 5000);
+/* look for new sheet questions on its own: every 10 minutes while the page is on screen, and when the kid comes back to it after 2 minutes away */
+let bankCheckedAt = Date.now();
+const bankAuto = gap => { if (STANDALONE && document.visibilityState === "visible" && Date.now() - bankCheckedAt >= gap) bankRefresh(); };
+setInterval(() => bankAuto(10 * 60000), 60000);
+document.addEventListener("visibilitychange", () => bankAuto(2 * 60000));
 function renderBankState(){
   const el = $("#bankState"); if (!el) return;
   const c = store.get(BANK_CACHE, null), n = c?.comp ? c.comp.reduce((s, x) => s + x.questions.length, 0) : 0;
@@ -4299,6 +4304,7 @@ function renderBankState(){
 }
 async function bankRefresh(manual){
   if (!STANDALONE || !bankId()) return;
+  bankCheckedAt = Date.now();
   bankInfo = {state:"loading", err:""}; renderBankState();
   try {
     const b = bankParse(await bankFetch(bankId()));

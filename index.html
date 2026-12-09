@@ -4271,13 +4271,24 @@ function bankApply(b){
   const tasks = b.tasks.concat(bankBuiltin.tasks.filter(t => !b.tasks.some(x => x.level === t.level)));
   COMP.splice(0, COMP.length, ...comp, ...COMP.filter(c => c.gen));
   TASKS.splice(0, TASKS.length, ...tasks, ...TASKS.filter(t => t.gen));
+  bankShown = JSON.stringify({comp:b.comp, tasks:b.tasks});
   return true;
 }
-const bankIdle = () => !$("#answer").value.trim() && !Object.keys(comp.answers).length;
-function bankRerender(){
+/* the bank on screen; a newer download waits in bankPending until the kid isn't halfway through something */
+let bankShown = "", bankPending = null;
+/* busy = a writing draft, or a question set with answers that isn't handed in yet; a marked set doesn't count */
+const bankIdle = () => !$("#answer").value.trim() && (comp.done || !Object.keys(comp.answers).length);
+function bankRerender(before){
   if (!TASKS.some(t => t.id === state.taskId) && state.taskId !== "custom") { state.taskId = TASKS.find(t => t.level === state.level).id; loadWork(state.taskId); }
-  renderAll(); if (state.skill !== "writing") { resetComp(); renderComp(); }
+  /* keep a marked set on screen if the update left it unchanged */
+  const keep = comp.done && state.skill !== "writing" && before === JSON.stringify(currentComp());
+  renderAll(); if (state.skill !== "writing") { if (!keep) resetComp(); renderComp(); }
 }
+function bankSwap(b, note){
+  const before = state.skill !== "writing" ? JSON.stringify(currentComp()) : "";
+  bankPending = null; bankApply(b); bankRerender(before); if (note) toast("題庫已更新，有新的題目了");
+}
+setInterval(() => { if (bankPending && bankIdle()) bankSwap(bankPending, true); }, 5000);
 function renderBankState(){
   const el = $("#bankState"); if (!el) return;
   const c = store.get(BANK_CACHE, null), n = c?.comp ? c.comp.reduce((s, x) => s + x.questions.length, 0) : 0;
@@ -4291,12 +4302,13 @@ async function bankRefresh(manual){
   try {
     const b = bankParse(await bankFetch(bankId()));
     if (b.comp.length < 20 || b.tasks.length < 20) throw new Error("題庫試算表裡的題目太少，可能是表格被改壞了");
-    const old = store.get(BANK_CACHE, null), changed = !old?.comp || JSON.stringify({comp:old.comp, tasks:old.tasks}) !== JSON.stringify(b);
+    /* compare with what is on screen, not with the saved copy: a download saved while the kid was busy hasn't been shown yet */
+    const changed = JSON.stringify(b) !== bankShown, first = !bankShown;
     store.set(BANK_CACHE, {...b, at:Date.now()});
     bankInfo = {state:"ok", err:""};
     if (changed) {
-      if (bankIdle()) { bankApply(b); bankRerender(); if (old?.comp || manual) toast("題庫已更新"); }
-      else toast("題庫有更新，下次打開網站就會用新的題目");
+      if (bankIdle()) bankSwap(b, !first || manual);
+      else { bankPending = b; toast("題庫有更新，交卷後就會換上新的題目"); }
     } else if (manual) toast("題庫已經是最新的");
   } catch (e) {
     bankInfo = {state:"error", err:e?.message && !/fetch/i.test(e.message) ? e.message : "連不上 Google 題庫"};

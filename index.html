@@ -16,24 +16,24 @@
 <style>
 /* Layout: an exam paper on a desk. Task sheet on the left, lined answer sheet on the right, the examiner's red pen marks the feedback. */
 :root{
-  --desk:#f3ede2; --sheet:#fbf7ef; --ink:#3a3128; --muted:#75685a; --rule:#e2d8c7; --line:#ebe2d3;
-  --accent:#8a5a2b; --accent-ink:#fffaf2; --accent-soft:#f1e4d0;
+  --desk:#f3f7fc; --sheet:#ffffff; --ink:#182e50; --muted:#536783; --rule:#d8e2f1; --line:#e9eff7;
+  --accent:#285ed7; --accent-ink:#ffffff; --accent-soft:#eaf2ff;
   --pen:#c0392b; --pen-soft:#fbe8e5; --ok:#2b7549; --ok-soft:#e1f1e7; --warn:#9a6210; --warn-soft:#faefd9;
-  --shadow:0 1px 2px rgb(58 49 40 / .06), 0 6px 20px rgb(58 49 40 / .05);
+  --shadow:0 1px 2px rgb(36 70 128 / .06), 0 6px 20px rgb(36 70 128 / .05);
   --f-ui:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;
   --f-text:"Literata","Noto Sans TC",Georgia,serif;
   --f-mono:"IBM Plex Mono","Noto Sans TC",ui-monospace,monospace;
   --lh:32px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --desk:#1b1916; --sheet:#24211d; --ink:#e4d9c6; --muted:#a89b88; --rule:#3a352e; --line:#2f2b25;
-  --accent:#d4a46a; --accent-ink:#1b1916; --accent-soft:#3a2f22;
+  --desk:#101929; --sheet:#19263c; --ink:#eaf2ff; --muted:#a8bad5; --rule:#364963; --line:#25354e;
+  --accent:#91b8ff; --accent-ink:#101929; --accent-soft:#233e67;
   --pen:#ff8072; --pen-soft:#3b201e; --ok:#72cf98; --ok-soft:#16301f; --warn:#efb45c; --warn-soft:#352914;
   --shadow:0 1px 2px rgb(0 0 0 / .3); color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --desk:#1b1916; --sheet:#24211d; --ink:#e4d9c6; --muted:#a89b88; --rule:#3a352e; --line:#2f2b25;
-  --accent:#d4a46a; --accent-ink:#1b1916; --accent-soft:#3a2f22;
+  --desk:#101929; --sheet:#19263c; --ink:#eaf2ff; --muted:#a8bad5; --rule:#364963; --line:#25354e;
+  --accent:#91b8ff; --accent-ink:#101929; --accent-soft:#233e67;
   --pen:#ff8072; --pen-soft:#3b201e; --ok:#72cf98; --ok-soft:#16301f; --warn:#efb45c; --warn-soft:#352914;
   --shadow:0 1px 2px rgb(0 0 0 / .3); color-scheme:dark;
 }
@@ -535,14 +535,40 @@ body.kid .paper-b{font-size:17px}
 .kidbtn.out{background:var(--warn-soft);color:var(--warn);border-color:transparent;font-weight:600}
 .signin-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14.5px}
 .signin-bar span{flex:1;min-width:200px}
-.login{position:fixed;inset:0;z-index:45;background:rgb(10 14 22 / .6);display:grid;place-items:center;padding:16px}
-.login-in{width:min(440px, 100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--sheet);color:var(--ink);border-radius:14px;padding:20px;display:grid;gap:8px;box-shadow:0 10px 40px rgb(0 0 0 / .3)}
-.login-in h2{font-size:19px;margin:0}
-.login-in p{margin:0;font-size:14.5px;color:var(--muted)}
-.login-in label{font-size:13.5px;color:var(--muted);margin-top:6px}
-.login-in input{font:inherit;font-size:16px;color:var(--ink);background:var(--desk);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;width:100%}
-.login-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.login-acts .btn{flex:1}
+
+body:has(#login:not([hidden])){overflow:hidden}
+.login{position:fixed;inset:0;z-index:45;display:flex;overflow:auto;padding:24px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 11%,transparent) 1px,transparent 1.5px) 0 0/24px 24px,var(--desk)}
+.login-in{margin:auto;display:grid;grid-template-columns:44% 1fr;width:min(920px,100%);background:var(--sheet);border:1px solid var(--rule);border-radius:26px;overflow:hidden;box-shadow:0 18px 65px #254a871a}
+.welcome{position:relative;isolation:isolate;text-align:center;padding:clamp(44px,5vw,70px) 8px 400px;background:linear-gradient(#b6dfff,#e2f6ff 70%);color:#153974}
+.welcome strong{display:block;font-size:36px;letter-spacing:.06em;margin-bottom:6px}
+.welcome span{font-weight:500;letter-spacing:.05em}
+.welcome svg{position:absolute;bottom:0;left:0;width:100%;z-index:-1}
+.login-fields{min-width:0;align-self:center;padding:42px clamp(28px,4vw,54px)}
+.login-fields h2{font-size:28px}
+.login-fields p{margin:6px 0 18px;font-size:15px;color:var(--muted)}
+.login-fields label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.login-fields label span{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
+.login-fields input{font:inherit;font-size:16px;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:11px 14px;width:100%}
+.login-fields input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.login-fields input::placeholder{color:var(--muted);opacity:.85;font-size:14px}
+.login-acts{display:grid;gap:10px;margin-top:24px}
+.login-acts .btn{font-size:16px;font-weight:600;padding:11px}
+.login-fields .invite-tip{font-size:13px;margin:16px 0 0;text-align:center}
+#lgMsg{color:var(--pen);margin:8px 0 0}
+#lgMsg:empty{display:none}
+@media(max-width:760px){
+  .login{padding:14px}
+  .login-in{grid-template-columns:100%;max-width:470px;border-radius:18px}
+  .welcome{text-align:left;padding:28px 18px;overflow:hidden}
+  .welcome strong{font-size:23px;margin:0}
+  .welcome span{font-size:12px;letter-spacing:0}
+  .welcome svg{width:min(36%,136px);left:auto;right:-1%;bottom:-18%;mask-image:linear-gradient(to right,transparent,#000 19%)}
+  .login-fields{padding:22px}
+  .login-fields h2{font-size:22px}
+  .login-fields p{font-size:14px;margin-bottom:12px}
+  .login-fields label{margin-top:12px}
+  .login-acts{margin-top:18px}
+}
 .tf-help{display:grid;gap:4px;background:var(--accent-soft);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-family:var(--f-ui);font-size:14px}
 .tf-help b{font-weight:600}
 /* helper owl: a fixed corner guide that suggests the next step */
@@ -565,11 +591,79 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
 @keyframes mnudge{50%{outline-color:transparent}}
 @media (max-width:640px){.mbtn{width:48px;height:48px}.mbub{max-width:min(250px, calc(100vw - 32px));font-size:13.5px;padding:10px 12px}.mbub .macts{margin-top:8px}.mbub .btn{padding:7px 12px;font-size:14px}}
 @media (prefers-reduced-motion: reduce){.mbtn svg,.mbtn .lid,.mbub.pop,.nudge{animation:none}}
+/* Practice navigation and reading surfaces */
+.top{border-top:0}
+.top-in{justify-content:flex-start;gap:10px;padding-block:16px 0}
+.brand{margin-right:auto;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.brand svg{grid-row:1/3;width:44px}
+.brand .eyebrow{letter-spacing:.045em;margin:0}
+.top .player{margin:0 12px 0 0;border:0;padding:0;gap:14px}
+.top .kidbtn{border-radius:10px;padding:8px 13px}
+#meBtn{order:1;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meBtn.out{background:var(--accent);color:var(--accent-ink)}
+.top .tabs{order:2;width:100%;background:none;padding:0;gap:20px;border-radius:0}
+.top .tabs button{padding:10px 6px;border-bottom:3px solid transparent;border-radius:0}
+.top .tabs button[aria-selected=true]{color:var(--accent);border-color:currentColor;font-weight:700;box-shadow:none}
+.skills{gap:10px;padding-top:22px}
+.skills button{max-width:none;border-radius:12px;font-size:17px;display:flex;justify-content:center;align-items:center;gap:9px}
+.skills svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.steph{padding-top:22px}
+.steph,.panel-h h2{font-size:16px}
+.eyebrow{font-size:12px;letter-spacing:.05em}
+.lv{border-radius:11px;align-items:center;padding:9px 2px}
+.lv b{font-family:var(--f-ui);font-size:18px;font-weight:600}
+.lv[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lv[aria-pressed=true] span{color:inherit;opacity:1}
+.signin-bar{margin:10px 0 0;background:transparent;color:var(--muted);padding:0;font-size:13px}
+.signin-bar span{min-width:0;flex:initial}
+.signin-bar .btn{padding:4px 0;border:0;background:none;color:var(--accent);text-decoration:underline}
+.panel,.paper,.sheet{border-radius:15px;box-shadow:var(--shadow)}
+.paper-h{border-bottom:1px solid var(--rule);color:var(--accent);padding-block:15px}
+.paper-b h3{font-size:21px}
+.passage{border:none;border-radius:10px;background:var(--desk);line-height:1.9;padding:16px 20px}
+.btn,.opt,.tbtn{border-radius:9px}
+#compList .tbtn{width:100%;text-align:left;padding:11px 12px;font-size:15px}
+#compList .tbtn small{margin-left:auto;white-space:nowrap}
+#compList .tbtn[aria-pressed=true]{font-weight:600;color:var(--accent)}
+.opts{gap:9px}
+@media(hover:hover){
+  :is(.lv,.tbtn,.opt,.skills button,.kidbtn):enabled:hover{border-color:var(--accent)}
+  .top .tabs button:hover{color:var(--accent)}
+  .btn.primary:enabled:hover,#meBtn.out:hover{filter:brightness(.92)}
+}
+@media(max-width:900px){
+  .top-in{gap:8px;padding-top:12px}
+  .top .player{order:1;margin:0;width:auto;flex:1 0 100%;justify-content:flex-start}
+  .plv{display:flex;gap:6px;align-items:center}
+  .top .tabs{gap:8px}
+}
+@media(max-width:640px){
+  .wrap{padding-inline: max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  .brand{column-gap:7px;max-width:75%}
+  .brand h1{font-size:18px}
+  .brand svg{width:34px}
+  .brand .eyebrow{font-size:10px}
+  #meBtn{order:0;max-width:23%;margin-left:auto}
+  .top .kidbtn{font-size:13px;padding:7px 9px}
+  .top .kidbtn:not(#meBtn){order:1;flex:1 0 auto}
+  .top .tabs[role]{gap:0}
+  .top .tabs[role] button{font-size:13px;padding:8px 4px}
+  .top .player{justify-content:space-between}
+  .skills{gap:5px;padding-top:14px}
+  .skills button{flex-direction:column;gap:3px;font-size:14px;padding:8px 0}
+  .skills svg{width:19px;height:19px}
+  .steph{padding-top:14px}
+  .lv b{font-size:15px}
+  .lv span{max-width:100%}
+  .paper-b,.paper-h,.passage{padding:14px}
+  .signin-bar{gap:6px;margin-top:4px;font-size:12px}
+}
 </style>
 
 <header class="top">
   <div class="wrap top-in">
     <div class="brand">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="var(--accent)"/><path d="M8 13Q16 11 22 16Q28 11 36 13V32Q28 30 22 35Q16 30 8 32Z" fill="var(--accent-ink)"/><path stroke="var(--accent)" stroke-width="2" d="M22 16V35"/><path fill="#ffca45" d="M22 3Q23 8 28 9Q23 10 22 14Q21 10 16 9Q21 8 22 3"/></svg>
       <span class="eyebrow" id="brandEy">非官方 · 仿劍橋英檢與雅思題型</span>
       <h1 id="brandH">劍橋・雅思練習室</h1>
     </div>
@@ -591,11 +685,11 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
 <main class="wrap">
   <section id="view-practice">
     <div class="skills" id="subjects" role="tablist" aria-label="科目">
-      <button role="tab" data-subj="chinese" aria-selected="true">國文</button>
-      <button role="tab" data-subj="school" aria-selected="false">英文</button>
-      <button role="tab" data-subj="math" aria-selected="false">數學</button>
-      <button role="tab" data-subj="science" aria-selected="false">自然</button>
-      <button role="tab" data-subj="social" aria-selected="false">社會</button>
+      <button role="tab" data-subj="chinese" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21"/></svg>國文</button>
+      <button role="tab" data-subj="school" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18L7 5L12 18M4 13H10M22 10V18"/><circle cx="18" cy="14" r="4"/></svg>英文</button>
+      <button role="tab" data-subj="math" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H10M6.5 2.5V9.5M15 6H22M4 15L9 20M4 20L9 15M15 16H22M15 20H22"/></svg>數學</button>
+      <button role="tab" data-subj="science" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H16M9 3V10L3 19Q2 21 5 21H19Q22 21 21 19L15 10V3M6 15Q9 13 12 15T18 15"/></svg>自然</button>
+      <button role="tab" data-subj="social" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12H22"/></svg>社會</button>
     </div>
     <div class="skills" id="skills" role="tablist" aria-label="劍橋英文練習項目" hidden>
       <button role="tab" data-skill="writing" aria-selected="true">寫作</button>
@@ -605,7 +699,7 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
     <h2 class="steph only-simple"><i>1</i><span id="stepLv">選級數</span></h2>
     <div class="levels" id="levels" role="group" aria-label="選擇級數"></div>
     <div class="lvinfo" id="lvinfo"></div>
-    <div class="signin-bar" id="signinBar" hidden><span>還沒登入：現在練習的分數和抽獎點數<b>不會記錄</b>到排行榜和獎勵。</span><button class="btn primary" data-login>登入</button></div>
+    <div class="signin-bar" id="signinBar" hidden><span>訪客練習不列入排行榜，也不累積點數。</span><button class="btn" data-login>登入</button></div>
     <div class="daily" id="daily"></div>
     <div class="panel" id="apiPanel" hidden>
       <div class="panel-h"><h2>AI 設定</h2><button class="ibtn" id="apiClose">關閉</button></div>
@@ -839,16 +933,52 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
 </div>
 <div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="loginT" hidden>
   <div class="login-in">
-    <h2 id="loginT">登入，開始記錄分數</h2>
-    <p>填上你的暱稱和家裡的房間代碼，練習的分數、抽獎點數和排行榜才會記錄下來。打開家長傳的邀請連結，房間代碼和通行碼會自動填好。</p>
+    <div class="welcome">
+      <strong>我的練習室</strong>
+      <span>國文・英文・數學・自然・社會</span>
+      <svg viewBox="0 0 400 420" aria-hidden="true">
+        <defs>
+          <linearGradient id="plumage" x2="0" y2="1"><stop stop-color="#598aff"/><stop offset="1" stop-color="#254dc0"/></linearGradient>
+          <path id="spark" d="M0-14Q2-2 12 0Q2 2 0 14Q-2 2-12 0Q-2-2 0-14" fill="#ffcf50"/>
+          <g id="eye"><circle r="42" fill="white"/><circle cy="6" r="21" fill="#132c61"/><circle cx="-6" r="7" fill="white"/><circle cx="7" cy="12" r="3" fill="#abcfff"/></g>
+          <g id="leaf"><path d="M0 0Q-54-78-36-81Q-17-85 0-29Q-9-104 13-95Q29-89 11-22Q37-65 47-53Q57-39 0 0" fill="#388eb4"/></g>
+        </defs>
+        <path fill="#fff" opacity=".8" d="M0 100V46Q25 42 33 70Q60 60 70 87Q94 84 98 100ZM400 162H308Q314 140 338 143Q350 100 386 120L400 115Z"/>
+        <path d="M-10 162C80 156 84 15 153 42S113 97 127 51S253 30 298 22" fill="none" stroke="#71a3e5" stroke-width="2" stroke-dasharray="6 7"/>
+        <path fill="#fff" d="M269 12L350 0L310 53L305 29Z"/><path fill="#82adf3" d="M305 29L350 0L291 23L293 42Z"/><path fill="#4677ce" d="M305 29L293 42L299 26L350 0Z"/>
+        <use href="#spark" x="75" y="128"/><use href="#spark" x="335" y="211"/><use href="#spark" transform="translate(224 63) scale(.7)"/>
+        <path fill="#8bd8cd" d="M0 239Q125 247 225 342Q350 260 400 249V420H0Z"/>
+        <path fill="#52bfba" d="M0 327Q104 362 200 339T400 302V420H0Z"/>
+        <use href="#leaf" transform="translate(46 366) rotate(-20)"/><use href="#leaf" transform="translate(360 363) rotate(22)"/>
+        <ellipse cx="200" cy="373" rx="162" ry="17" fill="#268c9a" opacity=".48"/>
+        <path fill="url(#plumage)" d="M95 162Q81 128 92 81Q122 86 147 110Q200 89 253 110Q278 86 308 81Q319 128 305 162C355 307 280 349 200 349S45 307 95 162"/>
+        <path fill="#153c99" d="M103 100L129 117L105 139ZM297 100L271 117L295 139Z"/>
+        <ellipse cx="200" cy="280" rx="81" ry="75" fill="#d7eeff"/>
+        <path fill="#aacfff" d="M200 163C164 100 92 142 100 199Q104 252 200 267Q296 252 300 199C308 142 236 100 200 163"/>
+        <use href="#eye" x="155" y="188"/><use href="#eye" x="245" y="188"/>
+        <path fill="#ffad23" d="M185 221Q200 205 215 221L200 240Z"/>
+        <g fill="#ff9f91"><ellipse cx="126" cy="230" rx="12" ry="6"/><ellipse cx="274" cy="230" rx="12" ry="6"/></g>
+        <path stroke="#d86b33" stroke-width="7" stroke-linejoin="round" fill="#ffaf38" d="M200 283Q143 256 65 267L86 360Q150 348 200 372Q250 348 314 360L335 267Q257 256 200 283Z"/>
+        <path fill="#fff9df" d="M200 283Q145 245 78 255L97 349Q159 342 200 369Q241 342 303 349L322 255Q255 245 200 283"/>
+        <path fill="white" d="M200 283Q155 242 94 243L111 337Q166 336 200 369Q234 336 289 337L306 243Q245 242 200 283"/>
+        <path stroke="#e9dbbf" stroke-width="3" fill="none" d="M200 283V366M129 275Q160 279 180 294M132 292Q160 296 180 310M270 275Q240 279 220 294M267 292Q240 296 220 310"/>
+        <path fill="#254dc0" d="M76 269C40 277 62 349 111 322Q125 301 76 269M324 269C360 277 338 349 289 322Q275 301 324 269"/>
+        <path fill="#ff8058" d="M249 342L269 338V377L259 369L249 381Z"/>
+      </svg>
+    </div>
+    <div class="login-fields">
+    <h2 id="loginT">登入練習室</h2>
+    <p>登入後就能累積抽獎點數，和家人一起看排行榜。</p>
     <label for="lgName">我的暱稱</label>
     <input id="lgName" maxlength="20" autocomplete="nickname" placeholder="例如：小明">
-    <label for="lgRoom">房間代碼（問家長）</label>
-    <input id="lgRoom" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label for="lgCode">家庭通行碼（問家長，用家庭 AI 伺服器才需要）</label>
-    <input id="lgCode" type="password" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="login-acts"><button class="btn primary" id="lgGo">登入</button><button class="btn" id="lgLater">先不要，直接練習</button></div>
-    <p class="status" id="lgMsg"></p>
+    <label for="lgRoom">房間代碼</label>
+    <input id="lgRoom" placeholder="請輸入家長提供的代碼" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="lgCode">家庭通行碼 <span>僅使用家庭 AI 伺服器時需要</span></label>
+    <input id="lgCode" placeholder="一般練習可留空" type="password" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="status" id="lgMsg" role="alert"></p>
+    <div class="login-acts"><button class="btn primary" id="lgGo">登入</button><button class="btn" id="lgLater">先不登入，直接練習</button></div>
+    <p class="invite-tip">使用家長的邀請連結，代碼和通行碼會自動填入。</p>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -3824,13 +3954,21 @@ function renderSignin(){
   b.textContent = ok ? `👤 ${c.name}` : "登入"; b.title = ok ? `房間「${c.room}」，點一下可以更改` : "登入後才會記錄分數和點數";
   $("#signinBar").hidden = ok;
 }
+let loginTrigger;
 function openLogin(){
+  loginTrigger = document.activeElement;
+  $(".top").inert = $("main").inert = true;
   const c = boardConf();
   $("#lgName").value = c.name; $("#lgRoom").value = c.room; $("#lgCode").value = c.code; $("#lgMsg").textContent = "";
   $("#login").hidden = false;
   $(c.name ? (c.room ? "#lgGo" : "#lgRoom") : "#lgName").focus();
 }
-function closeLogin(){ $("#login").hidden = true; guideSoon(); }
+function closeLogin(){
+  $("#login").hidden = true;
+  $(".top").inert = $("main").inert = false;
+  (loginTrigger === document.body ? $("#meBtn") : loginTrigger)?.focus({preventScroll:true});
+  guideSoon();
+}
 function saveLogin(){
   const v = id => $(id).value.trim(), name = v("#lgName").slice(0, 20), room = v("#lgRoom").slice(0, 40);
   if (!name || !room) { $("#lgMsg").textContent = !name ? "請填上暱稱" : "請填上房間代碼（問家長）"; $(!name ? "#lgName" : "#lgRoom").focus(); return; }
@@ -3840,7 +3978,7 @@ function saveLogin(){
 }
 
 /* ---------- helper owl: looks at where the learner is and suggests one next step ---------- */
-const guide = {tab:"practice", key:null, raf:0, off:store.get("cw.guide.off", false)};
+const guide = {tab:"practice", key:null, raf:0, off:store.get("cw.guide.off", true)};
 function nudge(sel){
   const el = $(sel); if (!el) return;
   el.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"center"});

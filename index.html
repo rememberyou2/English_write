@@ -588,7 +588,14 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
 @keyframes owl-step{0%,100%{transform:rotate(7deg)}50%{transform:translateY(-7px) rotate(3deg)}}
 @keyframes owl-foot{from{transform:translate(-5px,-4px)}to{transform:translate(5px,0)}}
 #owlChat{max-width:min(254px,calc(100vw - 32px));font-weight:500}
-#owlChat .mx{display:block;position:static;font-size:13px;margin-top:6px;color:var(--accent);padding:3px 0}
+#owlChat .mx{display:block;position:static;font-size:13px;color:var(--accent);padding:3px 0}
+#owlChat .macts{justify-content:space-between;align-items:center;margin-top:6px}
+[data-owl-voice][aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+[data-owl-voice]:disabled{cursor:default;opacity:.7}
+@media(prefers-reduced-motion:no-preference){
+  .mascot.talking .beak{transform-box:fill-box;transform-origin:center top;animation:owl-talk .19s ease-in-out alternate infinite}
+  @keyframes owl-talk{to{transform:scaleY(.45)}}
+}
 .mascot.quiet .mbtn svg{animation:none}
 @media(max-width:640px){.mascot{--owl-size:48px}}
 .mbub{position:relative;max-width:min(300px, calc(100vw - 32px));background:var(--sheet);color:var(--ink);border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px 12px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.55}
@@ -697,7 +704,7 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
   .brand .eyebrow{font-size:10px}
   #meBtn{order:0;max-width:23%;margin-left:auto}
   .top .kidbtn{font-size:13px;padding:7px 9px}
-  .top .kidbtn:not(#meBtn){order:1;flex:1 0 auto}
+  .top-in>.kidbtn:not(#meBtn){order:1;flex:1 0 auto}
   .top .tabs[role]{gap:0}
   .top .tabs[role] button{font-size:13px;padding:8px 4px}
   .top .player{justify-content:space-between}
@@ -710,6 +717,116 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
   .paper-b,.paper-h,.passage{padding:14px}
   .signin-bar{gap:6px;margin-top:4px;font-size:12px}
 }
+.owl-controls{display:flex;align-items:stretch}
+.owl-controls [data-owl-voice]{border-radius:10px 0 0 10px}
+#voiceSettings{border:1px solid var(--rule);border-left:0;border-radius:0 10px 10px;padding:0 9px;background:var(--sheet);color:var(--accent);font-size:17px}
+#voiceDialog{width:min(400px,92vw);background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+#voiceDialog::backdrop{background:#10234466}
+#voiceDialog label{display:grid;gap:6px;margin-top:14px;font-weight:600}
+#voiceDialog select{width:100%;min-width:0;font:inherit;font-weight:400;color:inherit;background:var(--desk);border:1px solid var(--rule);padding:10px;border-radius:9px}
+#voiceDialog p{color:var(--muted);font-size:14px}
+#voiceDialog form{display:flex;justify-content:space-between;gap:8px}
+@media(max-width:640px){
+  .owl-controls{order:1;flex:1 0 auto}
+  .top .owl-controls .kidbtn{flex:1}
+}
+@media(max-width:420px){.top .top-in>.kidbtn:not(#meBtn),.owl-controls{flex-basis:40%}}
+/* Daily adventure */
+body:has(#view-adventure:not([hidden])) .mascot{display:none}
+#view-adventure{padding:22px 0 42px}
+.trail-head,.trail-actions,.pet-title,.duel-head,.duel-score{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.trail-head{margin-bottom:18px}
+.trail-head h2{font-size:26px;letter-spacing:.03em}
+.trail-head label{display:flex;gap:8px;align-items:center;font-weight:600}
+#trailDate,#trailStorage,.trail-actions p,#trailPet p,#trailPet small,.pet-title span,.duel-info{color:var(--muted)}
+#trailGrade,.duel-input input{background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:10px;font:inherit;padding:10px 12px}
+.trail-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;align-items:start}
+.trail-card{overflow:hidden}
+#trailGame{min-width:0;scroll-margin-top:12px}
+.trail-scene{height:clamp(356px,34vw,454px);position:relative;overflow:hidden;background:linear-gradient(#94d9ff,#ecfbff)}
+.landscape,.trail-line{position:absolute;inset:0;width:100%;height:100%}
+.trail-line path{fill:none;stroke:#fffbea;stroke-width:7;stroke-linecap:round;stroke-dasharray:6 12;vector-effect:non-scaling-stroke}
+.trail-line path+path{display:none}
+.island{padding:0;border:0;background:none;position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);color:#173654;text-align:center;--size:clamp(64px,6vw,86px);width:var(--size);height:var(--size);border-radius:50%}
+.island span{display:grid;place-items:center;font-size:calc(var(--size)*.54);line-height:1;height:100%;width:100%;border:5px solid white;border-radius:50%;background:#fff9df;box-shadow:0 6px var(--is-color),0 11px 14px #12556a44}
+.island b{position:absolute;top:-5px;right:-5px;border-radius:50%;background:var(--is-color);color:#fff;border:2px solid white;min-width:27px;line-height:23px;font-size:14px}
+.island strong,.island small{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;border-radius:12px;padding:4px 11px;font-size:14px;box-shadow:0 2px 5px #12556a24}
+.island small{top:calc(100% + 38px);font-size:12px;color:#fff0a2;background:#244569;padding:1px 10px}
+.island:disabled{cursor:default;filter:saturate(.55)}
+.island.current span{outline:5px solid #ffbd39;background:#fff1ac}
+.island.current strong,.island:enabled:hover strong{background:#16355e;color:white}
+.i0{--x:12%;--y:60%}.i1{--x:31%;--y:30%}.i2{--x:50%;--y:60%}.i3{--x:69%;--y:30%}.i4{--x:88%;--y:60%}
+.trail-actions,.duel-body,#trailPet{padding:20px}
+.trail-actions h3,.duel-body h3,#trailPet h3{font-size:18px}
+.trail-actions p,#trailPet p{margin:5px 0}
+#view-adventure .btn{min-height:43px;white-space:normal;border-radius:12px;font-size:15px;font-weight:600}
+.trail-actions .btn{flex:none;padding-inline:20px}
+#trailPet{text-align:center}
+.pet-title span{font-size:13px}
+.pet-home{display:flex;justify-content:center;align-items:center;gap:10px;background:radial-gradient(ellipse 33% 5% at 50% 86%,#435ea633 96%,transparent),linear-gradient(#dce7ff,#f3f6ff);border-radius:16px;margin:15px 0;height:168px}
+.pet-home i{font-size:24px;color:#ffb723}
+.pet-home i:first-child{margin-bottom:54px}
+.pet-home svg{width:122px;filter:drop-shadow(0 4px 2px #19428b1c)}
+.pet-3,.pet-4{background:linear-gradient(140deg,#e9d6ff,#fff0b8)}
+#trailPet .pbar{height:9px;margin-top:10px}
+#trailPet .pbar i{background:#35b991}
+#trailPet .btn{width:100%;margin-block:12px}
+.pet-say{color:var(--accent);font-weight:600;margin-bottom:8px}
+#trailPet small{display:block;line-height:1.8}
+#trailStorage{font-size:13px}
+.duel-head{padding:14px 20px}
+.duel-score{justify-content:center;background:var(--accent-soft);padding:8px;font-size:20px;gap:20px;color:var(--accent)}
+.duel-score span{font-size:13px;letter-spacing:.15em}
+.duel-score svg{width:46px}
+.duel-info{margin:0 0 12px;font-size:13px}
+.duel-body .passage{white-space:pre-line}
+.duel-body{overflow-wrap:anywhere}
+.duel-body h3{margin:0 0 16px}
+.duel-input{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.duel-input input{font-size:16px;width:min(180px,100%)}
+.duel-review{border-left:4px solid var(--accent);padding:16px;background:var(--accent-soft);border-radius:10px;font-size:16px}
+.duel-review h3{margin:0}
+.duel-picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.duel-picks div{background:var(--sheet);padding:10px;border-radius:10px}
+.duel-picks small{display:block;color:var(--muted);margin-bottom:4px}
+.duel-picks small.good{color:var(--ok)}
+.duel-picks small.miss{color:var(--pen)}
+.duel-body h3:focus{outline:none}
+.trail-scene .is-sun{position:absolute;top:6%;right:10%;width:clamp(56px,12%,102px);aspect-ratio:1;background:#fff2a5;border:5px solid #fff9;border-radius:50%}
+.trail-ok{color:var(--ok)}
+.duel-end{text-align:center;padding:40px 12px}
+.star-row{font-size:50px;letter-spacing:.12em;color:var(--gold)}
+.duel-end .btn{margin:6px}
+@media(prefers-reduced-motion:no-preference){
+  .island.current span,.pet-home svg{animation:trailFloat 2.8s ease-in-out infinite}
+  @keyframes trailFloat{50%{translate:0 -5px}}
+}
+@media(max-width:960px){
+  .trail-layout{grid-template-columns:100%}
+  .pet-home{height:132px}
+  .pet-home svg{width:102px}
+}
+@media(max-width:640px){
+  .top .tabs[role]{flex-wrap:wrap}
+  .top .tabs[role] button{flex:1 0 30%}
+  .trail-head h2{font-size:20px}
+  .trail-head label{display:grid;gap:2px;font-size:12px}
+  #trailGrade{padding:7px 4px;font-size:14px}
+  #trailDate{font-size:12px}
+  .trail-scene{height:348px}
+  .trail-line path:first-child{display:none}
+  .trail-line path+path{display:block}
+  .island{--size:58px}
+  .island strong{padding:4px 7px;font-size:13px}
+  .island small{top:calc(100% + 35px)}
+  .i0{--x:16%;--y:29%}.i1{--x:50%;--y:29%}.i2{--x:84%;--y:29%}.i3{--x:68%;--y:68%}.i4{--x:32%;--y:68%}
+  .trail-actions{display:grid;gap:8px}
+  .trail-actions,.duel-body,.duel-head{padding:14px}
+  .duel-score{gap:12px;font-size:17px}
+  .duel-head{font-size:14px;gap:6px}
+  #view-adventure{padding-top:14px}
+}
+
 </style>
 
 <header class="top">
@@ -724,8 +841,13 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
     <button class="kidbtn" id="apiBtn" hidden>AI 設定</button>
     <button class="kidbtn" id="modeBtn">顯示更多功能</button>
     <button class="kidbtn" id="kidBtn" aria-pressed="false" title="批改語氣更簡單、更鼓勵，字體放大，不自動計時">孩子模式</button>
+    <div class="owl-controls">
+      <button class="kidbtn" data-owl-voice aria-pressed="false">歐利語音</button>
+      <button id="voiceSettings" aria-label="歐利語音設定與試聽" title="語音設定與試聽" aria-haspopup="dialog">⚙</button>
+    </div>
     <nav class="tabs" role="tablist" aria-label="檢視">
       <button id="tab-practice" role="tab" aria-selected="true">課綱練習</button>
+      <button id="tab-adventure" role="tab" aria-selected="false" aria-controls="view-adventure">每日闖關</button>
       <button id="tab-cam" role="tab" aria-selected="false">劍橋・雅思</button>
       <button id="tab-history" role="tab" aria-selected="false">我的紀錄<span class="count" id="histCount"></span></button>
       <button id="tab-board" role="tab" aria-selected="false" hidden>排行榜</button>
@@ -733,6 +855,15 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
     </nav>
   </div>
 </header>
+<dialog id="voiceDialog" aria-labelledby="voiceTitle">
+  <h2 id="voiceTitle">挑一個歐利的聲音</h2>
+  <label>中文聲音<select id="voiceChoice"></select></label>
+  <label>說話速度<select id="voiceSpeed">
+    <option value="0.85">慢慢說</option><option value="1">一般</option><option value="1.1">輕快</option>
+  </select></label>
+  <p id="voiceNote" role="status"></p>
+  <form method="dialog"><button class="btn" id="voiceSample" type="button">▶ 試聽</button><button class="btn primary">完成</button></form>
+</dialog>
 
 <main class="wrap">
   <section id="view-practice">
@@ -851,6 +982,18 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
     </div>
   </section>
 
+  <section id="view-adventure" aria-labelledby="tab-adventure" hidden>
+    <div class="trail-head">
+      <div><h2>歐利的冒險島</h2><span id="trailDate"></span></div>
+      <label>挑戰年級 <select id="trailGrade"></select></label>
+    </div>
+    <div class="trail-layout">
+      <div id="trailGame"></div>
+      <aside id="trailPet" class="panel" aria-label="歐利養成"></aside>
+    </div>
+    <p id="trailStorage"></p>
+  </section>
+
   <section id="view-history" hidden>
     <div class="hist" style="padding-top:20px">
       <div class="stats" id="stats"></div>
@@ -959,7 +1102,7 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
   <p class="foot" id="footTw" hidden>國文、英文、數學題目依台灣國小、國中課程（108 課綱）的程度自行編寫，僅供練習。AI 出的題目和批改僅供參考，有疑問請和老師、家長一起確認。</p>
 </main>
 <div class="mascot" id="mascot">
-  <div id="owlChat" class="mbub" hidden><span role="status"></span><button class="mx" id="owlRest">讓歐利休息</button></div>
+  <div id="owlChat" class="mbub" hidden><span role="status"></span><div class="macts"><button class="btn" data-owl-voice>歐利語音</button><button class="mx" id="owlRest">讓歐利休息</button></div></div>
   <div class="mbub" id="mbub" role="status" aria-live="polite" hidden></div>
   <button class="mbtn" id="mbtn" aria-label="小幫手歐利：顯示或隱藏提示" title="小幫手歐利">
     <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -971,7 +1114,7 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
         <g fill="white"><circle cx="21" cy="29" r="2"/><circle cx="39" cy="29" r="2"/><circle cx="25" cy="33" r="1"/><circle cx="43" cy="33" r="1"/></g>
       </g>
       <g fill="#ff9589"><ellipse cx="17" cy="38" rx="3" ry="1.7"/><ellipse cx="47" cy="38" rx="3" ry="1.7"/></g>
-      <path d="M28 37Q32 33 36 37L32 42Z" fill="#f2a33a"/>
+      <path class="beak" d="M28 37Q32 33 36 37L32 42Z" fill="#f2a33a"/>
       <g stroke="#ffac35" stroke-width="4" fill="none" stroke-linecap="round"><path class="foot" d="M18 58q4 -5 8 0"/><path class="foot" d="M38 58q4 -5 8 0"/></g>
       <rect x="44" y="40" width="4" height="16" rx="1" transform="rotate(25 46 48)" fill="#f4c20d"/><path d="M50.6 55.8 l-2.2 3.4 l-1.4-4.2 z" fill="#1d2433"/>
       <g id="owlAcc"></g>
@@ -2372,6 +2515,7 @@ const camSkill = () => { const v = store.get("cw.camSkill", store.get("cw.enSkil
 const twSkill = () => { const v = store.get("cw.twSkill", "chinese"); return TW.includes(v) ? v : "chinese"; };
 const rememberSkill = s => store.set(pageOf(s) === "cam" ? "cw.camSkill" : "cw.twSkill", s);
 state.skill = CAM.concat(TW).includes(store.get("cw.skill", "")) ? store.get("cw.skill", "") : "chinese";
+const startAdventure = location.hash === "#adventure";
 try { if (location.hash === "#cambridge" && pageOf(state.skill) !== "cam") state.skill = camSkill(); } catch {}
 let view = "practice";
 state.grade = store.get("cw.grade", "") === "JH" ? "J1" : GRADES.some(g => g.k === store.get("cw.grade", "")) ? store.get("cw.grade", "") : "G3";
@@ -3157,9 +3301,9 @@ function ttsVoices(){
   const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang)), en = vs.filter(v => /^en/i.test(v.lang) && !gb.includes(v));
   return gb.concat(en);
 }
-function ttsStop(){ if (TTS) speechSynthesis.cancel(); ttsOn = false; }
+function ttsStop(){ cancelSpeech(); ttsOn = false; }
 function ttsPlay(script){
-  speechSynthesis.cancel();
+  cancelSpeech();
   const vs = ttsVoices(), who = {};
   const lines = script.split("\n").map(l => l.trim()).filter(Boolean);
   lines.forEach((line, i) => {
@@ -3403,11 +3547,11 @@ function animHtml(){
 }
 function animRender(){ const box = document.querySelector("[data-anim-box]"); if (box && anim) box.outerHTML = animHtml(); }
 function animFocus(){ const box = document.querySelector("[data-anim-box]"); if (box) box.scrollIntoView({behavior:reduced() ? "auto" : "smooth", block:"nearest"}); }
-function animStop(){ if (TTS) speechSynthesis.cancel(); }
+function animStop(){ if (TTS) cancelSpeech(); }
 function animSpeak(){
   if (!TTS || !anim?.steps?.[anim.k]) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(anim.steps[anim.k].say), v = speechSynthesis.getVoices().find(x => /^zh[-_](TW|Hant)/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^zh/i.test(x.lang));
+  cancelSpeech();
+  const u = new SpeechSynthesisUtterance(anim.steps[anim.k].say), v = chineseVoice();
   u.lang = "zh-TW"; u.rate = .95; if (v) u.voice = v;
   speechSynthesis.speak(u);
 }
@@ -3640,8 +3784,6 @@ function renderSkill(){
   $("#daily").hidden = !w;
   $("#stepLv").textContent = S ? "選年級" : "選級數";
   $("#levels").setAttribute("aria-label", S ? "選擇年級" : "選擇級數");
-  $("#brandEy").textContent = S ? SUBJ[state.skill].eyebrow : "非官方 · 仿劍橋英檢與雅思題型";
-  $("#brandH").textContent = S ? SUBJ[state.skill].h1 : "劍橋・雅思練習室";
   syncTabs();
   $("#footEn").hidden = S; $("#footTw").hidden = !S;
   if (!w) renderComp();
@@ -3662,10 +3804,16 @@ function goPage(p){
 function syncTabs(){
   const cam = pageOf(state.skill) === "cam", pr = view === "practice";
   $("#tab-practice").setAttribute("aria-selected", pr && !cam); $("#tab-cam").setAttribute("aria-selected", pr && cam);
-  ["history","board","rewards"].forEach(k => $("#tab-" + k).setAttribute("aria-selected", view === k));
+  ["adventure","history","board","rewards"].forEach(k => $("#tab-" + k).setAttribute("aria-selected", view === k));
   document.body.classList.toggle("cam", cam);
   document.title = cam ? "劍橋・雅思練習室" : "國文・英文・數學練習室";
-  if (pr) try { history.replaceState(null, "", cam ? "#cambridge" : location.pathname + location.search); } catch {}
+  const adventure = view === "adventure";
+  if (adventure) document.title = "每日闖關 · 歐利的冒險島";
+  $("#brandH").textContent = adventure ? "每日闖關" : isSubj() ? SUBJ[state.skill].h1 : "劍橋・雅思練習室";
+  $("#brandEy").textContent = adventure ? "五科挑戰 · 對戰與養成" : isSubj() ? SUBJ[state.skill].eyebrow : "非官方 · 仿劍橋英檢與雅思題型";
+  if (pr || adventure || location.hash === "#adventure") try {
+    history.replaceState(null, "", adventure ? "#adventure" : cam ? "#cambridge" : location.pathname + location.search);
+  } catch {}
 }
 function selectGrade(k){
   if (k === state.grade) return;
@@ -4269,6 +4417,7 @@ function saveLogin(){
   if (!name || !room) { $("#lgMsg").textContent = !name ? "請填上暱稱" : "請填上房間代碼（問家長）"; $(!name ? "#lgName" : "#lgRoom").focus(); return; }
   store.set("cw.board", {...(store.get("cw.board", {}) || {}), name, room, code:v("#lgCode").slice(0, 64)});
   closeLogin(); renderSignin(); toast(`歡迎，${name}！之後的分數和點數都會記錄下來`, "gold");
+  if (view === "adventure") enterTrail();
   board.rows = []; rw.state = "idle"; if (guide.tab === "board") boardLoad(); if (guide.tab === "rewards") rewardsLoad();
 }
 
@@ -4289,6 +4438,7 @@ function nextComp(){
   selectComp(list[(i + 1) % list.length].id); nudge("#compMain");
 }
 function guideStep(){
+  if (guide.tab === "adventure") return null;
   const go = (label, fn) => [label, fn];
   if (guide.tab === "history") return attempts.length
     ? {k:"hist", t:"這裡是你寫過的作品和分數。按「開啟」可以拿出舊作品再改一改。"}
@@ -4336,25 +4486,215 @@ function guideStep(){
 }
 /* Short, optional challenges between runs. Keep the guide and the game separate. */
 const owl = $("#mascot"), chatter = $("#owlChat");
+let owlVoice = store.get("cw.owl.voice", false), owlSpeech = null;
+// Prerecorded synthetic character voice. Dynamic hints use a short spoken summary.
+const childClips = new Map([
+  ["你好呀，我是歐利！要不要跟我比一題？","hello"],
+  ["這題有點難耶。你有想法了嗎？","think"],
+  ["聽說這裡有個高手，是你嗎？","expert"],
+  ["來玩找線索。你覺得哪個字最重要？","clues"],
+  ["換你當小老師。這題，你會怎麼教我？","teacher"],
+  ["我差點看錯題目了。你也幫我看一下？","oops"],
+  ["如果是你，第一句會怎麼寫？","begin"],
+  ["敢不敢加個小細節，讓我一讀就看到畫面？","detail"],
+  ["我的鉛筆準備好了！你能寫一句讓我驚訝的英文嗎？","pencil"],
+  ["全部答對了！這回你贏了。要再來一局嗎？","perfect"],
+  ["只差一題耶！我們一起找找漏掉的線索，好嗎？","almost"],
+  ["先挑一題，一起看看怎麼解。你想從哪題開始？","try"],
+  ["我孵出來啦！謝謝你照顧我！","hatch"],
+  ["我長成探險歐利了！","explorer"],
+  ["我長成博士歐利了！","doctor"],
+  ["我長成傳說歐利了！","legend"],
+  ["好甜喔！謝謝你。","sweet"],
+  ["吃飽了，換我出題囉！","full"],
+  ["這顆好脆！我還想再吃一顆。","crunch"],
+  ["這局你贏了！","win"],
+  ["平手！我們默契真好。","tie"],
+  ["這局歐利贏了，再比一次嗎？","again"],
+  ["哎呀，這題你比我厲害！","smart"],
+  ["我們都答對了！","both"],
+  ["看看解說，我們一起找線索。","help"],
+  ["寶箱打開了！我們找到兩顆果實！","chest"],
+  ["先按「播放錄音」仔細聽，聽的時候可以先看題目。","listen"],
+  ["邊聽邊選答案。沒聽清楚可以再播一次。","replay"],
+  ["先把短文讀一遍，再一題一題作答。","read"],
+  ["一題一題慢慢算，算好再把答案填進去。","math"],
+  ["一題一題作答，想清楚再選。","choose"],
+  ["都寫好了！按「交卷」看看答對幾題。","submit"],
+  ["全部答對，太厲害了！換下一份挑戰看看？","all"],
+  ["改好了嗎？再批改一次，看看分數有沒有進步。","improve"],
+  ["沒有找到錯誤，太棒了！換下一題挑戰看看？","clear"],
+  ["讀完題目後，在答案卷開始寫。不知道怎麼開頭？可以請我給提示。","write"],
+]);
+const childHints = {
+  ra:"keep", cd:"review", short:"progress", fix:"fix", fbrun:"wait", chk:"wait", pics:"picture",
+  ready:"ready", rwspin:"spin", rwmore:"more", login:"invite", hist:"history", hist0:"history",
+  hi:"start", rwerr:"family", rwset:"family", rw0:"invite", board:"rank", board0:"invite",
+  custom:"paste", key:"family"
+};
+const childAudio = new Audio();
+function playChildClip(clip, preview){
+  const request = {};
+  owlSpeech = request;
+  const finish = () => {
+    if (owlSpeech !== request) return;
+    owlSpeech = null;
+    owl.classList.remove("talking");
+  };
+  const failure = () => {
+    if (owlSpeech !== request) return;
+    finish();
+    const message = "童聲無法播放，請點語音設定試聽，或選擇裝置聲音。";
+    if (preview) $("#voiceNote").textContent = message;
+    else toast(message);
+  };
+  childAudio.onended = finish;
+  childAudio.onerror = failure;
+  childAudio.onplaying = () => { if (owlSpeech === request) owl.classList.add("talking"); };
+  childAudio.src = (location.pathname.endsWith("/cambridge-writing.html") ? "github/" : "") + "owl-voice/" + clip + ".mp3";
+  childAudio.playbackRate = Number(voiceSpeed.value) || 1;
+  childAudio.play().catch(failure);
+}
+const voiceDialog = $("#voiceDialog"), voiceChoice = $("#voiceChoice"), voiceSpeed = $("#voiceSpeed");
+let preferredVoice = TTS ? store.get("cw.owl.sound", "child") : "child", offlineVoice = false;
+voiceSpeed.value = store.get("cw.owl.speed", "1");
+function owlVoices(){
+  if (!TTS) return [];
+  const score = v => (/^zh[-_](Hant[-_])?TW/i.test(v.lang) ? 100 : /^zh[-_]Hant/i.test(v.lang) ? 40 : 0)
+    + (/natural|neural|premium|enhanced|自然|增強/i.test(v.name) ? 20 : 0)
+    + (/HsiaoChen|Yating/i.test(v.name) ? 5 : 0);
+  return speechSynthesis.getVoices().filter(v => /^zh\b|^zh_/i.test(v.lang)).sort((a,b) => score(b)-score(a));
+}
+function selectedOwlVoice(){
+  const voices = owlVoices();
+  if (offlineVoice) return voices.find(v => v.localService);
+  return voices.find(v => v.voiceURI === preferredVoice) || voices[0];
+}
+function listOwlVoices(){
+  const voices = owlVoices();
+  voiceChoice.replaceChildren(new Option("歐利童聲（合成）","child"),
+    ...(TTS ? [new Option("自動選擇（優先臺灣中文）","")] : []),
+    ...voices.map(v => new Option(v.name + (v.localService ? "" : "（線上）"),v.voiceURI)));
+  voiceChoice.value = preferredVoice === "child" || voices.some(v => v.voiceURI === preferredVoice) ? preferredVoice : "";
+  if (preferredVoice === "child") {
+    $("#voiceNote").textContent = "歐利會用童聲說出挑戰、對戰和養成台詞。遇到會變動的數字，會用短句提醒你看畫面。";
+    return;
+  }
+  const v = selectedOwlVoice();
+  $("#voiceNote").textContent = v ? (offlineVoice ? "已改用裝置語音 " : "目前使用 ") + v.name + (v.localService ? "" : "。線上聲音需要網路連線。") : "將使用瀏覽器預設的中文聲音。";
+}
+$("#voiceSettings").onclick = () => {
+  stopOwlVoice();
+  listOwlVoices();
+  voiceDialog.showModal();
+  syncOwl();
+};
+voiceDialog.onclose = () => { stopOwlVoice(); syncOwl(); };
+voiceChoice.onchange = voiceSpeed.onchange = () => {
+  stopOwlVoice();
+  offlineVoice = false;
+  preferredVoice = voiceChoice.value;
+  store.set("cw.owl.sound", preferredVoice);
+  store.set("cw.owl.speed", voiceSpeed.value);
+  listOwlVoices();
+};
+$("#voiceSample").onclick = () => speakOwl("你好呀，我是歐利！要不要跟我比一題？", true, true);
+function chineseVoice(){
+  const voices = speechSynthesis.getVoices();
+  return voices.find(v => /^zh[-_](Hant[-_])?TW/i.test(v.lang)) ||
+    voices.find(v => /^zh[-_]Hant/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+}
+function renderOwlVoice(){
+  document.querySelectorAll("[data-owl-voice]").forEach(b => {
+    b.setAttribute("aria-pressed", String(owlVoice));
+    b.textContent = owlVoice ? "🔊 歐利語音" : "🔇 歐利語音";
+    b.title = owlVoice ? "關閉歐利語音" : "開啟歐利語音";
+  });
+}
+function cancelSpeech(){
+  owlSpeech = null;
+  owl.classList.remove("talking");
+  childAudio.pause();
+  if (TTS) speechSynthesis.cancel();
+}
+function stopOwlVoice(){ if (owlSpeech) cancelSpeech(); }
+function speakOwl(line, manual = false, preview = false){
+  if ((!preview && (!owlVoice || voiceDialog.open)) || document.hidden || !$("#login").hidden || !$("#zoom").hidden) return;
+  if (ttsOn || (TTS && !owlSpeech && (speechSynthesis.speaking || speechSynthesis.pending))) {
+    if (preview) $("#voiceNote").textContent = "請等錄音播完再試聽。";
+    else if (manual) toast("語音已開啟，等目前的錄音播完再讓歐利說話。");
+    return;
+  }
+  if (!manual && document.activeElement?.matches("input,textarea,select,[contenteditable=true]")) return;
+  stopOwlVoice();
+  if (preferredVoice === "child") {
+    const key = guide.key || "";
+    const clip = childClips.get(line) || childHints[key] || childHints[["cd","fix","pics"].find(prefix => key.startsWith(prefix))];
+    if (clip) playChildClip(clip,preview);
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(line.replace(/「|」/g,"").replace(/20–60/g,"二十到六十"));
+  const voice = selectedOwlVoice();
+  if (voice) u.voice = voice;
+  u.lang = voice?.lang || "zh-TW";
+  u.rate = Number(voiceSpeed.value) || 1;
+  owlSpeech = u;
+  u.onstart = () => { if (owlSpeech === u) owl.classList.add("talking"); };
+  u.onend = u.onerror = e => {
+    if (owlSpeech !== u) return;
+    owlSpeech = null;
+    owl.classList.remove("talking");
+    if (e.error && !["canceled","interrupted"].includes(e.error)) {
+      if (voice && !voice.localService && !offlineVoice && owlVoices().some(v => v.localService)) {
+        offlineVoice = true;
+        if (voiceDialog.open) listOwlVoices();
+        speakOwl(line, manual, preview);
+        return;
+      }
+      if (preview) { $("#voiceNote").textContent = "這個聲音暫時無法播放，請換一個試試。"; return; }
+      owlVoice = false;
+      renderOwlVoice();
+      toast("歐利無法朗讀，請確認裝置有中文語音，再點「歐利語音」試試。");
+    }
+  };
+  speechSynthesis.speak(u);
+}
+renderOwlVoice();
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-owl-voice]")) return;
+  owlVoice = !owlVoice;
+  store.set("cw.owl.voice", owlVoice);
+  renderOwlVoice();
+  if (!owlVoice) { stopOwlVoice(); return; }
+  const tip = !chatter.hidden ? chatter.querySelector("span").textContent :
+    !$("#mbub").hidden && guide.key !== "fberr" ? $("#mbub p").textContent : "";
+  speakOwl(tip || "你好呀，我是歐利！要不要跟我比一題？", true);
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopOwlVoice(); });
+window.addEventListener("pagehide", stopOwlVoice);
+document.addEventListener("focusin", e => {
+  if (e.target.matches("input,textarea,select,[contenteditable=true]")) stopOwlVoice();
+});
 const challenges = [
-  "嘿嘿，我的戰帖送到啦！敢接下一題嗎？",
-  "聽說這裡有個解題高手，該不會就是你吧？",
-  "我連放大鏡都帶來了！你能先找出題目的關鍵字嗎？",
-  "我的羽毛都緊張到豎起來啦！這回你打算怎麼解？",
-  "我先猜……你會比上次更仔細！敢不敢證明給我看？"
+  "這題有點難耶。你有想法了嗎？",
+  "聽說這裡有個高手，是你嗎？",
+  "來玩找線索。你覺得哪個字最重要？",
+  "換你當小老師。這題，你會怎麼教我？",
+  "我差點看錯題目了。你也幫我看一下？"
 ];
 const writingChallenges = [
-  "我只想得到 Once upon a time… 你能想個更酷的開頭嗎？",
+  "如果是你，第一句會怎麼寫？",
   "敢不敢加個小細節，讓我一讀就看到畫面？",
   "我的鉛筆準備好了！你能寫一句讓我驚訝的英文嗎？"
 ];
 let owlQuiet = store.get("cw.owl.quiet", false), owlTimer, owlRound = 0;
 owl.classList.toggle("quiet", owlQuiet);
 function canRoam(){
-  return !owlQuiet && guide.off && guide.tab === "practice" && !document.hidden &&
+  return !owlQuiet && !voiceDialog.open && guide.off && guide.tab === "practice" && !document.hidden &&
     $("#login").hidden && $("#zoom").hidden && !document.activeElement?.matches("input,textarea,select,[contenteditable=true],#mbtn:focus-visible");
 }
 function parkOwl(){
+  if (!chatter.hidden) stopOwlVoice();
   clearTimeout(owlTimer);
   owlTimer = null;
   chatter.hidden = true;
@@ -4370,17 +4710,20 @@ function scheduleOwl(fn, ms){
 function owlSay(line){
   chatter.querySelector("span").textContent = line;
   chatter.hidden = false;
+  speakOwl(line);
   scheduleOwl(() => {
     chatter.hidden = true;
     scheduleOwl(owlRun, 22000);
-  }, 5500);
+  }, owlVoice ? Math.max(5500, line.length * 280) : 5500);
 }
 function owlRun(){
+  if (owlSpeech) { scheduleOwl(owlRun, 500); return; }
   const writing = state.skill === "writing";
   if (!writing && comp.done) return;
   const lines = writing ? writingChallenges : challenges;
   const speak = () => {
     owl.classList.remove("running");
+    if (owlSpeech) { scheduleOwl(speak, 500); return; }
     if (writing !== (state.skill === "writing")) { syncOwl(); return; }
     owlSay(lines[owlRound++ % lines.length]);
   };
@@ -4398,8 +4741,9 @@ function syncOwl(){
 function owlResult(right, total){
   if (!canRoam()) return;
   parkOwl();
-  owlSay(right === total ? "全對！這回算你贏，歐利要回去偷偷練功啦！" :
-    "這幾題藏得真好！一起看看解析，下次換我們出招！");
+  owlSay(right === total ? "全部答對了！這回你贏了。要再來一局嗎？" :
+    total - right === 1 ? "只差一題耶！我們一起找找漏掉的線索，好嗎？" :
+    "先挑一題，一起看看怎麼解。你想從哪題開始？");
 }
 function setOwlQuiet(value){
   owlQuiet = value;
@@ -4416,9 +4760,15 @@ function guideRender(){
   guide.raf = 0;
   syncOwl();
   const bub = $("#mbub"), st = guide.off ? null : guideStep();
-  if (!st) { bub.hidden = true; guide.key = null; return; }
+  if (!st) {
+    if (!bub.hidden) stopOwlVoice();
+    bub.hidden = true; guide.key = null; return;
+  }
   const fresh = st.k !== guide.key; guide.key = st.k;
   bub.innerHTML = `<button class="mx" id="mx" aria-label="收起提示">×</button><p>${esc(st.t)}</p><div class="macts">${st.b ? `<button class="btn primary" id="mgo">${esc(st.b[0])}</button>` : ""}<button class="btn" id="owlToggle">${owlQuiet ? "開啟跑跑挑戰" : "暫停跑跑挑戰"}</button></div>`;
+  bub.querySelector(".macts").insertAdjacentHTML("beforeend", '<button class="btn" data-owl-voice></button>');
+  renderOwlVoice();
+  if (fresh && st.k !== "fberr") speakOwl(st.t);
   guide.act = st.b?.[1];
   bub.hidden = false;
   if (fresh && !reduced()) { bub.classList.remove("pop"); void bub.offsetWidth; bub.classList.add("pop"); }
@@ -4428,10 +4778,12 @@ function guideSoon(){ if (!guide.raf) guide.raf = requestAnimationFrame(guideRen
 /* ---------- tabs and top-level render ---------- */
 function showTab(tab){
   if (tab === "cam") tab = "practice";
+  if (view === "adventure") stopOwlVoice();
   view = tab;
-  ["practice","history","board","rewards"].forEach(k => { $("#view-" + k).hidden = tab !== k; });
+  ["practice","adventure","history","board","rewards"].forEach(k => { $("#view-" + k).hidden = tab !== k; });
   syncTabs();
   guide.tab = tab; guideSoon();
+  if (tab === "adventure") enterTrail();
   if (tab === "board") boardLoad();
   if (tab === "rewards") rewardsLoad();
 }
@@ -4552,7 +4904,7 @@ $("#compMain").addEventListener("click", e => {
   if (e.target.closest("#lPlay")) { if (ttsOn) { ttsStop(); renderPlayerState(); } else ttsPlay(currentComp().text); }
 });
 $("#compMain").addEventListener("change", e => { if (e.target.id === "lRate") ttsRate = +e.target.value; });
-if (TTS) speechSynthesis.addEventListener?.("voiceschanged", () => {});
+if (TTS) speechSynthesis.addEventListener?.("voiceschanged", () => { if (voiceDialog.open) listOwlVoices(); });
 $("#daily").addEventListener("click", e => { const b = e.target.closest("[data-task]"); if (b) selectTask(b.dataset.task); });
 $("#bonus").addEventListener("click", e => {
   if (e.target.id === "reroll") { state.bonus = pickBonus(state.level); litPrev = null; persistSoon(); renderBonus(); return; }
@@ -4586,6 +4938,10 @@ $("#fbBody").addEventListener("click", e => {
   li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1400);
 });
 $("#tab-practice").addEventListener("click", () => goPage("tw"));
+$("#tab-adventure").addEventListener("click", () => {
+  persistWork(); timerPause(); ttsStop(); renderPlayerState();
+  showTab("adventure"); scrollTo({top:0});
+});
 $("#tab-cam").addEventListener("click", () => goPage("cam"));
 $("#tab-history").addEventListener("click", () => { persistWork(); showTab("history"); });
 $("#tab-board").addEventListener("click", () => { persistWork(); showTab("board"); });
@@ -4839,6 +5195,285 @@ async function bankRefresh(manual){
   renderBankState();
 }
 
+/* Daily island. A fixed pool keeps the route stable when the family sheet refreshes. */
+const islands = [
+  ["chinese","國文森林","🌳","#168660"],
+  ["school","英文城堡","🏰","#8060ce"],
+  ["math","數學太空站","🚀","#305cd1"],
+  ["science","自然恐龍島","🦕","#0c8297"],
+  ["social","社會探險灣","⛵","#c95527"]
+];
+const trailPool = COMP.filter(c => SUBJ[c.skill] && !c.gen).map(c => ({
+  ...c, questions:c.questions.filter(q => q.explain && (q.kind === "num" || q.kind === "word" ||
+    (!q.kind && q.options?.length >= 2 && Number.isInteger(q.answer))))
+})).filter(c => c.questions.length >= 3);
+const petStages = [[0,"星星蛋"],[1,"小雛鳥"],[3,"探險歐利"],[8,"博士歐利"],[18,"傳說歐利"]];
+const trailGame = $("#trailGame"), trailPet = $("#trailPet"), trailGrade = $("#trailGrade");
+GRADES.forEach(g => trailGrade.add(new Option(g.name,g.k)));
+let trail, trailKey, trailStage = -1, trailEnd = false;
+function trailProfile(){
+  const c = boardConf();
+  return "cw.island.1." + JSON.stringify(c.name && c.room ? [c.room,c.name] : ["guest"]);
+}
+function saveTrail(){
+  trail.rev = (trail.rev || 0) + 1;
+  store.set(trailKey,trail);
+  if (!store.get(trailKey,null)) $("#trailStorage").textContent = "這個瀏覽器無法保存進度，關閉網頁後可能會消失。";
+}
+function enterTrail(){
+  const day = dayKey(Date.now());
+  const key = trailProfile();
+  const saved = store.get(key,null);
+  if (trailKey !== key || !trail) trail = saved || {berries:0, fed:0, chests:0};
+  else if (saved) trail = saved;
+  trailKey = key;
+  if (trail.day !== day) {
+    Object.assign(trail,{day, grade:state.grade, routes:{}, collected:[], opened:false});
+  }
+  trailGrade.value = trail.grade;
+  $("#trailStorage").textContent = (boardConf().name || "訪客") + "的冒險進度只存在這台裝置。每天換新路線，果實和成長會保留。闖關不計入排行榜或抽獎點數。";
+  trailMap();
+}
+function trailCurrent(){
+  if (trailKey !== trailProfile() || trail.day !== dayKey(Date.now())) {
+    enterTrail(); toast("冒險地圖已更新！"); return false;
+  }
+  const saved = store.get(trailKey,null);
+  if (saved && (saved.rev || 0) !== (trail.rev || 0)) {
+    enterTrail(); toast("已載入其他分頁的進度。"); return false;
+  }
+  return true;
+}
+function trailRoute(){
+  return trail.routes[trail.grade] ||= islands.map(() => ({best:-1,answers:[]}));
+}
+function trailCount(){ return trailRoute().filter(s => s.best >= 0).length; }
+function trailDateNumber(){
+  const [y,m,d] = trail.day.split("-").map(Number);
+  return Date.UTC(y,m-1,d)/86400000;
+}
+function trailLesson(i){
+  const [skill] = islands[i], day = trailDateNumber();
+  const pool = trailPool.filter(c => c.skill === skill && c.level === trail.grade);
+  const c = pool[(day+i)%pool.length];
+  const start = Math.floor((day+i)/pool.length) % c.questions.length;
+  const questions = [0,1,2].map(k => c.questions[(start+k)%c.questions.length]);
+  return {...c,questions};
+}
+function trailLandscape(){
+  return `<span class="is-sun" aria-hidden="true"></span><svg class="landscape" viewBox="0 0 900 430" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="isHill" x2="0" y2="1"><stop stop-color="#c9ef90"/><stop offset="1" stop-color="#8adb9a"/></linearGradient>
+    <g id="isPine"><rect x="-4" y="-15" width="8" height="25" fill="#935f43"/><path d="M0-68L-19-30H-12L-26-4Q0 4 26-4L12-30H19Z" fill="#269e83"/><path fill="#4dbd82" d="M0-68L-19-30H-12L-26-4L0-1Z"/></g>
+    <path id="isCloud" d="M0 0Q-8-25 23-24C36-72 86-55 88-29Q116-33 123-10Q141-9 143 0Z" fill="white"/>
+  </defs>
+  <g opacity=".9"><use href="#isCloud" x="32" y="82"/><use href="#isCloud" x="505" y="67"/><use href="#isCloud" x="777" y="117"/></g>
+  <path fill="#72c3c4" d="M0 172L114 76L175 135L246 90L389 192L466 86L503 119L522 99L604 172L709 113L840 164L900 124V280H0Z"/>
+  <path fill="#f5ffff" d="M70 113L114 76L149 110L125 103L113 117L100 102ZM430 136L466 86L503 119L481 114L466 129L452 117Z"/>
+  <path fill="#54c6a4" d="M0 139Q130 182 225 129T421 151T667 125Q788 106 900 161V300H0Z"/>
+  <path fill="url(#isHill)" d="M0 194Q110 154 236 174T495 184T723 177T900 183V430H0Z"/>
+  <path fill="#69cef2" stroke="#daf7e6" stroke-width="7" d="M-8 350Q180 415 310 374T592 376T912 339V453H-8Z"/>
+  <path stroke="white" stroke-width="4" stroke-linecap="round" opacity=".7" d="M42 392h29m28 17h16m218-14h20m59 13h55m211-11h28m128-15h32"/>
+  ${[[15,236,1],[58,226,.65],[188,183,.74],[377,178,1],[412,185,.55],[728,193,.8],[865,238,1.2],[897,245,.7],[220,358,1],[258,366,.7],[641,357,.8],[690,369,1.15]].map(([x,y,s])=>`<use href="#isPine" transform="translate(${x} ${y}) scale(${s})"/>`).join("")}
+  ${Array.from({length:36},(_,i)=>`<circle cx="${(i*137+34)%886}" cy="${218+i*83%132}" r="${2+i%3}" fill="${i%2?"#fff6ad":"#fff"}"/>`).join("")}
+  </svg>`;
+}
+function trailMap(){
+  trailStage = -1; trailEnd = false;
+  const route = trailRoute(), count = trailCount(), done = count === islands.length;
+  const stars = route.reduce((a,s)=>a+Math.max(0,s.best),0);
+  trailGrade.disabled = false;
+  $("#trailDate").textContent = `${new Date().toLocaleDateString("zh-TW",{month:"long",day:"numeric"})} · 已完成 ${count} / 5 關　★ ${stars} / 15`;
+  const nodes = islands.map(([,name,icon,color],i)=>{
+    const s = route[i], locked = i > count;
+    const label = locked ? "尚未解鎖" : s.best >= 0 ? "已過關" : s.answers.length ? "繼續" : "出發";
+    return `<button data-island="${i}" class="island i${i} ${i===count?"current":""}" style="--is-color:${color}" ${locked?"disabled":""} aria-label="第 ${i+1} 關 ${name}，${label}">
+      <span>${icon}<b>${locked?"🔒":s.best>=0?"✓":i+1}</b></span><strong>${name}</strong>
+      ${s.best>=0?`<small>★ ${s.best}/3</small>`:""}
+    </button>`;
+  }).join("");
+  const action = done ? (trail.opened ? "今天的寶箱已開啟" : "開啟寶箱 · 加 2 顆果實") :
+    (route[count].answers.length ? "繼續對戰" : "挑戰歐利") + "　→";
+  trailGame.innerHTML = `<section class="panel trail-card">
+    <div class="trail-scene">${trailLandscape()}
+      <svg class="trail-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 60C22 60 21 30 31 30S39 60 50 60S59 30 69 30S78 60 88 60"/><path d="M16 29Q33 15 50 29T84 29C102 49 87 68 68 68Q50 80 32 68"/></svg>
+      ${nodes}
+    </div>
+    <div class="trail-actions"><div><h3>${done?"🏆 五關全破！":"第 "+(count+1)+" 關 · "+islands[count][1]}</h3>
+    <p>${done?"點地圖可重玩，挑戰更多星星。":"每關 3 題，答對得星星。完成就能前進，每科每天送 1 顆果實。"}</p></div>
+    <button class="btn primary" ${done?(trail.opened?"disabled":'data-trail="chest"'):'data-island="'+count+'"'}>${action}</button></div></section>`;
+  renderTrailPet();
+}
+
+function petIndex(){ return petStages.filter(([n])=>trail.fed >= n).length-1; }
+function petArt(stage){
+  if (!stage) return `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff7d9" stroke="#ce8b40" stroke-width="3" d="M50 8C22 8 1 86 46 91C102 97 77 8 50 8Z"/><path fill="#ffc247" d="M50 26L56 39L70 40L59 50L62 64L50 57L38 64L41 50L30 40L44 39Z"/><path d="M21 68Q49 82 79 68" fill="none" stroke="#ffbd60" stroke-width="5" stroke-dasharray="6 5"/></svg>`;
+  const art = $("#mbtn svg").cloneNode(true), acc = art.querySelector("#owlAcc");
+  acc.removeAttribute("id");
+  if (stage >= 3 && !owlWear().head) acc.insertAdjacentHTML("beforeend",OUTFITS.find(o=>o.id===(stage===3?"cap":"crown")).svg);
+  if (stage===1) art.setAttribute("viewBox","-8 -12 80 80");
+  return art.outerHTML;
+}
+function renderTrailPet(note=""){
+  const stage = petIndex(), next = petStages[stage+1], [base,name] = petStages[stage];
+  const pct = next ? (trail.fed-base)/(next[0]-base)*100 : 100;
+  const tip = next ? "再餵 "+(next[0]-trail.fed)+" 顆，"+(stage?"變成"+next[1]:"就能孵化") : "已經長成傳說歐利，還是可以餵食喔！";
+  trailPet.innerHTML = `<div class="pet-title"><h3>我的歐利</h3><span>🎁 寶箱 × ${trail.chests}</span></div>
+    <div class="pet-home pet-${stage}"><i>✦</i>${petArt(stage)}<i>✦</i></div>
+    <h3>${name} · 成長 ${trail.fed}</h3>
+    <div class="pbar"><i style="width:${pct}%"></i></div>
+    <p>${tip}</p>
+    <button class="btn primary" data-trail="feed" ${trail.berries?"":"disabled"}>🍎 ${stage?"餵歐利":"孵化星星蛋"} · 剩 ${trail.berries} 顆</button>
+    <div class="pet-say" role="status">${esc(note || (trail.berries?"有果實了，點一下試試！":"完成一關，就能拿到果實。"))}</div>
+    <small>星星蛋 → 小雛鳥 → 探險歐利 → 博士歐利 → 傳說歐利</small>`;
+}
+function feedPet(){
+  if (!trail.berries) return;
+  const old = petIndex();
+  trail.berries--; trail.fed++; saveTrail();
+  const change = old !== petIndex();
+  const note = change ? (old ? "我長成"+petStages[petIndex()][1]+"了！" : "我孵出來啦！謝謝你照顧我！") :
+    ["好甜喔！謝謝你。","吃飽了，換我出題囉！","這顆好脆！我還想再吃一顆。"][trail.fed%3];
+  renderTrailPet(note);
+  if (change) confetti(65);
+  if (!reduced()) trailPet.querySelector("svg").animate([{transform:"translateY(0)"},{transform:"translateY(-14px) rotate(8deg)"},{transform:"translateY(0)"}],{duration:430});
+  speakOwl(note,true);
+}
+function trailDuel(i){
+  if (!islands[i] || i>trailCount()) return;
+  trailStage=i; trailEnd=false; trailGrade.disabled=true;
+  const s=trailRoute()[i];
+  if (s.answers.length===3) { s.answers=[]; s.review=false; }
+  saveTrail();
+  renderDuel();
+  trailGame.scrollIntoView({block:"start"});
+}
+function duelCorrect(q,a){
+  if (q.kind==="num") return Math.abs(numVal(a)-numVal(q.answer))<1e-6;
+  if (q.kind==="word") return [].concat(q.answer).some(x=>normWord(x)===normWord(a));
+  return a===q.answer;
+}
+function owlPick(q,j){
+  // A practice opponent misses one or two answers. Its choices never depend on the learner's.
+  const seed=trailDateNumber()+trailStage+GRADES.findIndex(g=>g.k===trail.grade);
+  const right=(j+seed)%3 < 1+seed%2;
+  if (right) return [].concat(q.answer)[0];
+  if (q.kind==="num") return String(Math.floor(numVal(q.answer))+1);
+  if (q.kind==="word") return null;
+  return (q.answer+1+seed%(q.options.length-1))%q.options.length;
+}
+function duelScore(c,s){
+  return s.answers.reduce(([a,b],ans,j)=>{
+    const q=c.questions[j], pick=owlPick(q,j);
+    return [a+Number(duelCorrect(q,ans)),b+Number(pick!==null && duelCorrect(q,pick))];
+  },[0,0]);
+}
+function duelLabel(q,a){
+  if (a===null) return "跳過";
+  if (q.kind==="num") return String(a)+(q.unit?" "+q.unit:"");
+  return q.kind==="word" ? a : q.options[a];
+}
+function renderDuel(){
+  const i=trailStage, c=trailLesson(i), s=trailRoute()[i], [you,bot]=duelScore(c,s);
+  const j=s.answers.length-(s.review?1:0), q=c.questions[j];
+  const score=`<div class="duel-head"><button class="btn" data-trail="back">← 地圖</button><strong>${islands[i][2]} ${islands[i][1]}</strong><span>${trailEnd?"結算":(j+1)+" / 3"}</span></div>
+    <div class="duel-score"><b>你　${you}</b><span>VS</span><b>${bot}　歐利</b>${petArt(2)}</div>`;
+  if (trailEnd){
+    const line=you>bot?"這局你贏了！":you===bot?"平手！我們默契真好。":"這局歐利贏了，再比一次嗎？";
+    const next=trailCount();
+    trailGame.innerHTML=`<div class="panel trail-card">${score}<div class="duel-end">
+      <div class="star-row">${"★".repeat(you)+ "☆".repeat(3-you)}</div><h2>${line}</h2>
+      <p>本關最佳 ${s.best} / 3 星。${s.got?"已獲得 1 顆果實！":"今天這一科的果實已領取。"}</p>
+      <button class="btn" data-island="${i}">再比一次</button>
+      <button class="btn primary" ${next<5?'data-island="'+next+'"':'data-trail="back"'}>${next<5?"下一關 · "+islands[next][1]:trail.opened?"回地圖":"回地圖開寶箱"}</button>
+    </div></div>`;
+    speakOwl(line,true);
+    return;
+  }
+  const numeric=q.kind==="num", word=q.kind==="word";
+  let body;
+  if (s.review){
+    const a=s.answers[j], correct=duelCorrect(q,a), pick=owlPick(q,j);
+    body=`<div class="duel-review" role="status"><h3 class="${correct?"trail-ok":""}">${correct?"答對了！":"一起看看答案"}</h3>
+      <div class="duel-picks">${[a,pick].map((choice,k)=>{
+        const ok=choice!==null && duelCorrect(q,choice);
+        return `<div><small class="${ok?"good":"miss"}">${k?"歐利":"你"} · ${ok?"✓ 答對":"未得分"}</small>${esc(duelLabel(q,choice))}</div>`;
+      }).join("")}</div>
+      <b>正確答案　${esc(duelLabel(q,[].concat(q.answer)[0]))}</b><p>${esc(q.explain)}</p>
+      <button class="btn primary" data-trail="next">${j===2?"查看戰果":"下一題 →"}</button></div>`;
+  } else if (numeric||word){
+    body=`<form class="duel-input"><label><input aria-label="你的答案" required maxlength="80" autocomplete="off" placeholder="${numeric?"填入數字或分數":"填入英文"}"> ${esc(q.unit)}</label><button class="btn primary">送出答案</button></form>`;
+  } else {
+    body=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-pick="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}</div>`;
+  }
+  trailGame.innerHTML=`<div class="panel trail-card">${score}<div class="duel-body">
+    <p class="duel-info">你和歐利各答 3 題，答對得 1 分。歐利是模擬對手。</p>
+    ${c.text?`<div class="passage">${esc(c.text)}</div>`:""}
+    <h3 tabindex="-1">${esc(q.q)}</h3>${body}</div></div>`;
+}
+function submitDuel(a){
+  const s=trailRoute()[trailStage];
+  if (!s || s.review || trailEnd || s.answers.length>=3) return;
+  const c=trailLesson(trailStage), j=s.answers.length, q=c.questions[j];
+  if (q.kind==="num" && (!/^[-−－0-9０-９.．／/]+$/.test(a)||!Number.isFinite(numVal(a)))) { toast("請填數字或分數，例如 3/4。"); return; }
+  if (a==="") { toast("先寫下你的答案喔！"); return; }
+  s.answers.push(a); s.review=true;
+  if (s.answers.length===3){
+    const [points]=duelScore(c,s);
+    s.best=Math.max(s.best,points);
+    s.got=!trail.collected.includes(c.skill);
+    if (s.got){ trail.collected.push(c.skill); trail.berries++; }
+    renderTrailPet();
+    $("#trailDate").textContent="已完成 "+trailCount()+" / 5 關";
+  }
+  saveTrail(); renderDuel();
+  const ok=duelCorrect(q,a), bot=owlPick(q,j);
+  speakOwl(ok ? (bot===null||!duelCorrect(q,bot)?"哎呀，這題你比我厲害！":"我們都答對了！") : "看看解說，我們一起找線索。",true);
+  trailFocus(".duel-review button");
+}
+function trailFocus(selector){
+  const el=trailGame.querySelector(selector);
+  if (!el) return;
+  el.focus({preventScroll:true});
+  if (el.getBoundingClientRect().bottom>innerHeight || el.getBoundingClientRect().top<0) el.scrollIntoView({block:"center"});
+}
+trailGrade.onchange=()=>{
+  if (!trailCurrent()) return;
+  trail.grade=trailGrade.value; saveTrail(); trailMap();
+};
+$("#view-adventure").addEventListener("submit",e=>{
+  e.preventDefault();
+  if (trailCurrent()) submitDuel(e.target.querySelector("input").value.trim());
+});
+$("#view-adventure").addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  if (!button || button.disabled || !trailCurrent()) return;
+  const {island,trail:act,pick}=button.dataset;
+  if (island!==undefined) return trailDuel(+island);
+  if (pick!==undefined) return submitDuel(+pick);
+  if (act==="feed") return feedPet();
+  if (act==="chest" && trailCount()===5 && !trail.opened){
+    trail.opened=true; trail.chests++; trail.berries+=2;
+    saveTrail(); trailMap(); confetti();
+    renderTrailPet("寶箱裡有兩顆果實，明天再來探險！");
+    speakOwl("寶箱打開了！我們找到兩顆果實！",true);
+  }
+  if (act==="back"){ stopOwlVoice(); trailMap(); trailGame.scrollIntoView({block:"start"}); }
+  if (act==="next"){
+    const s=trailRoute()[trailStage];
+    if (!s.review) return;
+    stopOwlVoice();
+    trailEnd=s.answers.length===3;
+    if (!trailEnd) { s.review=false; saveTrail(); }
+    renderDuel();
+    if (trailEnd) { confetti(60); trailGame.scrollIntoView({block:"start"}); }
+    else trailFocus(".duel-body h3");
+  }
+});
+document.addEventListener("visibilitychange",()=>{
+  if (view==="adventure" && !document.hidden) trailCurrent();
+});
+
 /* ---------- boot ---------- */
 ["chinese","math"].forEach(s => { const old = store.get(compGenKey(s, "JH"), null); if (Array.isArray(old) && old.length) { store.set(compGenKey(s, "J1"), (store.get(compGenKey(s, "J1"), []) || []).concat(old.map(c => Object.assign(c, {level:"J1"}))).slice(-10)); try { localStorage.removeItem(compGenKey(s, "JH")); } catch {} } });
 [["reading",LEVELS],["listening",LEVELS],["school",GRADES],["chinese",GRADES],["math",GRADES],["science",GRADES],["social",GRADES]].forEach(([s, ls]) => ls.forEach(l => (store.get(compGenKey(s, l.k), []) || []).forEach(c => { if (c?.id && Array.isArray(c.questions) && !COMP.some(x => x.id === c.id)) COMP.push(Object.assign(c, {gen:true})); })));
@@ -4848,6 +5483,7 @@ const last = store.get("cw.last", null);
 if (last && LEVELS.some(l => l.k === last.level)) { state.level = last.level; state.taskId = last.taskId === "custom" || TASKS.some(t => t.id === last.taskId) ? last.taskId : TASKS.find(t => t.level === last.level).id; }
 loadWork(state.taskId);
 renderAll(); renderHistory();
+if (startAdventure) showTab("adventure");
 if (STANDALONE) { bankRefresh(); animSharedLoad(); }
 
 const C = window.claude;

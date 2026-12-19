@@ -571,10 +571,18 @@ body:has(#login:not([hidden])){overflow:hidden}
 }
 .tf-help{display:grid;gap:4px;background:var(--accent-soft);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-family:var(--f-ui);font-size:14px}
 .tf-help b{font-weight:600}
-/* helper owl: a fixed corner guide that suggests the next step */
+/* mouse helper: a fixed corner guide that suggests the next step */
 body:has(#mbub:not([hidden])) main{padding-bottom:220px}
 .mascot{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 .mascot > *{pointer-events:auto}
+.sleep-eyes,.pet-0 .owl-eyes,.pet-0 .mouse-mouth,.pet-0 .mouse-scarf{display:none}
+.pet-0 .sleep-eyes{display:block}
+.pet-0 svg{rotate:-13deg}
+.pet-0 i:first-child::after{content:" z Z";color:#4861a7;font-size:16px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+  .mouse-scarf{transform-origin:42px 42px;animation:scarf-wave 1.8s ease-in-out infinite alternate}
+  @keyframes scarf-wave{to{transform:rotate(-7deg)}}
+}
 .mascot{left:16px;--owl-size:64px}
 .mascot .mbtn{position:relative;right:0;flex:none}
 .mascot.left .mbtn{right:calc(100% - var(--owl-size))}
@@ -593,7 +601,7 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
 [data-owl-voice][aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 [data-owl-voice]:disabled{cursor:default;opacity:.7}
 @media(prefers-reduced-motion:no-preference){
-  .mascot.talking .beak{transform-box:fill-box;transform-origin:center top;animation:owl-talk .19s ease-in-out alternate infinite}
+  .mascot.talking .mouse-mouth{transform-box:fill-box;transform-origin:center top;animation:owl-talk .19s ease-in-out alternate infinite}
   @keyframes owl-talk{to{transform:scaleY(.45)}}
 }
 .mascot.quiet .mbtn svg{animation:none}
@@ -730,7 +738,7 @@ body:has(#mbub:not([hidden])) main{padding-bottom:220px}
   .owl-controls{order:1;flex:1 0 auto}
   .top .owl-controls .kidbtn{flex:1}
 }
-@media(max-width:420px){.top .top-in>.kidbtn:not(#meBtn),.owl-controls{flex-basis:40%}}
+@media(max-width:445px){.top .top-in>.kidbtn:not(#meBtn),.owl-controls{flex-basis:40%}}
 /* Daily adventure */
 body:has(#view-adventure:not([hidden])) .mascot{display:none}
 #view-adventure{padding:22px 0 42px}
@@ -827,8 +835,24 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
   #view-adventure{padding-top:14px}
 }
 
+/* Opening film */
+body:has(#windFilm[open]){overflow:hidden}
+#windFilm{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:#102639;color:#fff;overflow:hidden}
+#windFilm::backdrop{background:transparent}
+#windScreen{display:block;width:100%;height:100%}
+#windFilm button{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));padding:10px 18px;border-radius:24px;border:1px solid #ffebbd88;background:#0d2139b8;color:#fff7e6;font-size:14px}
+#windSkip{right:max(18px,env(safe-area-inset-right))}
+#windMusic{left:max(18px,env(safe-area-inset-left))}
+#windFilm button:focus-visible{outline:2px solid #ffdc8c}
+.windReplay{display:block;margin:8px auto 0;padding:6px 12px;border:none;background:none;color:var(--accent);font-size:14px}
+main>.windReplay{margin:0 auto 18px}
 </style>
 
+<dialog id="windFilm" aria-label="定風鼠開場動畫">
+  <canvas id="windScreen" aria-hidden="true"></canvas>
+  <button id="windSkip" autofocus>跳過　»</button>
+  <button id="windMusic" aria-pressed="false">♫ 開啟配樂</button>
+</dialog>
 <header class="top">
   <div class="wrap top-in">
     <div class="brand">
@@ -842,8 +866,8 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
     <button class="kidbtn" id="modeBtn">顯示更多功能</button>
     <button class="kidbtn" id="kidBtn" aria-pressed="false" title="批改語氣更簡單、更鼓勵，字體放大，不自動計時">孩子模式</button>
     <div class="owl-controls">
-      <button class="kidbtn" data-owl-voice aria-pressed="false">歐利語音</button>
-      <button id="voiceSettings" aria-label="歐利語音設定與試聽" title="語音設定與試聽" aria-haspopup="dialog">⚙</button>
+      <button class="kidbtn" data-owl-voice aria-pressed="false">定風鼠語音</button>
+      <button id="voiceSettings" aria-label="定風鼠語音設定與試聽" title="語音設定與試聽" aria-haspopup="dialog">⚙</button>
     </div>
     <nav class="tabs" role="tablist" aria-label="檢視">
       <button id="tab-practice" role="tab" aria-selected="true">課綱練習</button>
@@ -856,7 +880,7 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
   </div>
 </header>
 <dialog id="voiceDialog" aria-labelledby="voiceTitle">
-  <h2 id="voiceTitle">挑一個歐利的聲音</h2>
+  <h2 id="voiceTitle">挑一個定風鼠的聲音</h2>
   <label>中文聲音<select id="voiceChoice"></select></label>
   <label>說話速度<select id="voiceSpeed">
     <option value="0.85">慢慢說</option><option value="1">一般</option><option value="1.1">輕快</option>
@@ -984,12 +1008,12 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
 
   <section id="view-adventure" aria-labelledby="tab-adventure" hidden>
     <div class="trail-head">
-      <div><h2>歐利的冒險島</h2><span id="trailDate"></span></div>
+      <div><h2>定風鼠的冒險島</h2><span id="trailDate"></span></div>
       <label>挑戰年級 <select id="trailGrade"></select></label>
     </div>
     <div class="trail-layout">
       <div id="trailGame"></div>
-      <aside id="trailPet" class="panel" aria-label="歐利養成"></aside>
+      <aside id="trailPet" class="panel" aria-label="定風鼠養成"></aside>
     </div>
     <p id="trailStorage"></p>
   </section>
@@ -1088,7 +1112,7 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
         <ul class="rows" id="rwWishList"></ul>
       </div>
       <div class="panel" id="rwOwlP">
-        <div class="panel-h"><h2>歐利的衣櫃</h2></div>
+        <div class="panel-h"><h2>定風鼠的衣櫃</h2></div>
         <div class="panel-b" id="rwOwl"></div>
       </div>
       <div class="panel">
@@ -1100,23 +1124,38 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
 
   <p class="foot" id="footEn">題目為仿照劍橋考試與雅思（IELTS）形式自行編寫的練習題，圖表數據為虛構。官方樣題與評分標準請見 <a href="https://www.cambridgeenglish.org/exams-and-tests/" target="_blank" rel="noopener">cambridgeenglish.org</a> 與 <a href="https://ielts.org" target="_blank" rel="noopener">ielts.org</a>。AI 評分僅供練習參考，不代表正式成績。</p>
   <p class="foot" id="footTw" hidden>國文、英文、數學題目依台灣國小、國中課程（108 課綱）的程度自行編寫，僅供練習。AI 出的題目和批改僅供參考，有疑問請和老師、家長一起確認。</p>
+  <button class="windReplay">▷ 重播定風鼠開場</button>
 </main>
 <div class="mascot" id="mascot">
-  <div id="owlChat" class="mbub" hidden><span role="status"></span><div class="macts"><button class="btn" data-owl-voice>歐利語音</button><button class="mx" id="owlRest">讓歐利休息</button></div></div>
+  <div id="owlChat" class="mbub" hidden><span role="status"></span><div class="macts"><button class="btn" data-owl-voice>定風鼠語音</button><button class="mx" id="owlRest">讓定風鼠休息</button></div></div>
   <div class="mbub" id="mbub" role="status" aria-live="polite" hidden></div>
-  <button class="mbtn" id="mbtn" aria-label="小幫手歐利：顯示或隱藏提示" title="小幫手歐利">
+  <button class="mbtn" id="mbtn" aria-label="小幫手定風鼠：顯示或隱藏提示" title="小幫手定風鼠">
     <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M10 25Q6 17 9 10Q17 11 22 16Q32 12 42 16Q47 11 55 10Q58 17 54 25C66 52 47 59 32 59S-2 52 10 25" stroke="#183d8d" stroke-width="1.5" fill="#417de5"/>
-      <ellipse cx="32" cy="46" rx="15" ry="12" fill="#fff2cf"/>
-      <path fill="#fff8e8" d="M32 25C16 8 1 37 19 42Q32 46 45 42C63 37 48 8 32 25"/>
-      <g class="owl-eyes">
-        <g fill="#11284f"><circle cx="23" cy="31" r="6.2"/><circle cx="41" cy="31" r="6.2"/></g>
-        <g fill="white"><circle cx="21" cy="29" r="2"/><circle cx="39" cy="29" r="2"/><circle cx="25" cy="33" r="1"/><circle cx="43" cy="33" r="1"/></g>
+      <path d="M24 53C5 66 0 43 8 43Q13 44 9 48" fill="none" stroke="#d67e72" stroke-linecap="round" stroke-width="3"/>
+      <g stroke="#594d4a" stroke-width="1.5" fill="#a89c96">
+        <circle cx="13.5" cy="18" r="12.5"/><circle cx="50.5" cy="18" r="12.5"/>
       </g>
-      <g fill="#ff9589"><ellipse cx="17" cy="38" rx="3" ry="1.7"/><ellipse cx="47" cy="38" rx="3" ry="1.7"/></g>
-      <path class="beak" d="M28 37Q32 33 36 37L32 42Z" fill="#f2a33a"/>
-      <g stroke="#ffac35" stroke-width="4" fill="none" stroke-linecap="round"><path class="foot" d="M18 58q4 -5 8 0"/><path class="foot" d="M38 58q4 -5 8 0"/></g>
-      <rect x="44" y="40" width="4" height="16" rx="1" transform="rotate(25 46 48)" fill="#f4c20d"/><path d="M50.6 55.8 l-2.2 3.4 l-1.4-4.2 z" fill="#1d2433"/>
+      <g fill="#ffb49b"><circle cx="13.5" cy="18" r="9"/><circle cx="50.5" cy="18" r="9"/></g>
+      <path fill="#076772" stroke="#10414c" stroke-width="1.5" d="M15 54Q16 37 32 40Q48 37 49 54Q32 61 15 54Z"/>
+      <path d="M24 45L37 56M39 46L28 56" stroke="#e6b552" stroke-width="2"/>
+      <g class="mouse-scarf"><path d="M40 42Q50 38 62 42L56 46L60 51Q51 51 40 44" fill="#b52126"/>
+      <path d="M13 39Q32 45 51 39L47 46Q32 51 17 46Z" fill="#e53e32"/></g>
+      <path fill="#b6a9a2" stroke="#594d4a" stroke-width="1.4" d="M11 34Q10 21 21 16L30 13L27 10L37 14Q51 16 53 33C54 49 10 49 11 34"/>
+      <path fill="#fff1db" d="M12 34Q18 26 32 33Q45 26 52 34C55 48 10 49 12 34"/>
+      <g class="owl-eyes">
+        <g fill="white"><circle cx="23" cy="30" r="7"/><circle cx="41" cy="30" r="7"/></g>
+        <g fill="#382733"><ellipse cx="24" cy="30" rx="5" ry="6"/><ellipse cx="40" cy="30" rx="5" ry="6"/></g>
+        <g fill="white"><circle cx="22" cy="28" r="1.8"/><circle cx="38" cy="28" r="1.8"/></g>
+      </g>
+      <path class="sleep-eyes" d="M18 30Q23 35 28 30M36 30Q41 35 46 30" fill="none" stroke="#583933" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 36L4 33M18 38L5 40M46 36L60 33M46 38L59 40" stroke="#57444a" stroke-width="1.3" stroke-linecap="round"/>
+      <path class="mouse-mouth" d="M27 38Q32 41 37 38Q32 48 27 38" fill="#963c44"/>
+      <path d="M28 35Q32 32 36 35Q32 41 28 35" fill="#ec837b" stroke="#944643" stroke-width=".8"/>
+      <g fill="#ffb798" stroke="#874e43" stroke-width="1.1">
+        <ellipse class="foot" cx="23" cy="57" rx="6" ry="3.5"/><ellipse class="foot" cx="41" cy="57" rx="6" ry="3.5"/>
+        <circle cx="17" cy="50" r="3.6"/><circle cx="47" cy="50" r="3.6"/>
+      </g>
+      <circle cx="32" cy="48" r="3.2" fill="#fff5bc" stroke="#e99626" stroke-width="1.4"/>
       <g id="owlAcc"></g>
     </svg>
   </button>
@@ -1135,10 +1174,11 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
       <span>國文・英文・數學・自然・社會</span>
       <svg viewBox="0 0 400 420" aria-hidden="true">
         <defs>
-          <linearGradient id="plumage" x2="0" y2="1"><stop stop-color="#598aff"/><stop offset="1" stop-color="#254dc0"/></linearGradient>
+          <linearGradient id="mouse-fur" x2="0" y2="1"><stop stop-color="#e6ddd1"/><stop offset="1" stop-color="#95817b"/></linearGradient>
+          <radialGradient id="inner-ear" cx=".45" cy=".65" r=".7"><stop stop-color="#ffd3b7"/><stop offset="1" stop-color="#ee8e80"/></radialGradient>
           <path id="spark" d="M0-14Q2-2 12 0Q2 2 0 14Q-2 2-12 0Q-2-2 0-14" fill="#ffcf50"/>
-          <linearGradient id="owl-iris" x2="0" y2="1"><stop stop-color="#0a1a3e"/><stop offset=".68" stop-color="#163365"/><stop offset="1" stop-color="#427fd4"/></linearGradient>
-          <g id="owl-eye"><circle r="28" fill="url(#owl-iris)"/><circle cy="-2" r="19" fill="#0b1b39"/><circle cx="-9" cy="-10" r="8" fill="white"/><circle cx="10" cy="6" r="4" fill="#c3ecff"/><path d="M-10 19Q0 24 10 19" fill="none" stroke="#81c8ff" stroke-width="3" stroke-linecap="round"/></g>
+          <linearGradient id="mouse-iris" x2="0" y2="1"><stop stop-color="#341c21"/><stop offset=".68" stop-color="#60321c"/><stop offset="1" stop-color="#d68a39"/></linearGradient>
+          <g id="owl-eye"><circle r="28" fill="url(#mouse-iris)"/><circle cy="-2" r="19" fill="#210f15"/><circle cx="-9" cy="-10" r="8" fill="white"/><circle cx="10" cy="6" r="4" fill="#c3ecff"/><path d="M-10 19Q0 24 10 19" fill="none" stroke="#ffc973" stroke-width="3" stroke-linecap="round"/></g>
           <g id="leaf"><path d="M0 0Q-54-78-36-81Q-17-85 0-29Q-9-104 13-95Q29-89 11-22Q37-65 47-53Q57-39 0 0" fill="#388eb4"/></g>
         </defs>
         <path fill="#fff" opacity=".8" d="M0 100V46Q25 42 33 70Q60 60 70 87Q94 84 98 100ZM400 162H308Q314 140 338 143Q350 100 386 120L400 115Z"/>
@@ -1149,26 +1189,38 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
         <path fill="#52bfba" d="M0 327Q104 362 200 339T400 302V420H0Z"/>
         <use href="#leaf" transform="translate(46 366) rotate(-20)"/><use href="#leaf" transform="translate(360 363) rotate(22)"/>
         <ellipse cx="200" cy="373" rx="162" ry="17" fill="#268c9a" opacity=".48"/>
-        <ellipse cx="200" cy="283" rx="110" ry="87" fill="#244fae"/>
-        <ellipse cx="200" cy="302" rx="76" ry="68" fill="#ffedbf"/>
+        <path d="M118 317C-5 347 8 204 50 240Q72 263 43 276" fill="none" stroke="#a05247" stroke-width="13" stroke-linecap="round"/>
+        <path d="M118 317C-5 347 8 204 50 240Q72 263 43 276" fill="none" stroke="#f1a78e" stroke-width="9" stroke-linecap="round"/>
+        <ellipse cx="200" cy="303" rx="108" ry="65" fill="#06636f"/>
+        <path d="M137 253Q52 205 5 219L40 237L18 258Q56 239 133 281" fill="#bb2926"/>
+        <path d="M99 222Q200 256 301 222L289 259Q200 297 111 259Z" fill="#b92325"/>
+        <path d="M100 234Q200 265 300 234L288 260Q200 290 112 260Z" fill="#ef4c37"/>
         <g class="owl-head">
-          <path fill="url(#plumage)" stroke="#2652a9" stroke-width="3" d="M91 146Q73 118 83 77Q110 79 139 104Q163 92 188 92L180 78Q197 79 208 92L220 82L219 94Q241 94 261 104Q290 79 317 77Q327 118 309 146C356 247 275 271 200 271S44 247 91 146"/>
-          <path fill="#214ea9" d="M94 91Q112 95 125 112L98 132ZM306 91Q288 95 275 112L302 132Z"/>
-          <path fill="#9bccff" d="M174 114Q182 121 189 117Q183 134 174 114M211 117Q218 121 226 114Q217 134 211 117M191 126Q200 133 209 126Q200 146 191 126"/>
-          <path fill="#fff5da" d="M200 160C151 94 79 150 99 213Q113 254 200 259Q287 254 301 213C321 150 249 94 200 160"/>
-          <g fill="white"><circle cx="153" cy="184" r="43"/><circle cx="247" cy="184" r="43"/></g>
-          <g class="owl-gaze"><g class="owl-eyes"><use href="#owl-eye" x="153" y="184"/><use href="#owl-eye" x="247" y="184"/></g></g>
-          <path fill="#ea8024" d="M183 215Q200 199 217 215Q200 249 183 215"/>
-          <path fill="#ffc343" d="M183 215Q200 196 217 215L200 224Z"/>
-          <g fill="#ffa195"><ellipse cx="125" cy="222" rx="14" ry="8"/><ellipse cx="275" cy="222" rx="14" ry="8"/></g>
-          <path d="M121 220L119 224M129 220L127 224M273 220L271 224M281 220L279 224" stroke="#ffdbbf" stroke-width="3" stroke-linecap="round"/>
+          <g stroke="#63524f" stroke-width="4" fill="url(#mouse-fur)">
+            <circle cx="102" cy="123" r="66"/><circle cx="298" cy="123" r="66"/>
+          </g>
+          <g fill="url(#inner-ear)" stroke="#ffe3cd" stroke-width="4">
+            <circle cx="102" cy="123" r="50"/><circle cx="298" cy="123" r="50"/>
+          </g>
+          <path fill="url(#mouse-fur)" stroke="#63524f" stroke-width="4" d="M85 194Q86 120 157 99L144 86Q170 85 185 92L177 73Q197 77 209 91Q283 87 308 163C346 286 66 284 85 194Z"/>
+          <path fill="#fff1da" d="M90 201Q94 172 134 173Q165 170 200 197Q233 170 266 173Q309 173 311 201C312 272 87 272 90 201Z"/>
+          <path d="M126 140Q138 128 153 132M247 132Q262 128 274 140" stroke="#665046" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <g fill="white"><ellipse cx="151" cy="175" rx="34" ry="37"/><ellipse cx="249" cy="175" rx="34" ry="37"/></g>
+          <g class="owl-gaze"><g class="owl-eyes"><use href="#owl-eye" x="151" y="174"/><use href="#owl-eye" x="249" y="174"/></g></g>
+          <g fill="#ffb29e"><ellipse cx="122" cy="211" rx="15" ry="8"/><ellipse cx="278" cy="211" rx="15" ry="8"/></g>
+          <path d="M128 213L62 198M126 220L64 229M272 213L338 198M274 220L336 229" fill="none" stroke="#57403c" stroke-width="3" stroke-linecap="round"/>
+          <path d="M179 221Q200 228 221 221Q200 258 179 221" fill="#903e3a"/>
+          <path d="M194 225H206V234H194Z" fill="#fff"/>
+          <path d="M200 209V217M178 219Q193 228 200 217Q207 228 222 219" stroke="#744139" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M184 202C181 191 219 191 216 202Q200 226 184 202" fill="#ed8a7b" stroke="#ad584f" stroke-width="3"/>
+          <ellipse cx="195" cy="199" rx="6" ry="2.4" fill="#ffdad0"/>
         </g>
         <path stroke="#d86b33" stroke-width="7" stroke-linejoin="round" fill="#ffaf38" d="M200 283Q143 256 65 267L86 360Q150 348 200 372Q250 348 314 360L335 267Q257 256 200 283Z"/>
         <path fill="#fff9df" d="M200 283Q145 245 78 255L97 349Q159 342 200 369Q241 342 303 349L322 255Q255 245 200 283"/>
         <path fill="white" d="M200 283Q155 242 94 243L111 337Q166 336 200 369Q234 336 289 337L306 243Q245 242 200 283"/>
         <path stroke="#e9dbbf" stroke-width="3" fill="none" d="M200 283V366M129 275Q160 279 180 294M132 292Q160 296 180 310M270 275Q240 279 220 294M267 292Q240 296 220 310"/>
         <path class="owl-page" opacity="0" fill="#fffdf7" stroke="#e9dbbf" stroke-width="2" d="M200 283Q245 243 306 249L289 337Q234 333 200 366Z"/>
-        <path fill="url(#plumage)" stroke="#254da9" stroke-width="3" d="M76 265C36 276 62 352 103 329Q119 323 111 311Q120 300 106 293Q103 279 76 265M324 265C364 276 338 352 297 329Q281 323 289 311Q280 300 294 293Q297 279 324 265"/>
+        <path fill="#ffb897" stroke="#a55c4e" stroke-width="3" d="M76 265C36 276 62 352 103 329Q119 323 111 311Q120 300 106 293Q103 279 76 265M324 265C364 276 338 352 297 329Q281 323 289 311Q280 300 294 293Q297 279 324 265"/>
         <path fill="#ff8058" d="M249 342L269 338V377L259 369L249 381Z"/>
       </svg>
     </div>
@@ -1184,6 +1236,7 @@ body:has(#view-adventure:not([hidden])) .mascot{display:none}
     <p class="status" id="lgMsg" role="alert"></p>
     <div class="login-acts"><button class="btn primary" id="lgGo">登入</button><button class="btn" id="lgLater">先不登入，直接練習</button></div>
     <p class="invite-tip">使用家長的邀請連結，代碼和通行碼會自動填入。</p>
+    <button class="windReplay">▷ 重播定風鼠開場</button>
     </div>
   </div>
 </div>
@@ -1951,7 +2004,7 @@ COMP.push(
 /* Supplemental sets stay available alongside the editable sheet. */
 function addChallenge(skill, level, title, text, ...questions){
   const hint = skill === "math" ? "請填入數字，不用寫單位。分數可用斜線表示，例如 1/2。" : skill === "school" ? SCR_HINT : ZR_HINT;
-  COMP.push({id:"extra1-"+skill+"-"+level, supplemental:true, skill, level, title, text, part:"歐利挑戰", hint, questions});
+  COMP.push({id:"extra1-"+skill+"-"+level, supplemental:true, skill, level, title, text, part:"定風鼠挑戰", hint, questions});
 }
 addChallenge("science","G1","摸一摸，猜一猜","小可把棉花、木塊和玻璃珠放進布袋。她閉上眼睛，只用手摸。",
   MC("哪一樣摸起來軟軟的？",["木塊","棉花","玻璃珠"],1,"棉花輕輕一壓就會變扁。"),
@@ -3808,7 +3861,7 @@ function syncTabs(){
   document.body.classList.toggle("cam", cam);
   document.title = cam ? "劍橋・雅思練習室" : "國文・英文・數學練習室";
   const adventure = view === "adventure";
-  if (adventure) document.title = "每日闖關 · 歐利的冒險島";
+  if (adventure) document.title = "每日闖關 · 定風鼠的冒險島";
   $("#brandH").textContent = adventure ? "每日闖關" : isSubj() ? SUBJ[state.skill].h1 : "劍橋・雅思練習室";
   $("#brandEy").textContent = adventure ? "五科挑戰 · 對戰與養成" : isSubj() ? SUBJ[state.skill].eyebrow : "非官方 · 仿劍橋英檢與雅思題型";
   if (pr || adventure || location.hash === "#adventure") try {
@@ -4370,10 +4423,10 @@ function renderMotivation(){
     <p class="hint" style="margin:0">三個任務都完成再 +${QUEST_ALL} 點${q.allClaimed ? "（已領）" : ""}。每週一重新開始。${rw.settings?.levels?.[me] ? ` 你的級數是 ${esc(levelOf(rw.settings.levels[me])?.cefr || "")}，做更高級的題目點數 ×2！` : ""}</p>`;
   const w = owlWear(), seenRaw = store.get("cw.owl.seen", null), seen = new Set(seenRaw || []), got = OUTFITS.filter(o => earned >= o.need);
   const fresh = got.filter(o => !seen.has(o.id));
-  if (fresh.length || !seenRaw) { store.set("cw.owl.seen", got.map(o => o.id)); if (seenRaw) fresh.forEach(o => toast(`歐利得到新裝扮：${o.name}！到「歐利的衣櫃」幫他穿上吧`, "gold")); }
-  $("#rwOwl").innerHTML = `<p class="hint" style="margin:0 0 10px">累積賺到 ${earned} 點。點數越多，歐利的衣櫃就越豐富；按「穿上」幫右下角的歐利換裝。</p><div class="rw-ward">${OUTFITS.map(o => {
+  if (fresh.length || !seenRaw) { store.set("cw.owl.seen", got.map(o => o.id)); if (seenRaw) fresh.forEach(o => toast(`定風鼠得到新裝扮：${o.name}！到「定風鼠的衣櫃」幫他穿上吧`, "gold")); }
+  $("#rwOwl").innerHTML = `<p class="hint" style="margin:0 0 10px">累積賺到 ${earned} 點。點數越多，定風鼠的衣櫃就越豐富；按「穿上」幫右下角的定風鼠換裝。</p><div class="rw-ward">${OUTFITS.map(o => {
     const on = w[o.slot] === o.id, ok = earned >= o.need;
-    return `<div class="rw-item${ok ? "" : " locked"}"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="38" rx="22" ry="21" fill="var(--accent)"/><circle cx="23" cy="31" r="9" fill="#fff"/><circle cx="41" cy="31" r="9" fill="#fff"/><circle cx="24" cy="32" r="4" fill="#1d2433"/><circle cx="40" cy="32" r="4" fill="#1d2433"/>${o.svg}</svg><b>${esc(o.name)}</b><small>${ok ? (on ? "穿著中" : "已解鎖") : `${o.need} 點解鎖`}</small>${ok ? `<button class="ibtn" data-wear="${o.id}">${on ? "脫下" : "穿上"}</button>` : ""}</div>`;
+    return `<div class="rw-item${ok ? "" : " locked"}">${petArt(2,o)}<b>${esc(o.name)}</b><small>${ok ? (on ? "穿著中" : "已解鎖") : `${o.need} 點解鎖`}</small>${ok ? `<button class="ibtn" data-wear="${o.id}">${on ? "脫下" : "穿上"}</button>` : ""}</div>`;
   }).join("")}</div>`;
   const wishes = rw.ledger.filter(r => r.name === me && r.ref.startsWith("wish-")), done = new Map(rw.ledger.filter(r => r.kind === "given").map(r => [r.ref, r.note || ""]));
   $("#rwWishList").innerHTML = wishes.length ? wishes.map(r => { const n = done.get("given-" + r.id); return `<li><span class="lvtag">願望</span><div class="t"><b>${esc(r.note.replace(/^許願：/, ""))}</b><small>${fmtDate(Date.parse(r.created_at))}</small></div><div class="acts"><span class="pill ${n ? (n.startsWith("採納") ? "ok" : "neutral") : "warn"}">${n ? (n.startsWith("採納") ? "已加入獎品" : "這次不採用") : "等家長回覆"}</span></div></li>`; }).join("")
@@ -4421,7 +4474,7 @@ function saveLogin(){
   board.rows = []; rw.state = "idle"; if (guide.tab === "board") boardLoad(); if (guide.tab === "rewards") rewardsLoad();
 }
 
-/* ---------- helper owl: looks at where the learner is and suggests one next step ---------- */
+/* ---------- mouse helper: looks at where the learner is and suggests one next step ---------- */
 const guide = {tab:"practice", key:null, raf:0, off:store.get("cw.guide.off", true)};
 function nudge(sel){
   const el = $(sel); if (!el) return;
@@ -4473,7 +4526,7 @@ function guideStep(){
   if (fbRun.running) return {k:"fbrun", t:"老師正在批改，大約 20–60 秒，等我一下……"};
   if (fbRun.error) return {k:"fberr", t:`批改沒有成功：${fbRun.error}`, b:go("再試一次", runFeedback)};
   if (STANDALONE && !boardReady() && $("#login").hidden) return {k:"login", t:"先登入！填上暱稱和房間代碼，練習的分數和抽獎點數才會記錄下來。", b:go("登入", openLogin)};
-  if (!words && !store.get("cw.guide.hi", false)) return {k:"hi", t:"嗨！我是小幫手歐利。先在上面選級數，再選一道題目，然後在答案卷開始寫。卡住的時候看看我！", b:go("好，開始", () => { store.set("cw.guide.hi", true); nudge("#levels"); guideSoon(); })};
+  if (!words && !store.get("cw.guide.hi", false)) return {k:"hi", t:"嗨！我是小幫手定風鼠。先在上面選級數，再選一道題目，然後在答案卷開始寫。卡住的時候看看我！", b:go("好，開始", () => { store.set("cw.guide.hi", true); nudge("#levels"); guideSoon(); })};
   if (!words && t.pics?.length && !zoom.seen.has(t.id)) return {k:"pics" + t.id, t:`先看清楚${t.pics.length > 1 ? `這 ${t.pics.length} 張` : ""}圖片：點一下就能放大，看看每個人在做什麼、發生了什麼事。`, b:go("放大圖片", () => openZoom(0))};
   if (!words) return {k:"w0", t:"讀完題目後，在答案卷開始寫。不知道怎麼開頭？可以請我給提示。", b:go("開始寫", () => { nudge("#answer"); $ans.focus(); })};
   if (fb && fb.answered.trim() !== $ans.value.trim()) return {k:"redo", t:"改好了嗎？再批改一次，看看分數有沒有進步。", b:go(fbLabel, runFeedback)};
@@ -4489,7 +4542,7 @@ const owl = $("#mascot"), chatter = $("#owlChat");
 let owlVoice = store.get("cw.owl.voice", false), owlSpeech = null;
 // Prerecorded synthetic character voice. Dynamic hints use a short spoken summary.
 const childClips = new Map([
-  ["你好呀，我是歐利！要不要跟我比一題？","hello"],
+  ["你好呀，我是定風鼠！要不要跟我比一題？","hello"],
   ["這題有點難耶。你有想法了嗎？","think"],
   ["聽說這裡有個高手，是你嗎？","expert"],
   ["來玩找線索。你覺得哪個字最重要？","clues"],
@@ -4501,16 +4554,16 @@ const childClips = new Map([
   ["全部答對了！這回你贏了。要再來一局嗎？","perfect"],
   ["只差一題耶！我們一起找找漏掉的線索，好嗎？","almost"],
   ["先挑一題，一起看看怎麼解。你想從哪題開始？","try"],
-  ["我孵出來啦！謝謝你照顧我！","hatch"],
-  ["我長成探險歐利了！","explorer"],
-  ["我長成博士歐利了！","doctor"],
-  ["我長成傳說歐利了！","legend"],
+  ["我睡醒啦！謝謝你照顧我！","hatch"],
+  ["我長成探險鼠了！","explorer"],
+  ["我長成博士鼠了！","doctor"],
+  ["我長成傳說鼠了！","legend"],
   ["好甜喔！謝謝你。","sweet"],
   ["吃飽了，換我出題囉！","full"],
   ["這顆好脆！我還想再吃一顆。","crunch"],
   ["這局你贏了！","win"],
   ["平手！我們默契真好。","tie"],
-  ["這局歐利贏了，再比一次嗎？","again"],
+  ["這局定風鼠贏了，再比一次嗎？","again"],
   ["哎呀，這題你比我厲害！","smart"],
   ["我們都答對了！","both"],
   ["看看解說，我們一起找線索。","help"],
@@ -4551,7 +4604,7 @@ function playChildClip(clip, preview){
   childAudio.onended = finish;
   childAudio.onerror = failure;
   childAudio.onplaying = () => { if (owlSpeech === request) owl.classList.add("talking"); };
-  childAudio.src = (location.pathname.endsWith("/cambridge-writing.html") ? "github/" : "") + "owl-voice/" + clip + ".mp3";
+  childAudio.src = (location.pathname.endsWith("/cambridge-writing.html") ? "github/" : "") + "owl-voice/" + clip + ".mp3?v=mouse1";
   childAudio.playbackRate = Number(voiceSpeed.value) || 1;
   childAudio.play().catch(failure);
 }
@@ -4572,12 +4625,12 @@ function selectedOwlVoice(){
 }
 function listOwlVoices(){
   const voices = owlVoices();
-  voiceChoice.replaceChildren(new Option("歐利童聲（合成）","child"),
+  voiceChoice.replaceChildren(new Option("定風鼠童聲（合成）","child"),
     ...(TTS ? [new Option("自動選擇（優先臺灣中文）","")] : []),
     ...voices.map(v => new Option(v.name + (v.localService ? "" : "（線上）"),v.voiceURI)));
   voiceChoice.value = preferredVoice === "child" || voices.some(v => v.voiceURI === preferredVoice) ? preferredVoice : "";
   if (preferredVoice === "child") {
-    $("#voiceNote").textContent = "歐利會用童聲說出挑戰、對戰和養成台詞。遇到會變動的數字，會用短句提醒你看畫面。";
+    $("#voiceNote").textContent = "定風鼠會用童聲說出挑戰、對戰和養成台詞。遇到會變動的數字，會用短句提醒你看畫面。";
     return;
   }
   const v = selectedOwlVoice();
@@ -4598,7 +4651,7 @@ voiceChoice.onchange = voiceSpeed.onchange = () => {
   store.set("cw.owl.speed", voiceSpeed.value);
   listOwlVoices();
 };
-$("#voiceSample").onclick = () => speakOwl("你好呀，我是歐利！要不要跟我比一題？", true, true);
+$("#voiceSample").onclick = () => speakOwl("你好呀，我是定風鼠！要不要跟我比一題？", true, true);
 function chineseVoice(){
   const voices = speechSynthesis.getVoices();
   return voices.find(v => /^zh[-_](Hant[-_])?TW/i.test(v.lang)) ||
@@ -4607,8 +4660,8 @@ function chineseVoice(){
 function renderOwlVoice(){
   document.querySelectorAll("[data-owl-voice]").forEach(b => {
     b.setAttribute("aria-pressed", String(owlVoice));
-    b.textContent = owlVoice ? "🔊 歐利語音" : "🔇 歐利語音";
-    b.title = owlVoice ? "關閉歐利語音" : "開啟歐利語音";
+    b.textContent = owlVoice ? "🔊 定風鼠語音" : "🔇 定風鼠語音";
+    b.title = owlVoice ? "關閉定風鼠語音" : "開啟定風鼠語音";
   });
 }
 function cancelSpeech(){
@@ -4622,7 +4675,7 @@ function speakOwl(line, manual = false, preview = false){
   if ((!preview && (!owlVoice || voiceDialog.open)) || document.hidden || !$("#login").hidden || !$("#zoom").hidden) return;
   if (ttsOn || (TTS && !owlSpeech && (speechSynthesis.speaking || speechSynthesis.pending))) {
     if (preview) $("#voiceNote").textContent = "請等錄音播完再試聽。";
-    else if (manual) toast("語音已開啟，等目前的錄音播完再讓歐利說話。");
+    else if (manual) toast("語音已開啟，等目前的錄音播完再讓定風鼠說話。");
     return;
   }
   if (!manual && document.activeElement?.matches("input,textarea,select,[contenteditable=true]")) return;
@@ -4654,7 +4707,7 @@ function speakOwl(line, manual = false, preview = false){
       if (preview) { $("#voiceNote").textContent = "這個聲音暫時無法播放，請換一個試試。"; return; }
       owlVoice = false;
       renderOwlVoice();
-      toast("歐利無法朗讀，請確認裝置有中文語音，再點「歐利語音」試試。");
+      toast("定風鼠無法朗讀，請確認裝置有中文語音，再點「定風鼠語音」試試。");
     }
   };
   speechSynthesis.speak(u);
@@ -4668,7 +4721,7 @@ document.addEventListener("click", e => {
   if (!owlVoice) { stopOwlVoice(); return; }
   const tip = !chatter.hidden ? chatter.querySelector("span").textContent :
     !$("#mbub").hidden && guide.key !== "fberr" ? $("#mbub p").textContent : "";
-  speakOwl(tip || "你好呀，我是歐利！要不要跟我比一題？", true);
+  speakOwl(tip || "你好呀，我是定風鼠！要不要跟我比一題？", true);
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopOwlVoice(); });
 window.addEventListener("pagehide", stopOwlVoice);
@@ -4690,7 +4743,7 @@ const writingChallenges = [
 let owlQuiet = store.get("cw.owl.quiet", false), owlTimer, owlRound = 0;
 owl.classList.toggle("quiet", owlQuiet);
 function canRoam(){
-  return !owlQuiet && !voiceDialog.open && guide.off && guide.tab === "practice" && !document.hidden &&
+  return !owlQuiet && !voiceDialog.open && !$("#windFilm").open && guide.off && guide.tab === "practice" && !document.hidden &&
     $("#login").hidden && $("#zoom").hidden && !document.activeElement?.matches("input,textarea,select,[contenteditable=true],#mbtn:focus-visible");
 }
 function parkOwl(){
@@ -4750,7 +4803,7 @@ function setOwlQuiet(value){
   store.set("cw.owl.quiet", value);
   owl.classList.toggle("quiet", value);
   syncOwl();
-  toast(value ? "歐利休息中，點牠可重新開啟挑戰" : "歐利準備好出招啦！");
+  toast(value ? "定風鼠休息中，點牠可重新開啟挑戰" : "定風鼠準備好出招啦！");
 }
 $("#owlRest").addEventListener("click", () => setOwlQuiet(true));
 document.addEventListener("visibilitychange", syncOwl);
@@ -5207,7 +5260,7 @@ const trailPool = COMP.filter(c => SUBJ[c.skill] && !c.gen).map(c => ({
   ...c, questions:c.questions.filter(q => q.explain && (q.kind === "num" || q.kind === "word" ||
     (!q.kind && q.options?.length >= 2 && Number.isInteger(q.answer))))
 })).filter(c => c.questions.length >= 3);
-const petStages = [[0,"星星蛋"],[1,"小雛鳥"],[3,"探險歐利"],[8,"博士歐利"],[18,"傳說歐利"]];
+const petStages = [[0,"瞌睡鼠"],[1,"小萌鼠"],[3,"探險鼠"],[8,"博士鼠"],[18,"傳說鼠"]];
 const trailGame = $("#trailGame"), trailPet = $("#trailPet"), trailGrade = $("#trailGrade");
 GRADES.forEach(g => trailGrade.add(new Option(g.name,g.k)));
 let trail, trailKey, trailStage = -1, trailEnd = false;
@@ -5293,7 +5346,7 @@ function trailMap(){
     </button>`;
   }).join("");
   const action = done ? (trail.opened ? "今天的寶箱已開啟" : "開啟寶箱 · 加 2 顆果實") :
-    (route[count].answers.length ? "繼續對戰" : "挑戰歐利") + "　→";
+    (route[count].answers.length ? "繼續對戰" : "挑戰定風鼠") + "　→";
   trailGame.innerHTML = `<section class="panel trail-card">
     <div class="trail-scene">${trailLandscape()}
       <svg class="trail-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 60C22 60 21 30 31 30S39 60 50 60S59 30 69 30S78 60 88 60"/><path d="M16 29Q33 15 50 29T84 29C102 49 87 68 68 68Q50 80 32 68"/></svg>
@@ -5306,33 +5359,33 @@ function trailMap(){
 }
 
 function petIndex(){ return petStages.filter(([n])=>trail.fed >= n).length-1; }
-function petArt(stage){
-  if (!stage) return `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff7d9" stroke="#ce8b40" stroke-width="3" d="M50 8C22 8 1 86 46 91C102 97 77 8 50 8Z"/><path fill="#ffc247" d="M50 26L56 39L70 40L59 50L62 64L50 57L38 64L41 50L30 40L44 39Z"/><path d="M21 68Q49 82 79 68" fill="none" stroke="#ffbd60" stroke-width="5" stroke-dasharray="6 5"/></svg>`;
+function petArt(stage, outfit){
   const art = $("#mbtn svg").cloneNode(true), acc = art.querySelector("#owlAcc");
   acc.removeAttribute("id");
+  if (outfit || !stage) acc.innerHTML = outfit?.svg || "";
   if (stage >= 3 && !owlWear().head) acc.insertAdjacentHTML("beforeend",OUTFITS.find(o=>o.id===(stage===3?"cap":"crown")).svg);
-  if (stage===1) art.setAttribute("viewBox","-8 -12 80 80");
+  if (stage<=1) art.setAttribute("viewBox","-8 -12 80 80");
   return art.outerHTML;
 }
 function renderTrailPet(note=""){
   const stage = petIndex(), next = petStages[stage+1], [base,name] = petStages[stage];
   const pct = next ? (trail.fed-base)/(next[0]-base)*100 : 100;
-  const tip = next ? "再餵 "+(next[0]-trail.fed)+" 顆，"+(stage?"變成"+next[1]:"就能孵化") : "已經長成傳說歐利，還是可以餵食喔！";
-  trailPet.innerHTML = `<div class="pet-title"><h3>我的歐利</h3><span>🎁 寶箱 × ${trail.chests}</span></div>
+  const tip = next ? "再餵 "+(next[0]-trail.fed)+" 顆，"+(stage?"變成"+next[1]:"就能叫醒牠") : "已經長成傳說鼠，還是可以餵食喔！";
+  trailPet.innerHTML = `<div class="pet-title"><h3>我的定風鼠</h3><span>🎁 寶箱 × ${trail.chests}</span></div>
     <div class="pet-home pet-${stage}"><i>✦</i>${petArt(stage)}<i>✦</i></div>
     <h3>${name} · 成長 ${trail.fed}</h3>
     <div class="pbar"><i style="width:${pct}%"></i></div>
     <p>${tip}</p>
-    <button class="btn primary" data-trail="feed" ${trail.berries?"":"disabled"}>🍎 ${stage?"餵歐利":"孵化星星蛋"} · 剩 ${trail.berries} 顆</button>
+    <button class="btn primary" data-trail="feed" ${trail.berries?"":"disabled"}>🍎 ${stage?"餵定風鼠":"叫醒瞌睡鼠"} · 剩 ${trail.berries} 顆</button>
     <div class="pet-say" role="status">${esc(note || (trail.berries?"有果實了，點一下試試！":"完成一關，就能拿到果實。"))}</div>
-    <small>星星蛋 → 小雛鳥 → 探險歐利 → 博士歐利 → 傳說歐利</small>`;
+    <small>瞌睡鼠 → 小萌鼠 → 探險鼠 → 博士鼠 → 傳說鼠</small>`;
 }
 function feedPet(){
   if (!trail.berries) return;
   const old = petIndex();
   trail.berries--; trail.fed++; saveTrail();
   const change = old !== petIndex();
-  const note = change ? (old ? "我長成"+petStages[petIndex()][1]+"了！" : "我孵出來啦！謝謝你照顧我！") :
+  const note = change ? (old ? "我長成"+petStages[petIndex()][1]+"了！" : "我睡醒啦！謝謝你照顧我！") :
     ["好甜喔！謝謝你。","吃飽了，換我出題囉！","這顆好脆！我還想再吃一顆。"][trail.fed%3];
   renderTrailPet(note);
   if (change) confetti(65);
@@ -5377,9 +5430,9 @@ function renderDuel(){
   const i=trailStage, c=trailLesson(i), s=trailRoute()[i], [you,bot]=duelScore(c,s);
   const j=s.answers.length-(s.review?1:0), q=c.questions[j];
   const score=`<div class="duel-head"><button class="btn" data-trail="back">← 地圖</button><strong>${islands[i][2]} ${islands[i][1]}</strong><span>${trailEnd?"結算":(j+1)+" / 3"}</span></div>
-    <div class="duel-score"><b>你　${you}</b><span>VS</span><b>${bot}　歐利</b>${petArt(2)}</div>`;
+    <div class="duel-score"><b>你　${you}</b><span>VS</span><b>${bot}　定風鼠</b>${petArt(2)}</div>`;
   if (trailEnd){
-    const line=you>bot?"這局你贏了！":you===bot?"平手！我們默契真好。":"這局歐利贏了，再比一次嗎？";
+    const line=you>bot?"這局你贏了！":you===bot?"平手！我們默契真好。":"這局定風鼠贏了，再比一次嗎？";
     const next=trailCount();
     trailGame.innerHTML=`<div class="panel trail-card">${score}<div class="duel-end">
       <div class="star-row">${"★".repeat(you)+ "☆".repeat(3-you)}</div><h2>${line}</h2>
@@ -5397,7 +5450,7 @@ function renderDuel(){
     body=`<div class="duel-review" role="status"><h3 class="${correct?"trail-ok":""}">${correct?"答對了！":"一起看看答案"}</h3>
       <div class="duel-picks">${[a,pick].map((choice,k)=>{
         const ok=choice!==null && duelCorrect(q,choice);
-        return `<div><small class="${ok?"good":"miss"}">${k?"歐利":"你"} · ${ok?"✓ 答對":"未得分"}</small>${esc(duelLabel(q,choice))}</div>`;
+        return `<div><small class="${ok?"good":"miss"}">${k?"定風鼠":"你"} · ${ok?"✓ 答對":"未得分"}</small>${esc(duelLabel(q,choice))}</div>`;
       }).join("")}</div>
       <b>正確答案　${esc(duelLabel(q,[].concat(q.answer)[0]))}</b><p>${esc(q.explain)}</p>
       <button class="btn primary" data-trail="next">${j===2?"查看戰果":"下一題 →"}</button></div>`;
@@ -5407,7 +5460,7 @@ function renderDuel(){
     body=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-pick="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}</div>`;
   }
   trailGame.innerHTML=`<div class="panel trail-card">${score}<div class="duel-body">
-    <p class="duel-info">你和歐利各答 3 題，答對得 1 分。歐利是模擬對手。</p>
+    <p class="duel-info">你和定風鼠各答 3 題，答對得 1 分。定風鼠是模擬對手。</p>
     ${c.text?`<div class="passage">${esc(c.text)}</div>`:""}
     <h3 tabindex="-1">${esc(q.q)}</h3>${body}</div></div>`;
 }
@@ -5474,6 +5527,294 @@ document.addEventListener("visibilitychange",()=>{
   if (view==="adventure" && !document.hidden) trailCurrent();
 });
 
+/* The pearl, wind trails and brush reveal share one clock in seconds. */
+const film = $("#windFilm"), screenWind = $("#windScreen");
+const hill = new Image(), tallLibrary = new Image(), ink = new Image();
+const portraitFilm = () => screenWind.clientWidth/screenWind.clientHeight < .92;
+const filmLength = 5.2;
+// Red-crowned crane. Project each wing from shoulder to wrist, with a delayed
+// stroke at the primaries and a short glide as the palace comes into view.
+function flyCrane(ctx,t,w,h,vertical){
+  const p=t/filmLength, progress=p*(1.36-.36*p);
+  const glide=Math.exp(-(((t-2.65)/.57)**4));
+  const beat=t*7.2+.5, power=1-.94*glide;
+  const bank=.26+.14*Math.sin(t*1.6);
+  const scale=Math.min(w,h)*(vertical ? .00132 : .00118)*(1-.54*progress);
+  const cx=w*(vertical ? .13+.73*progress : .307+.508*progress);
+  const cy=h*((vertical ? .155 : .226)-progress*(vertical ? .042 : .139)+.023*Math.sin(6.28*progress)) + 3*scale*Math.cos(beat)*power;
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(-.085+.055*Math.cos(progress*6.28)+.022*Math.sin(beat)*power);
+  ctx.scale(scale,scale);
+  function shape(d,fill,stroke,width=1){
+    const path=new Path2D(d);
+    if(fill){ctx.fillStyle=fill;ctx.fill(path);}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(path);}
+  }
+  function wing(side){
+    const sweep=.18+.85*Math.cos(beat)*power;
+    const tip=.14+.98*Math.cos(beat-.58)*power;
+    const wx=side*23*Math.cos(sweep)+3, wy=-32*Math.sin(sweep+side*bank);
+    const ex=wx+side*27*Math.cos(tip)-6, ey=wy-41*Math.sin(tip+side*bank);
+    const light=ctx.createLinearGradient(0,0,ex,ey);
+    light.addColorStop(0,side===1?"#afa9a0":"#d2c7bc");
+    light.addColorStop(.65,"#fff4db");light.addColorStop(1,"#fffdfa");
+    // Overlapping flight feathers fan out on the downstroke.
+    for(let i=0;i<12;i++){
+      const a=i/11;
+      const bx=wx*.7-18+26*a, by=wy*.7;
+      const fx=ex-37+42*a+8*a*a, fy=ey+(wy-ey)*(.54*(1-a)**2+.08*a);
+      const dx=fx-bx,dy=fy-by;
+      const len=Math.hypot(dx,dy)||1;
+      const nx=-dy*6/len,ny=dx*6/len;
+      ctx.beginPath();ctx.moveTo(bx,by);
+      ctx.quadraticCurveTo(bx+.46*dx+nx,by+.46*dy+ny,fx,fy);
+      ctx.quadraticCurveTo(bx+.46*dx-nx,by+.46*dy-ny,bx,by);
+      ctx.fillStyle=i<4?"#383537":light;ctx.fill();
+      ctx.strokeStyle=i<4?"#161f2d":"#aa897c88";ctx.lineWidth=.55;ctx.stroke();
+    }
+    ctx.beginPath();ctx.moveTo(-22,2);
+    ctx.quadraticCurveTo(wx*.5-24,wy*.44,wx-20,wy);
+    ctx.bezierCurveTo(wx-14,wy+(ey-wy)*.4,wx+7,wy+(ey-wy)*.32,wx+10,wy);
+    ctx.quadraticCurveTo(wx*.48+16,wy*.55,14,1);
+    ctx.fillStyle=light;ctx.fill();
+    ctx.strokeStyle="#ffe4b166";ctx.lineWidth=.7;ctx.stroke();
+    for(let j=0;j<7;j++){
+      const a=j/7;
+      const x=wx*a,y=wy*a;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-10,y-2,x-26,y+wy*.08);
+      ctx.quadraticCurveTo(x-8,y+4,x,y+1);
+      ctx.fillStyle=j<5?"#353337":"#d9cabc";ctx.fill();
+    }
+  }
+  wing(1);
+  ctx.lineCap="round";
+  shape("M-13 3L-60 13L-69 13M-14 6L-60 16L-67 18",null,"#24232a",1.8);
+  shape("M-7 0L-42 -1L-35 3L-45 6L-17 8Z","#363139");
+  const body=ctx.createLinearGradient(0,-8,0,10);
+  body.addColorStop(0,"#fff9e7");body.addColorStop(.52,"#fffefd");body.addColorStop(1,"#a69f9d");
+  shape("M-36 4Q-24 -8 4 -7Q25 -7 34 -15L40 -11Q11 15 -16 9Z",body,"#977959",.7);
+  shape("M23 -5Q33 -9 39 -17Q44 -23 52 -20L55 -16Q45 -17 40 -12Q34 -5 23 -5","#182333");
+  shape("M23 -7Q32 -10 39 -19Q43 -24 51 -21",null,"#fff5dd",3);
+  shape("M42 -21Q47 -27 54 -20L49 -19Z","#d63722");
+  shape("M52 -19L74 -18L53 -16Z","#e6ab52","#623a23",.6);
+  wing(-1);
+  ctx.restore();
+}
+function drawWind(t){
+  const canvas = screenWind, ctx = canvas.getContext("2d");
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const px = Math.min(devicePixelRatio || 1, 1920/Math.max(w,h), 2);
+  const W = Math.round(w*px), H = Math.round(h*px);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width=W; canvas.height=H; }
+  ctx.setTransform(px,0,0,px,0,0);
+  const mix=(a,b,f)=>a+(b-a)*f;
+  const ramp=(a,b,x=t)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
+  const smooth=(a,b,x=t)=>{const p=ramp(a,b,x);return p*p*(3-2*p)};
+  const vertical=portraitFilm(), u=Math.min(w,h);
+  const scene=vertical ? tallLibrary : hill;
+  if(!scene.naturalWidth) return;
+  const zoom=1+.078*Math.pow(1-ramp(0,filmLength),2);
+  const sw=vertical ? Math.max(.56*h,Math.min(w,.64*h)) : Math.max(1.18*h,Math.min(w,h*1.91));
+  const iw=sw*zoom, ih=iw*scene.naturalHeight/scene.naturalWidth;
+  const ix=(w-iw)*(vertical ? .61 : .5);
+  const iy=vertical ? (h-ih)*.46 : Math.min(0,(h-ih)*.12);
+  const x=ix+iw*(vertical ? .658 : .395), y=iy+ih*(vertical ? .431 : .485);
+  const tw=vertical ? Math.min(.89*w,.54*h) : Math.min(w*.43,h*.89);
+  const th=tw*ink.naturalHeight/ink.naturalWidth;
+  const tx=w*(vertical ? .5 : .71)-tw/2, ty=(vertical ? .804*h : Math.max(.54*h,iy+.615*ih))-th/2;
+  function glow(cx,cy,rx,ry,color,alpha){
+    ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
+    const g=ctx.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,color);g.addColorStop(1,"transparent");
+    ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.fillStyle="#102536";ctx.fillRect(0,0,w,h);
+  if(ix>0){
+    ctx.save();
+    ctx.filter="blur(24px)";
+    ctx.drawImage(scene,-50,iy-40,w+100,ih+80);
+    ctx.restore();
+  }
+  ctx.drawImage(scene,ix,iy,iw,ih);
+  if (vertical || ih<h){
+    const fade=ctx.createLinearGradient(0,iy+ih*(vertical?.81:.87),0,iy+ih);
+    fade.addColorStop(0,"#10253600");fade.addColorStop(1,"#102536");
+    ctx.fillStyle=fade;ctx.fillRect(0,0,w,h);
+    if(iy>0){
+      const top=ctx.createLinearGradient(0,iy,0,iy+h*.12);
+      top.addColorStop(0,"#102536");top.addColorStop(1,"#10253600");
+      ctx.fillStyle=top;ctx.fillRect(0,0,w,iy+h*.12);
+    }
+  }
+  // A spark from the pearl unlocks the library gate and lights the book above it.
+  const gateX=ix+iw*(vertical ? .63 : .762),gateY=iy+ih*(vertical ? .218 : .294);
+  const gateR=iw*(vertical ? .04 : .024);
+  const magic=smooth(1.45,1.88)*(1-.66*smooth(2.65,4.1));
+  ctx.save();
+  ctx.globalCompositeOperation="lighter";
+  for(let k=0;k<32;k++){
+    const p=(t-1.02-k*.009)/.76;
+    if(p<0 || p>1) continue;
+    const a=Math.sin(p*Math.PI), r=(1-k/32)*u*.024;
+    glow(mix(x,gateX,p)+a*u*(vertical?.21:.03),mix(y,gateY,p)-a*u*.073,r,r,"#ffd169",.8);
+  }
+  if(magic>0){
+    glow(gateX,gateY,gateR*2.2,gateR*2.2,"#ffad35",magic*.66);
+    const bookX=ix+iw*(vertical ? .613 : .74),bookY=iy+ih*(vertical ? .151 : .144);
+    glow(bookX,bookY,gateR*3,gateR*2,"#49faff",magic*.48);
+    for(let i=0;i<39;i++){
+      const phase=((t-1.45)*.67+i*.618)%1;
+      const dx=Math.sin(i*23+phase*4)*phase*gateR*4;
+      const dy=phase*gateR*3.8;
+      const r=gateR*(.035+.018*(i%3));
+      glow(bookX+dx,bookY-dy,r,r,i%3?"#ffd57a":"#75ffff",magic*Math.sin(phase*Math.PI));
+    }
+  }
+  ctx.restore();
+  flyCrane(ctx,t,w,h,vertical);
+  // Banks of drifting mist at different depths.
+  for(let k=0;k<14;k++){
+    const cx=((k*.327+.05*t*(1+k%3))%1.6-.3)*w;
+    glow(cx,h*(.89+.08*Math.sin(k*19+t*.54)),w*.26,h*.095,"#e2eff9",.13);
+  }
+  const pulse=Math.exp(-Math.pow((t-1.18)/.32,2));
+  ctx.globalCompositeOperation="lighter";
+  glow(x,y,u*(.11+.22*pulse),u*(.11+.22*pulse),"#ff9529",.34+.45*pulse);
+  glow(x,y,u*.55,u*.008,"#ffd882",.7*pulse);
+  // Fine golden currents coil around the pearl, then sweep across the lettering.
+  for(let j=0;j<6;j++){
+    const head=ramp(.88,2.9,t-j*.055);
+    const tail=ramp(1.22,3.38,t-j*.055);
+    if(head<=tail) continue;
+    ctx.beginPath();
+    for(let n=0;n<=80;n++){
+      const p=mix(tail,head,n/80), a=6*p+j*.33+t*2;
+      const cx=mix(x,tx+tw*1.08,p)+Math.sin(p*Math.PI)*Math.cos(a)*u*.08;
+      const cy=mix(y,ty+th*.57,p)+Math.sin(p*Math.PI)*Math.sin(a)*th*.52;
+      ctx.lineTo(cx,cy);
+    }
+    ctx.lineWidth=u*(j===0?.003:.0014);ctx.strokeStyle="rgba(255,187,65,"+(.48-j*.055)+")";ctx.stroke();
+  }
+  ctx.globalCompositeOperation="source-over";
+  const reveal=smooth(1.36,3.1);
+  if(reveal>0){
+    const edge=tx+tw*reveal;
+    ctx.save();ctx.beginPath();ctx.rect(tx-10,ty-30,tw*reveal+10,th+60);ctx.clip();
+    ctx.shadowColor="#07152be0";ctx.shadowBlur=tw*.024;ctx.shadowOffsetY=tw*.011;
+    ctx.drawImage(ink,tx,ty,tw,th);
+    ctx.restore();
+    if(reveal<1) glow(edge,ty+th*.48,tw*.13,th*.62,"#fff4bd",.72);
+    const shine=ramp(2.84,3.9);
+    if(shine>0 && shine<1){
+      ctx.globalCompositeOperation="lighter";
+      glow(tx+tw*shine,ty+th*.38,tw*.095,th*.46,"#fff1b6",Math.sin(shine*Math.PI)*.64);
+      ctx.globalCompositeOperation="source-over";
+    }
+  }
+  // Foreground leaves spin edge-on as they pass, settling as the wind dies.
+  const wind=t-0.7*Math.max(0,t-2.5);
+  for(let i=0;i<94;i++){
+    const depth=.2+((i*71)%97)/100;
+    const phase=i*2.39+wind*depth*3;
+    const cx=w*((i*.618+wind*(.18+depth*.21))%1.2-.1);
+    const cy=h*(.02+(i*.373)%1)+Math.sin(phase)*u*.065;
+    const r=u*depth*(i%8===0?.016:.0032);
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(.35*Math.cos(phase)+.38);
+    ctx.scale(r,r*(.1+.7*Math.abs(Math.sin(phase))));
+    ctx.fillStyle=i%3?"#ffda81":"#fff7d8";ctx.globalAlpha=.45+.38*Math.cos(phase);
+    ctx.beginPath();ctx.moveTo(-1,0);ctx.quadraticCurveTo(.12,-.9,1,0);ctx.quadraticCurveTo(-.3,.86,-1,0);ctx.fill();ctx.restore();
+  }
+  const dusk=1-smooth(0,.55);
+  if(dusk){ctx.fillStyle="rgba(9,24,40,"+dusk+")";ctx.fillRect(0,0,w,h)}
+}
+const windScore = new Audio(), windMusic = $("#windMusic");
+windScore.volume = .68;
+let filmFrame,filmTimeout,filmToken=0,filmStart=0,scoreRequest=0;
+function scoreLabel(on,blocked=false){
+  windMusic.setAttribute("aria-pressed",String(on));
+  windMusic.textContent = on ? "♫ 關閉配樂" : blocked ? "♫ 有聲重播" : "♫ 開啟配樂";
+}
+function stopScore(){
+  scoreRequest++;
+  windScore.pause();
+  scoreLabel(false);
+}
+function playScore(){
+  const request=++scoreRequest;
+  windScore.currentTime=0;
+  scoreLabel(true);
+  windScore.play().then(()=>{
+    if(request!==scoreRequest) return;
+    const elapsed=filmStart ? (performance.now()-filmStart)/1000 : 0;
+    if(Math.abs(windScore.currentTime-elapsed)>.15) windScore.currentTime=elapsed;
+  }).catch(err=>{
+    if(request!==scoreRequest) return;
+    scoreLabel(false,err.name==="NotAllowedError");
+    if(err.name!=="NotAllowedError") windMusic.textContent="配樂載入失敗";
+  });
+}
+windMusic.onclick=()=>{
+  const enabled=windMusic.getAttribute("aria-pressed")!=="true";
+  store.set("cw.wind.music",enabled);
+  if(!enabled){ stopScore();return; }
+  if(filmStart){
+    filmStart=performance.now();
+    clearTimeout(filmTimeout);
+    filmTimeout=setTimeout(closeFilm,filmLength*1000+400);
+  }
+  playScore();
+};
+function closeFilm(){
+  filmToken++;
+  stopScore();
+  cancelAnimationFrame(filmFrame);clearTimeout(filmTimeout);
+  if(film.open) film.close();
+  guideSoon();
+}
+function playFilm(){
+  if (film.open || typeof film.showModal!=="function") return;
+  const token=++filmToken;
+  const folder=location.pathname.endsWith("/cambridge-writing.html")?"github/intro/":"intro/";
+  parkOwl(); stopOwlVoice();
+  film.style.opacity=1;
+  filmStart=0;
+  film.showModal();
+  if (!windScore.src) windScore.src=folder+"palace.mp3";
+  if (!hill.src){hill.src=folder+"wind.webp";tallLibrary.src=folder+"library-tall.webp";ink.src=folder+"title.webp";}
+  filmTimeout=setTimeout(closeFilm,3500);
+  Promise.all([(portraitFilm()?tallLibrary:hill).decode(),ink.decode()]).then(()=>{
+    if(token!==filmToken) return;
+    clearTimeout(filmTimeout);
+    filmStart=performance.now();
+    if(store.get("cw.wind.music",true) && windScore.paused) playScore();
+    else if (!windScore.paused) windScore.currentTime=0;
+    const frame=now=>{
+      if(token!==filmToken) return;
+      const t=Math.max(0,(now-filmStart)/1000);
+      if (t>=filmLength) {closeFilm();return;}
+      drawWind(t);
+      film.style.opacity=Math.min(1,(filmLength-t)/.55);
+      filmFrame=requestAnimationFrame(frame);
+    };
+    filmTimeout=setTimeout(closeFilm,filmLength*1000+400);
+    frame(filmStart);
+  }).catch(()=>{if(token===filmToken) closeFilm();});
+}
+$("#windSkip").onclick=closeFilm;
+document.addEventListener("visibilitychange",()=>{if(document.hidden && film.open) closeFilm();});
+film.oncancel=e=>{e.preventDefault();closeFilm();};
+document.querySelectorAll(".windReplay").forEach(b=>b.onclick=playFilm);
+function showOpening(){
+  if (reduced()) return;
+  try {
+    if(sessionStorage.getItem("cw.wind.intro")) return;
+    sessionStorage.setItem("cw.wind.intro","1");
+  } catch {}
+  playFilm();
+}
+
 /* ---------- boot ---------- */
 ["chinese","math"].forEach(s => { const old = store.get(compGenKey(s, "JH"), null); if (Array.isArray(old) && old.length) { store.set(compGenKey(s, "J1"), (store.get(compGenKey(s, "J1"), []) || []).concat(old.map(c => Object.assign(c, {level:"J1"}))).slice(-10)); try { localStorage.removeItem(compGenKey(s, "JH")); } catch {} } });
 [["reading",LEVELS],["listening",LEVELS],["school",GRADES],["chinese",GRADES],["math",GRADES],["science",GRADES],["social",GRADES]].forEach(([s, ls]) => ls.forEach(l => (store.get(compGenKey(s, l.k), []) || []).forEach(c => { if (c?.id && Array.isArray(c.questions) && !COMP.some(x => x.id === c.id)) COMP.push(Object.assign(c, {gen:true})); })));
@@ -5495,6 +5836,7 @@ if (STANDALONE) {
   renderSignin();
   if (boardJoinFromHash()) { renderSignin(); openLogin(); toast(boardConf().name ? "已加入家裡的房間" : "已加入家裡的房間，請填上你的暱稱"); }
   else if (!boardReady() && !(() => { try { return sessionStorage.getItem("cw.loginLater"); } catch { return null; } })()) openLogin();
+  showOpening();
 }
 else use("sample").then(s => { ai = s; if (!s) aiOff(); else aiState = "ready"; });
 (async () => {

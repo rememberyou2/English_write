@@ -450,6 +450,8 @@ html{overflow-x:hidden;overflow-x:clip}
 .passage{font-family:var(--f-text);font-size:16px;line-height:1.75;border:1px solid var(--ink);padding:12px 16px;margin:4px 0 16px}
 .passage p{margin:0 0 10px}
 .passage p:last-child{margin:0}
+.practice-block+.practice-block{margin-top:24px;padding-top:20px;border-top:1px solid var(--rule)}
+.practice-block h3 small{display:inline-block;font-size:13px;color:var(--accent);white-space:nowrap}
 .qs{margin:0;padding-left:22px;display:grid;gap:18px}
 .qq{margin:0 0 8px;font-family:var(--f-text);font-size:15.5px}
 .opts{display:grid;gap:6px}
@@ -3366,7 +3368,75 @@ let anim = null, comp = {answers:{}, marks:{}, done:false, fresh:false, confirm:
 const compKey = () => `cw.comp.${state.skill}.${curLv()}`;
 const compGenKey = (skill, level) => `cw.compgen.${skill}.${level}`;
 const compList = () => COMP.filter(c => c.skill === state.skill && c.level === curLv());
-function currentComp(){ const list = compList(), id = store.get(compKey(), null); return list.find(c => c.id === id) || list[0]; }
+const schoolSize = 10;
+// The shortest built-in sets have nine questions across the whole grade.
+const reviewFacts = {
+  science:{
+    G1:["看彩虹的顏色，主要用到哪個部位？","眼睛","耳朵","鼻子","眼睛能看見光和顏色。"],
+    G2:["哪一種東西放在陽光下會有明顯的影子？","厚紙板","一陣風","空氣","厚紙板會擋住陽光，在背光處形成影子。"],
+    G3:["想知道一星期內豆苗長高多少，該每天量什麼？","植株高度","花盆顏色","葉子數量","用尺從土面量到頂端，再比較前後的高度。"],
+    G4:["用相同的力推同一輛玩具車，哪種平面通常能讓它滑行最遠？","平滑磁磚","長毛地毯","鬆軟沙地","在平滑堅硬的磁磚上，車輪滾動受到的阻力通常較小。"],
+    G5:["用手電筒照向牆面，手靠近光源時，牆上的手影通常如何變化？","變大","變小","變成白色","光線向外散開，手靠近光源時遮住的範圍更大。"],
+    G6:["翹翹板兩端重量不同，較輕的人要怎麼做才更容易平衡？","往遠離支點處移動","往支點移動","坐在支點上","重量較小時，可以增加到支點的距離來平衡。"],
+    J1:["植物葉片的氣孔關閉時，哪個過程會直接減弱？","蒸散作用","根部的細胞分裂","種子的傳播","氣孔是葉片水蒸氣散出的主要通道。"],
+    J2:["物體質量 60 公克，體積 20 立方公分，密度是多少公克／立方公分？","3","40","1200","密度等於質量除以體積，60 ÷ 20 = 3。"],
+    J3:["電阻固定時，兩端電壓變為原來的兩倍，通過的電流如何變化？","變成兩倍","變成一半","不變","由歐姆定律 I = V / R 可知，電阻固定時電流與電壓成正比。"]
+  },
+  social:{
+    G1:["想借同學的彩色筆，第一步可以怎麼做？","先問對方願不願意借","直接拿走","偷偷放進書包","借東西前先徵求同意，尊重物品的主人。"],
+    G2:["班上輪流當值日生，最主要的用意是什麼？","一起分擔班級工作","只讓一個人做事","比誰最晚回家","輪流值日讓大家都有機會為班級服務。"],
+    G3:["想找出學校附近的郵局在哪裡，最適合看什麼？","社區地圖","班級課表","午餐菜單","社區地圖能呈現道路與公共設施的位置。"],
+    G4:["訪問家鄉的長輩時，哪個問題最能了解交通的變遷？","您小時候怎麼去上學？","您今天吃了什麼？","您喜歡哪種顏色？","比較過去與現在的上學方式，就能了解交通如何改變。"],
+    G5:["農夫種稻、工廠製作米餅、商店販售米餅，這說明了什麼？","產業分工合作","所有工作都一樣","商店不需要原料","農業提供原料，工業加工，再由商業販售。"],
+    G6:["社區討論公園改建，哪一種作法最能了解不同使用者的需求？","邀請各年齡層居民表達意見","只問設計師","只看公園的照片","讓不同使用者參與討論，可以了解多元需求。"],
+    J1:["比例尺為一比十萬的地圖上，兩地相距 3 公分，實際距離是多少？","3 公里","30 公里","300 公里","圖上 1 公分代表實際 100000 公分，也就是 1 公里。"],
+    J2:["想研究某次歷史事件中居民的親身感受，何者屬於第一手史料？","當時居民寫的日記","後人拍的歷史劇","現代課本的摘要","當事人在事件當時留下的紀錄屬於第一手史料。"],
+    J3:["小琪只能選一項活動，選了打球，放棄次佳選擇看電影。打球的機會成本是什麼？","放棄看電影的價值","兩項活動的價值總和","打球帶來的全部樂趣","機會成本是做出選擇時放棄的最佳替代方案的價值。"]
+  },
+  school:{
+    G1:["Which word means「星星」？","star","fish","bag","star 是星星，fish 是魚，bag 是袋子。"],
+    G2:["哪一個英文單字是「雨傘」？","umbrella","window","rabbit","umbrella 是雨傘，window 是窗戶，rabbit 是兔子。"]
+  }
+};
+const builtInSchool = COMP.filter(c=>isSubj(c.skill) && !c.gen);
+function schoolPaper(base,list){
+  const questions=[], sections=[], seen=new Set();
+  function add(set){
+    const start=questions.length;
+    for (const q of set.questions){
+      if (questions.length===schoolSize) break;
+      const key=q.q.trim().replace(/\s+/g," ");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      questions.push(q);
+    }
+    if (questions.length>start) sections.push({start,end:questions.length,title:set.title,text:set.text||"",hint:set.hint||""});
+  }
+  add(base);
+  const pos=list.indexOf(base);
+  const others=list.slice(pos+1).concat(list.slice(0,pos),builtInSchool);
+  for (const c of others){
+    if (questions.length===schoolSize) break;
+    if (!c.gen && c.skill===base.skill && c.level===base.level) add(c);
+  }
+  const fact=reviewFacts[base.skill]?.[base.level];
+  if (questions.length<schoolSize && fact){
+    const [q,a,b,c,why]=fact, answer=(GRADES.findIndex(g=>g.k===base.level)+pos)%3;
+    const options=[b,c]; options.splice(answer,0,a);
+    add({title:"複習挑戰",questions:[MC(q,options,answer,why)]});
+  }
+  return {...base,questions,sections};
+}
+function currentComp(){
+  const list=compList(), id=store.get(compKey(),null);
+  const base=list.find(c=>c.id===id)||list[0];
+  if (!base || !isSubj()) return base;
+  if (comp.source!==base){
+    comp.source=base;
+    comp.paper=schoolPaper(base,list);
+  }
+  return comp.paper;
+}
 const compXP = (right, n) => right * 5 + (right === n ? 10 : 0);
 function resetComp(){ ttsStop(); ttsPlays = 0; anim = null; comp = {answers:{}, marks:{}, done:false, fresh:false, confirm:false, checking:false}; }
 function ttsVoices(){
@@ -3464,7 +3534,7 @@ function animShare(cur, key, steps){
   const m = store.get(ANIM_SHARED, {}); m[key] = steps; store.set(ANIM_SHARED, m);
   fetch(animUrl(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({key, steps})}).catch(() => {});
 }
-const animKey = (cur, i) => `${cur.id}:${i}:${String(comp.answers[i] ?? "")}`.slice(0, 120);
+const animKey = (cur, i) => `${cur.sections?"ten:":""}${cur.id}:${i}:${String(comp.answers[i] ?? "")}`.slice(0, 120);
 function animAnsText(q, a){ return pracAnsText(q, a); }
 function animRight(q, i){ return q.kind === "sent" ? (comp.marks[i]?.fix || (q.explain || "").replace(/^例句[:：]\s*/, "")) : q.kind === "num" || q.kind === "word" ? fmtAns(q) : q.options?.[q.answer] ?? ""; }
 async function animOpen(i){
@@ -3503,7 +3573,7 @@ function animGen(cur, i){
 async function animAsk(cur, i, q, key){
   const S = isSubj(cur.skill), g = S ? gradeOf(cur.level)?.name || "" : levelOf(cur.level)?.exam || "";
   const subj = S ? skillLabel(cur.skill) : (cur.skill === "listening" ? "英文聽力" : "英文閱讀");
-  const passage = cur.text ? String(cur.text).slice(0, 1800) : "";
+  const passage = (cur.sections?.find(s=>i>=s.start && i<s.end)?.text ?? cur.text ?? "").slice(0,1800);
   const prompt = `你是很會用圖解說的台灣${S ? g : ""}老師。學生剛剛做${subj}練習${S ? "" : `（${g}）`}，這一題答錯了。請把正確的想法拆成 3 到 6 個小步驟，像動畫一樣一步一步講給${S ? g : "小"}學生聽。
 用繁體中文（臺灣用語），每一步的 say 只寫一、兩句短短的話，語氣溫暖，用學生聽得懂的詞，不要用艱深術語。
 正確答案已經確定，絕對不要改變它，也不要說題目有錯。數字和計算要完全正確。${kid ? " 學生年紀小，句子要特別簡單。" : ""}
@@ -3642,7 +3712,7 @@ function animClick(e){
 function renderComp(){
   const list = compList(), cur = currentComp(), L = state.skill === "listening", S = isSubj(), sj = SUBJ[state.skill];
   const done = new Set(attempts.filter(a => a.skill === state.skill).map(a => a.taskId));
-  const btn = c => `<button class="tbtn" data-comp="${c.id}" aria-pressed="${c === cur}">${done.has(c.id) ? '<i class="done" title="已有紀錄"></i>' : ""}${esc(c.title)}${S && c.part ? `<small>${esc(c.part)}</small>` : ""}</button>`;
+  const btn = c => `<button class="tbtn" data-comp="${c.id}" aria-pressed="${c.id === cur?.id}">${done.has(c.id) ? '<i class="done" title="已有紀錄"></i>' : ""}${esc(c.title)}${S && c.part ? `<small>${esc(c.part)}</small>` : ""}</button>`;
   $("#compCount").textContent = `${list.length} 份`;
   $("#compList").innerHTML = `<div class="tgroup"><span class="eyebrow">${S ? skillLabel(state.skill) + " · " + gradeOf(state.grade).name : (L ? "聽力" : "閱讀") + "練習"}</span><div class="tlist">${list.filter(c => !c.gen).map(btn).join("")}</div></div>`
     + (S ? bookPicker() : "")
@@ -3676,12 +3746,18 @@ function renderComp(){
     if (comp.done && !ok) after += anim && anim.cid === cur.id && anim.i === i ? animHtml() : `<button class="ibtn animbtn" data-anim="${i}">${animLookup(animKey(cur, i)) ? "看動畫解說 ✓ 已準備好" : "看動畫解說"}</button>`;
     if (comp.done && q.explain) after += `<p class="why">${q.kind === "sent" ? "<b>例句：</b>" : S ? "<b>解說：</b>" : ""}${esc(q.kind === "sent" ? q.explain.replace(/^例句[:：]\s*/, "") : q.explain)}</p>`;
     return `<li>${tfHead}<p class="qq">${esc(q.q)}${mark}</p>${body}${after}</li>`;
-  }).join("");
+  });
   const lineHtml = l => { const m = l.match(/^([A-Z][A-Za-z .'-]{0,24}):\s*(.+)$/); return `<p>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(l)}</p>`; };
+  const passageHtml = text => text ? `<div class="passage">${text.split(/\n\n+/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}</div>` : "";
   const source = L
     ? `<div class="player"><button class="btn primary" id="lPlay"${TTS ? "" : " disabled"}></button><label class="rate">速度 <select id="lRate">${[[0.75,"慢"],[0.9,"適中"],[1.05,"正常"]].map(([v, t]) => `<option value="${v}"${v === ttsRate ? " selected" : ""}>${t}</option>`).join("")}</select></label><span class="status" id="lCount"></span></div>`
       + (comp.done || !TTS ? `<details class="script"${TTS ? "" : " open"}><summary>錄音原文</summary><div class="passage">${cur.text.split("\n").filter(Boolean).map(lineHtml).join("")}</div></details>` : "")
-    : cur.text ? `<div class="passage">${cur.text.split(/\n\n+/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}</div>` : "";
+    : passageHtml(cur.text);
+  const body = cur.sections ? cur.sections.map(({start,end,title,hint,text}) =>
+    `<section class="practice-block"><h3>${esc(title)} <small>${start+1===end?"第 "+end:"第 "+(start+1)+"～"+end} 題</small></h3>
+    ${hint?`<p class="zh">${esc(hint)}</p>`:""}${passageHtml(text)}
+    <ol class="qs" start="${start+1}">${qs.slice(start,end).join("")}</ol></section>`).join("") :
+    `<h3>${esc(cur.title)}</h3>${cur.hint ? `<p class="zh">${esc(cur.hint)}</p>` : ""}${source}<ol class="qs">${qs.join("")}</ol>`;
   const ratio = right / n, st = ratio >= .9 ? ["EXCELLENT","優異"] : ratio >= .6 ? ["PASS","達標"] : ratio >= .4 ? ["ALMOST","差一點"] : ["KEEP GOING","再接再厲"];
   const foot = comp.done
     ? `<div class="cres"><span class="big">${right}<small> / ${n}</small></span><span class="xpnow"><b>+${compXP(right, n)}</b> XP</span><span class="stamp${ratio >= .6 ? " good" : ""}${comp.fresh ? " fresh" : ""}"><b>${st[0]}</b><small>練習評分 · ${st[1]}</small></span><button class="btn" id="compRetry">再做一次</button></div>`
@@ -3690,7 +3766,7 @@ function renderComp(){
       : `<div class="sheet-f"><span class="status" id="compN">已作答 ${answeredN(cur)} / ${n} 題</span><span class="spacer"></span><button class="btn primary" id="compSubmit">交卷</button></div>`;
   comp.fresh = false;
   const head = S ? `<b>${skillLabel(state.skill)}</b> · ${esc(gradeOf(cur.level)?.name || "")}${cur.part ? " · " + esc(cur.part) : ""}` : `<b>${L ? "Listening" : "Reading"}</b> · ${esc(levelOf(cur.level).exam)}`;
-  $("#compMain").innerHTML = `<article class="paper"><div class="paper-h"><span class="qno">${head}</span><span class="qmeta">${n} 題</span></div><div class="paper-b"><h3>${esc(cur.title)}</h3>${cur.hint ? `<p class="zh">${esc(cur.hint)}</p>` : ""}${source}<ol class="qs">${qs}</ol></div>${foot}</article>`;
+  $("#compMain").innerHTML = `<article class="paper"><div class="paper-h"><span class="qno">${head}</span><span class="qmeta">${n} 題</span></div><div class="paper-b">${body}</div>${foot}</article>`;
   if (L) renderPlayerState();
   guideSoon();
 }
@@ -3734,7 +3810,7 @@ async function compSubmit(){
   if (right / n >= .6) setTimeout(() => confetti(), 400);
   if (dbState === "ready") {
     const now = Date.now();
-    col.doc().set({skill:state.skill, level:cur.level, taskId:cur.id, taskTitle:cur.title, part:cur.part, type:state.skill, score:right, outOf:n, xp, words:0, total:null, scores:null, answers:{...comp.answers}, marks:{...comp.marks}, createdAt:now, updatedAt:now, ...(cur.gen ? {genComp:cur} : {})})
+    col.doc().set({skill:state.skill, level:cur.level, taskId:cur.id, taskTitle:cur.title, part:cur.part, type:state.skill, score:right, outOf:n, xp, words:0, total:null, scores:null, answers:{...comp.answers}, marks:{...comp.marks}, createdAt:now, updatedAt:now, ...(cur.gen ? {genComp:comp.source || cur} : {}), ...(cur.sections ? {schoolPaper:cur} : {})})
       .then(() => toast(`答對 ${right} / ${n} · +${xp} XP`, "gold"))
       .catch(e => toast(e?.code === "quota_exceeded" ? "紀錄空間已滿，請先刪除幾篇舊作品" : "儲存失敗，請再試一次"));
   }
@@ -3801,15 +3877,15 @@ async function genSubj(){
   const bookLine = unit ? `
 這份練習要配合 115 學年度${bk.pub}版${g.name}${semName}${multi ? `的課本第 ${bk.u + 1} 到第 ${bk.to + 1} 單元：${bk.list.map((t, i) => `${bk.u + i + 1}.「${t}」`).join("、")}。這是一次段考的範圍，題目要平均分配到這幾個單元，不要集中在同一課；只考這些單元和之前學過的內容，難度要符合課本進度。` : `的課本單元「${unit}」（第 ${bk.u + 1} 單元）。題目只考這個單元和之前學過的內容，難度要符合課本進度。`}${M ? "" : E ? "主題、單字和句型要對應" + (multi ? "這幾課" : "這一課") + "；單元名稱就是那一課的主題或主要句型。" : "只借用" + (multi ? "這幾課" : "這一課") + "的主題和會學到的語文知識（生字詞、修辭、文體、寫作手法）。課文受著作權保護，不要引用或改寫課文原文，短文要自己原創。"}` : "";
   const prompt = `你是台灣的${E ? "英語" : subjName}老師，依照十二年國教（108 課綱）「${g.name}」的學習內容和難度，出一份新的${subjName}練習卷。題型：${pick}。
-題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。${bookLine}
+全卷剛好 10 題，題幹不可重複。題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。${bookLine}
 ${E ? `英文要符合這個年級學過的單字和句型（國小三年級才開始正式上英文，一、二年級只用最基本的單字）。題目和選項可以用英文；國小的題目可以加上中文說明。說明、hint 和 explain 用繁體中文（臺灣用語）。` : `全部使用繁體中文和臺灣的用語（例如「公分」「打八折」「注音符號」）。`}${N ? (SCI ? "科學知識和數據要正確，符合課本的說法；" : "史地和公民的事實、年代和名稱要正確，符合課本的說法；") + "不要出有爭議或答案不確定的題目。" : ""}題目要清楚、只有一個正確答案，難度符合${g.name}，不要超出這個年級學過的範圍。${grade === "J3" ? "國三請參考國中教育會考的題型和難度（情境題、題組、圖表或公告判讀）。" : ""}
-${E ? (reading ? `寫一篇適合${g.name}的英文短文（${g.jh ? "80 到 150 字，可以是文章、書信、公告或海報" : "40 到 80 字"}），放在 text。再出 4 題 ${nOpt} 個選項的選擇題（kind 為 "mc"）考內容理解，最後 1 題是填空（kind 為 "word"，answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列）。`
- : `出 4 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考字彙和文法；再出 1 題填空（kind 為 "word"），answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列。text 留空字串。`)
- : N ? (reading ? `寫一段適合${g.name}的${SCI ? "實驗或觀察記錄" : "資料、地圖說明或短文"}（100 到 250 字，可以包含簡單的數據），放在 text。再出 4 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考資料的判讀和相關的課本概念，答案要能從資料和課本知識判斷出來。`
-   : `出 5 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考${g.name}${life ? "生活課程" : "課本"}的重要概念，最好用生活情境出題。text 留空字串。`)
- : M ? `出 5 或 6 題，至少一半是填數字的題目（kind 為 "num"），其餘是 3 個選項的選擇題（kind 為 "mc"）。${pick.startsWith("應用") ? "每一題都是應用題。" : ""}"num" 題的答案只能是一個數字：整數、小數或分數（例如 3/4），負數寫成 -3；單位放在 unit。每一題的答案都要自己再算一次確認正確，explain 寫出簡短的算式或解題步驟。`
- : reading ? `寫一篇適合${g.name}閱讀的短文（${g.jh ? "可以是白話文，或一小段淺易的文言文" : "150 到 300 字"}），放在 text。再出 5 題 3 個選項的選擇題（kind 為 "mc"），考文章的內容、詞語的意思和文章的主旨。`
- : `出 5 題 3 個選項的選擇題（kind 為 "mc"），內容可以是注音、部首、量詞、相反詞、字形、成語或修辭；注音要標出正確的聲調。最後再加 1 題造句（kind 為 "sent"），q 寫「用「……」造一個句子。」，must 列出句子裡一定要出現的詞語（例如 ["因為","所以"]），explain 寫一個例句。text 留空字串。`}
+${E ? (reading ? `寫一篇適合${g.name}的英文短文（${g.jh ? "80 到 150 字，可以是文章、書信、公告或海報" : "40 到 80 字"}），放在 text。再出 9 題 ${nOpt} 個選項的選擇題（kind 為 "mc"）考內容理解，最後 1 題是填空（kind 為 "word"，answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列）。`
+ : `出 9 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考字彙和文法；再出 1 題填空（kind 為 "word"），answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列。text 留空字串。`)
+ : N ? (reading ? `寫一段適合${g.name}的${SCI ? "實驗或觀察記錄" : "資料、地圖說明或短文"}（100 到 250 字，可以包含簡單的數據），放在 text。再出 10 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考資料的判讀和相關的課本概念，答案要能從資料和課本知識判斷出來。`
+   : `出 10 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考${g.name}${life ? "生活課程" : "課本"}的重要概念，最好用生活情境出題。text 留空字串。`)
+ : M ? `出 10 題，至少一半是填數字的題目（kind 為 "num"），其餘是 3 個選項的選擇題（kind 為 "mc"）。${pick.startsWith("應用") ? "每一題都是應用題。" : ""}"num" 題的答案只能是一個數字：整數、小數或分數（例如 3/4），負數寫成 -3；單位放在 unit。每一題的答案都要自己再算一次確認正確，explain 寫出簡短的算式或解題步驟。`
+ : reading ? `寫一篇適合${g.name}閱讀的短文（${g.jh ? "可以是白話文，或一小段淺易的文言文" : "150 到 300 字"}），放在 text。再出 10 題 3 個選項的選擇題（kind 為 "mc"），考文章的內容、詞語的意思和文章的主旨。`
+ : `出 9 題 3 個選項的選擇題（kind 為 "mc"），內容可以是注音、部首、量詞、相反詞、字形、成語或修辭；注音要標出正確的聲調。最後再加 1 題造句（kind 為 "sent"），q 寫「用「……」造一個句子。」，must 列出句子裡一定要出現的詞語（例如 ["因為","所以"]），explain 寫一個例句。text 留空字串。`}
 選擇題的正確答案要平均分散在不同的位置。每一題的 explain 用一、兩句話說明為什麼。
 
 這是這個年級現有的一份練習，給你參考格式和難度：
@@ -3828,7 +3904,7 @@ ${JSON.stringify({title:ex.title, text:ex.text || "", questions:ex.questions.sli
       const options = (Array.isArray(q?.options) ? q.options : []).map(str).filter(Boolean).slice(0, 4), answer = Math.round(Number(q?.answer));
       return options.length >= 2 && answer >= 0 && answer < options.length ? {...out, options, answer} : null;
     }).filter(q => q && q.q);
-    if (questions.length < 3 || (reading && !str(r?.text))) throw {code:"invalid_json"};
+    if (questions.length !== schoolSize || new Set(questions.map(q=>q.q)).size !== schoolSize || (reading && !str(r?.text))) throw {code:"invalid_json"};
     const item = {id:`gc-${skill}-${grade}-${Date.now().toString(36)}`, gen:true, skill, level:grade, title:str(r.title).slice(0, 40) || "新的練習", ...(unit ? {book:`${bk.pub} ${semName} ${unit}`} : {}), part:unit ? unit.slice(0, 14) : N ? (life ? "生活" : reading ? "題組" : "觀念") : M ? (pick.startsWith("應用") ? "應用題" : "計算") : E ? (reading ? "閱讀" : "字彙文法") : reading ? "閱讀測驗" : "字詞",
       hint:str(r.hint).slice(0, 120) || (N ? (reading ? NR_HINT : NS_HINT) : M ? MC_HINT : E ? (reading ? SCR_HINT : SC_HINT) : reading ? ZR_HINT : ZW_HINT), questions, ...(reading ? {text:str(r.text)} : {})};
     const saved = store.get(compGenKey(skill, grade), []).concat(item);
@@ -3902,6 +3978,10 @@ function openComp(a){
   state.skill = a.skill; store.set("cw.skill", a.skill);
   store.set(compKey(), a.taskId); resetComp();
   if (a.answers && COMP.some(x => x.id === a.taskId)) {
+    if (isSubj(a.skill)){
+      comp.source=c;
+      comp.paper=a.schoolPaper || c;
+    }
     comp.answers = {...a.answers}; comp.marks = {...(a.marks || {})}; comp.done = true;
     toast(`這是 ${fmtDate(a.updatedAt)} 的作答紀錄，按「再做一次」可以重新寫`);
   }
@@ -4635,7 +4715,7 @@ function nextTask(){
   selectTask(list[(i + 1) % list.length].id); nudge("#paper");
 }
 function nextComp(){
-  const list = compList(), i = list.indexOf(currentComp());
+  const list = compList(), i = list.findIndex(c=>c.id===currentComp()?.id);
   selectComp(list[(i + 1) % list.length].id); nudge("#compMain");
 }
 function guideStep(){

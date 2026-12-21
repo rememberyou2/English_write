@@ -3540,7 +3540,7 @@ async function animSharedLoad(force){
   try {
     const j = await (await fetch(animUrl(), {cache:"no-store"})).json(), m = {};
     for (const [k, v] of Object.entries(j && typeof j === "object" ? j : {}).slice(-1500)) {
-      try { const steps = (JSON.parse(v) || []).slice(0, 7).map(x => ({say:String(x?.say ?? "").trim().slice(0, 160), visual:animClean(x?.visual)})).filter(x => x.say); if (steps.length >= 2) m[k] = steps; } catch {}
+      try { const steps = animSteps(JSON.parse(v)); if (steps.length >= 2) m[k] = steps; } catch {}
     }
     store.set(ANIM_SHARED, m);
   } catch {}
@@ -3550,7 +3550,47 @@ function animShare(cur, key, steps){
   const m = store.get(ANIM_SHARED, {}); m[key] = steps; store.set(ANIM_SHARED, m);
   fetch(animUrl(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({key, steps})}).catch(() => {});
 }
-const animKey = (cur, i) => `${cur.sections?"ten:":""}${cur.id}:${i}:${String(comp.answers[i] ?? "")}`.slice(0, 120);
+const animSteps = a => (Array.isArray(a) ? a : []).slice(0, 7).map(x => ({say:String(x?.say ?? "").trim().slice(0, 160), visual:animClean(x?.visual)})).filter(x => x.say);
+function animKeep(key, steps){
+  const c = store.get(ANIM_CACHE, {}), keys = Object.keys(c); c[key] = steps;
+  while (keys.length >= 40) delete c[keys.shift()];
+  store.set(ANIM_CACHE, c);
+}
+/* 題目動畫: hand-made explanations, one per question, kept in their own tab of the bank sheet.
+   Fetched one set at a time when a kid opens one, so the whole collection never sits in the browser. */
+const ANIM_PRE_TAB = "題目動畫", animPre = new Map();
+function animPreSet(id){
+  if (!STANDALONE || !id) return Promise.resolve(null);
+  if (!animPre.has(id)) animPre.set(id, (async () => {
+    const tq = `select B, C where A = '${id.replace(/['\\]/g, "")}'`;
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(bankId())}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(ANIM_PRE_TAB)}&tq=${encodeURIComponent(tq)}`, {cache:"no-store"});
+    const t = await r.text();
+    if (!r.ok || /^\s*</.test(t)) throw new Error("anim tab");
+    const m = {};
+    for (const [n, v] of csvRows(t).slice(1)) { try { const steps = animSteps(JSON.parse(v)); if (steps.length >= 2) m[Math.round(Number(n))] = steps; } catch {} }
+    return m;
+  })().catch(() => { animPre.delete(id); return null; }));
+  return animPre.get(id);
+}
+/* the last compare step of a hand-made animation shows this kid's own answer */
+const animFill = (steps, q, i) => steps.map(s => s.visual?.type === "compare" ? {...s, visual:{type:"compare", wrong:String(animAnsText(q, comp.answers[i]) ?? "").slice(0, 60), right:String(animRight(q, i) ?? "").slice(0, 60)}} : s);
+async function animPreGet(cur, i){
+  const q = cur.questions[i], [id, n] = String(q?.src || "").split(":");
+  const steps = id ? (await animPreSet(id))?.[+n] : null;
+  if (!steps) return null;
+  const filled = animFill(steps, q, i);
+  animKeep(animKey(cur, i), filled);
+  return filled;
+}
+/* after marking, look up the hand-made animations for the wrong answers so their buttons can say they are ready */
+function animPreWarm(cur){
+  const ids = new Set(cur.questions.map((q, i) => !isRight(q, i) && q.src ? q.src.split(":")[0] : "").filter(Boolean));
+  ids.forEach(id => animPreSet(id).then(m => {
+    if (!m || currentComp() !== cur || !comp.done) return;
+    cur.questions.forEach((q, i) => { const [sid, n] = String(q.src || "").split(":"), b = $(`#compMain [data-anim="${i}"]`); if (b && sid === id && m[+n]) b.textContent = "看動畫解說 ✓ 已準備好"; });
+  }));
+}
+const animKey = (cur, i) =>`${cur.sections?"ten:":""}${cur.id}:${i}:${String(comp.answers[i] ?? "")}`.slice(0, 120);
 function animAnsText(q, a){ return pracAnsText(q, a); }
 function animRight(q, i){ return q.kind === "sent" ? (comp.marks[i]?.fix || (q.explain || "").replace(/^例句[:：]\s*/, "")) : q.kind === "num" || q.kind === "word" ? fmtAns(q) : q.options?.[q.answer] ?? ""; }
 async function animOpen(i){
@@ -3558,8 +3598,14 @@ async function animOpen(i){
   if (anim && anim.cid === cur.id && anim.i === i) { anim = null; animStop(); renderComp(); return; }
   animStop();
   const key = animKey(cur, i);
-  if (!animLookup(key) && !animJobs.has(key)) await animSharedLoad();
-  const hit = animLookup(key);
+  let hit = animLookup(key);
+  if (!hit && q.src && !animJobs.has(key)) {
+    const me = anim = {cid:cur.id, i, state:"loading", steps:[], k:0}; renderComp(); animFocus();
+    hit = await animPreGet(cur, i);
+    if (anim !== me) return;
+    anim = null;
+  }
+  if (!hit && !animJobs.has(key)) { await animSharedLoad(); hit = animLookup(key); }
   if (hit) { anim = {cid:cur.id, i, state:"ready", steps:hit, k:0}; renderComp(); animFocus(); return; }
   if (!animJobs.has(key)) {
     if (needKey()) return;
@@ -3612,11 +3658,9 @@ ${S && cur.skill === "math" ? "數學題請多用 numberline、bars、fraction�
 只回覆一個 JSON 物件：{"steps":[{"say":"…","visual":{…}}]}`;
   {
     const r = await ai.json(prompt, {modelTier:"default", cache:false, ...(cur.skill === "math" ? {} : {think:"low"}), ...(STANDALONE ? {apiEffort:"low"} : {})});
-    const steps = (Array.isArray(r?.steps) ? r.steps : []).slice(0, 7).map(x => ({say:String(x?.say ?? "").trim().slice(0, 160), visual:animClean(x?.visual)})).filter(x => x.say);
+    const steps = animSteps(r?.steps);
     if (steps.length < 2) throw {code:"invalid_json"};
-    const c = store.get(ANIM_CACHE, {}), keys = Object.keys(c); c[key] = steps;
-    while (keys.length >= 40) delete c[keys.shift()];
-    store.set(ANIM_CACHE, c);
+    animKeep(key, steps);
     animShare(cur, key, steps);
     const b = $(`#compMain [data-anim="${i}"]`); if (b && currentComp()?.id === cur.id) b.textContent = "看動畫解說 ✓ 已準備好";
     return steps;
@@ -3821,6 +3865,7 @@ async function compSubmit(){
   rewardEarn(5 + (right === n ? 5 : 0), `c-${cur.id}-${dayKey(Date.now())}`.slice(0, 80), `${skillLabel(state.skill)}：${cur.title}`, cur.level);
   practiceSubmit(cur, right, n);
   renderComp();
+  animPreWarm(cur);
   owlResult(right, n);
   $("#compMain").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
   if (right / n >= .6) setTimeout(() => confetti(), 400);
@@ -5415,7 +5460,8 @@ function bankParse(raw){
     const id = r["題組編號"], skill = BANK_SUBJ[r["科目"]] || r["科目"];
     const level = skill === "reading" || skill === "listening" ? lvOf(r["年級／級數"]) : TW.includes(skill) ? grOf(r["年級／級數"]) : null;
     if (!id || seen.has(id) || !level) continue;
-    const questions = (byId.get(id) || []).sort((a, b) => int(a["第幾題"], 0) - int(b["第幾題"], 0)).map(bankQuestion).filter(Boolean);
+    /* src = "set id:question number", how a hand-made animation in 題目動畫 finds its question, even inside a mixed school paper */
+    const questions = (byId.get(id) || []).sort((a, b) => int(a["第幾題"], 0) - int(b["第幾題"], 0)).map(r => { const q = bankQuestion(r); return q && {...q, src:`${id}:${int(r["第幾題"], 0)}`}; }).filter(Boolean);
     if (!questions.length) continue;
     seen.add(id);
     comp.push({id, skill, level, title:r["標題"] || "練習", part:r["類型"] || "", hint:r["作答說明"] || "", ...(r["文章／錄音稿"] ? {text:r["文章／錄音稿"]} : {}), questions});

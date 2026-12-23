@@ -873,6 +873,19 @@ main>.windReplay{margin:0 auto 18px}
   .site-links .guide-download{order:1;flex:1 0 auto;min-height:38px;font-size:13px}
   .top .site-links .tabs{width:100%}
 }
+.xmas-bar{background:linear-gradient(90deg,#b8322c,#d9473e 45%,#2f7d44);color:#fff;font-size:14px}
+.xmas-bar .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.xmas-bar b{font-size:15px}
+.xmas-bar span{flex:1 1 220px;opacity:.95}
+.xmas-bar button{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer}
+.xmas-bar button:hover{background:rgba(255,255,255,.3)}
+.xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.xmas-snow i{position:absolute;top:-12px;color:#fff;text-shadow:0 0 3px #9ab3c9;font-style:normal;animation:xmas-fall linear infinite;opacity:.85}
+@keyframes xmas-fall{to{transform:translateY(105vh) translateX(var(--drift))}}
+@media(prefers-reduced-motion:reduce){.xmas-snow{display:none}}
+.xmas-sock{border:2px dashed #d9473e;border-radius:14px;padding:10px 12px;margin-bottom:14px;background:rgba(217,71,62,.09)}
+.xmas-sock .xs-h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.xmas-sock .xs-h span{font-size:13px;opacity:.8}
 </style>
 
 <dialog id="windFilm" aria-label="定風鼠開場動畫">
@@ -910,6 +923,7 @@ main>.windReplay{margin:0 auto 18px}
     </div>
   </div>
 </header>
+<div class="xmas-bar" id="xmasBar" hidden><div class="wrap"><b>🎄 聖誕節特別活動</b><span id="xmasText"></span><button id="xmasGo">看我的聖誕襪</button><button id="xmasSnow" aria-pressed="true">❄ 下雪</button></div></div>
 <dialog id="palPicker" aria-labelledby="palTitle" aria-describedby="palNote">
   <button id="palClose" aria-label="關閉">×</button>
   <h2 id="palTitle">我的十二生肖小助手</h2>
@@ -3938,7 +3952,7 @@ async function genSubj(){
   const bookLine = unit ? `
 這份練習要配合 115 學年度${bk.pub}版${g.name}${semName}${multi ? `的課本第 ${bk.u + 1} 到第 ${bk.to + 1} 單元：${bk.list.map((t, i) => `${bk.u + i + 1}.「${t}」`).join("、")}。這是一次段考的範圍，題目要平均分配到這幾個單元，不要集中在同一課；只考這些單元和之前學過的內容，難度要符合課本進度。` : `的課本單元「${unit}」（第 ${bk.u + 1} 單元）。題目只考這個單元和之前學過的內容，難度要符合課本進度。`}${M ? "" : E ? "主題、單字和句型要對應" + (multi ? "這幾課" : "這一課") + "；單元名稱就是那一課的主題或主要句型。" : "只借用" + (multi ? "這幾課" : "這一課") + "的主題和會學到的語文知識（生字詞、修辭、文體、寫作手法）。課文受著作權保護，不要引用或改寫課文原文，短文要自己原創。"}` : "";
   const prompt = `你是台灣的${E ? "英語" : subjName}老師，依照十二年國教（108 課綱）「${g.name}」的學習內容和難度，出一份新的${subjName}練習卷。題型：${pick}。
-全卷剛好 10 題，題幹不可重複。題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。${bookLine}
+全卷剛好 10 題，題幹不可重複。題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。${bookLine}${xmasOn() ? "\n現在是聖誕節期間：可以有兩、三題用聖誕節、冬天、交換禮物或寒假當情境（不要每一題都是），讓題目有過節的氣氛；知識和難度一樣要符合課本。" : ""}
 ${E ? `英文要符合這個年級學過的單字和句型（國小三年級才開始正式上英文，一、二年級只用最基本的單字）。題目和選項可以用英文；國小的題目可以加上中文說明。說明、hint 和 explain 用繁體中文（臺灣用語）。` : `全部使用繁體中文和臺灣的用語（例如「公分」「打八折」「注音符號」）。`}${N ? (SCI ? "科學知識和數據要正確，符合課本的說法；" : "史地和公民的事實、年代和名稱要正確，符合課本的說法；") + "不要出有爭議或答案不確定的題目。" : ""}題目要清楚、只有一個正確答案，難度符合${g.name}，不要超出這個年級學過的範圍。${grade === "J3" ? "國三請參考國中教育會考的題型和難度（情境題、題組、圖表或公告判讀）。" : ""}
 ${E ? (reading ? `寫一篇適合${g.name}的英文短文（${g.jh ? "80 到 150 字，可以是文章、書信、公告或海報" : "40 到 80 字"}），放在 text。再出 9 題 ${nOpt} 個選項的選擇題（kind 為 "mc"）考內容理解，最後 1 題是填空（kind 為 "word"，answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列）。`
  : `出 9 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考字彙和文法；再出 1 題填空（kind 為 "word"），answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列。text 留空字串。`)
@@ -4338,10 +4352,10 @@ async function rewardEarn(points, ref, note, level){
   if (rw.state !== "ready") await rewardsLoad();
   if (rw.state !== "ready") { if (rw.errStatus !== 404) rewardQueue(c, points, ref, note, level); return; }
   if (rw.ledger.some(r => r.name === c.name && r.ref === ref)) { toast(rwSameDay(ref)); return; }
-  const mult = rewardMult(level, c.name), pts = Math.min(1000, points * mult);
+  const mult = rewardMult(level, c.name), xm = xmasDouble() ? 2 : 1, pts = Math.min(1000, points * mult * xm);
   try {
     await rewardInsert([{room:c.room, name:c.name, kind:"earn", points:pts, note:note.slice(0, 80), prize:null, ref}]);
-    toast(`+${pts} 抽獎點數${mult > 1 ? "（挑戰高一級 ×2）" : ""}`, "gold");
+    toast(`+${pts} 抽獎點數${mult > 1 ? "（挑戰高一級 ×2）" : ""}${xm > 1 ? "（🎄 聖誕加碼 ×2）" : ""}`, "gold");
     await rewardBonuses(); renderRewards(); rewardFlush();
   } catch (e) {
     if (e.status === 409) toast(rwSameDay(ref));
@@ -4483,6 +4497,7 @@ function renderRewards(){
   ["#rwSpinP", "#rwShopP", "#rwMineP"].forEach(id => { $(id).hidden = !on; });
   ["#rwQuestP", "#rwWishP", "#rwOwlP"].forEach(id => { $(id).hidden = !(ready && boardReady()); });
   if (ready && boardReady()) renderMotivation();
+  renderXmas();
   if (on) {
     $("#rwCost").textContent = `轉一次 ${s.cost} 點`;
     renderWheel();
@@ -4544,6 +4559,15 @@ const QUESTS = [
   {id:"l", name:"完成 3 份劍橋聽力", prefix:["聽力：", "劍橋聽力："], need:3, pts:20},
 ];
 const QUEST_ALL = 30;
+/* Christmas event: Dec 20–31 every year; points ×2 on Dec 24–25. Each practice set or essay that earns points puts a gift in the stocking. */
+const xmasOn = (d = new Date()) => d.getMonth() === 11 && d.getDate() >= 20;
+const xmasDouble = (d = new Date()) => d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25);
+const XMAS_GIFTS = [[3, 20, "裝進 3 份禮物"], [6, 40, "裝進 6 份禮物，解鎖聖誕帽"], [10, 80, "裝滿 10 份禮物，解鎖麋鹿角"]];
+function rewardXmas(name){
+  const y = new Date().getFullYear(), mine = rw.ledger.filter(r => r.name === name);
+  const n = mine.filter(r => { const d = new Date(Date.parse(r.created_at)); return isPractice(r) && d.getFullYear() === y && xmasOn(d); }).length;
+  return {y, n, tiers:XMAS_GIFTS.map(([need, pts, label]) => ({need, pts, label, ok:n >= need, ref:`x-${y}-${need}`, claimed:mine.some(r => r.ref === `x-${y}-${need}`)}))};
+}
 function rewardQuests(name){
   const wk = weekKey(Date.now()), mine = rw.ledger.filter(r => r.name === name);
   const rows = mine.filter(r => isPractice(r) && weekKey(Date.parse(r.created_at)) === wk);
@@ -4559,8 +4583,9 @@ async function rewardBonuses(){
   const q = rewardQuests(c.name);
   q.list.forEach(x => { if (x.done >= x.need && !x.claimed) due.push([x.pts, x.ref, `每週任務：${x.name}`]); });
   if (q.list.every(x => x.done >= x.need) && !q.allClaimed) due.push([QUEST_ALL, q.allRef, "每週任務全部完成"]);
-  for (const [pts, ref, note] of due) {
-    try { await rewardInsert([{room:c.room, name:c.name, kind:"earn", points:pts, note, prize:null, ref}]); toast(`🎯 ${note}！+${pts} 點`, "gold"); confetti(70); }
+  if (xmasOn()) rewardXmas(c.name).tiers.forEach(x => { if (x.ok && !x.claimed) due.push([x.pts, x.ref, `聖誕襪：${x.label}`, "🎁"]); });
+  for (const [pts, ref, note, icon = "🎯"] of due) {
+    try { await rewardInsert([{room:c.room, name:c.name, kind:"earn", points:pts, note, prize:null, ref}]); toast(`${icon} ${note}！+${pts} 點`, "gold"); confetti(70); }
     catch (e) { if (e.status !== 409) break; }
   }
   if (due.length) renderRewards();
@@ -4572,8 +4597,11 @@ const OUTFITS = [
   {id:"bow", name:"紅色領結", need:500, slot:"neck", svg:'<path d="M32 51 L23 46 L23 56 Z M32 51 L41 46 L41 56 Z" fill="#e2504a"/><circle cx="32" cy="51" r="2.6" fill="#b8322c"/>'},
   {id:"phones", name:"音樂耳機", need:800, slot:"head", svg:'<path d="M12 32 q0 -25 20 -25 q20 0 20 25" fill="none" stroke="#1d2433" stroke-width="3"/><rect x="7" y="27" width="8" height="13" rx="3" fill="#e2504a"/><rect x="49" y="27" width="8" height="13" rx="3" fill="#e2504a"/>'},
   {id:"crown", name:"金色皇冠", need:1500, slot:"head", svg:'<path d="M18 19 L17 6 L25 12 L32 3 L39 12 L47 6 L46 19 Z" fill="#f4c20d" stroke="#b8860b" stroke-width="1.5"/><circle cx="32" cy="12" r="2.2" fill="#e2504a"/>'},
+  {id:"santa", name:"聖誕帽", xmas:6, slot:"head", svg:'<path d="M14 19 Q20 3 36 4 Q51 6 56 21 Q50 13 43 15 L46 19 Z" fill="#d93a32" stroke="#8f1f1a" stroke-width="1.2" stroke-linejoin="round"/><rect x="11" y="15" width="40" height="7" rx="3.5" fill="#fff" stroke="#d8d0c8" stroke-width="1"/><circle cx="56" cy="22" r="4" fill="#fff" stroke="#d8d0c8" stroke-width="1"/>'},
+  {id:"antler", name:"麋鹿角和紅鼻子", xmas:10, slot:"head", svg:'<g fill="none" stroke="#8b5a2b" stroke-width="2.8" stroke-linecap="round"><path d="M19 14 L13 1 M15.5 6 L8 3 M17 10 L9 10 M45 14 L51 1 M48.5 6 L56 3 M47 10 L55 10"/></g><circle cx="32" cy="36" r="3.6" fill="#e53935" stroke="#9e1c1a" stroke-width="1"/><circle cx="31" cy="35" r="1" fill="#fff" opacity=".8"/>'},
 ];
 const owlWear = () => store.get("cw.owl.wear", {}) || {};
+const outfitOk = (o, earned, me) => o.xmas ? rw.ledger.some(r => r.name === me && new RegExp(`^x-\\d+-${o.xmas}$`).test(r.ref)) : earned >= o.need;
 if (location.pathname.endsWith("/cambridge-writing.html")) {
   document.querySelectorAll(".guide-download").forEach(a=>a.href="github/family-guide.pdf");
 }
@@ -4704,20 +4732,47 @@ const palWin=()=>"這局"+palName+"贏了，再比一次嗎？";
 $("#palBtn").onclick=pickPal;
 $("#palClose").onclick=()=>palPicker.close();
 palPicker.onclose=syncOwl;
-function renderOwlAcc(){ const w = owlWear(); $("#owlAcc").innerHTML = OUTFITS.filter(o => w[o.slot] === o.id).map(o => o.svg).join(""); }
+function renderXmas(){
+  const on = STANDALONE && xmasOn(), bar = $("#xmasBar");
+  bar.hidden = !on;
+  if (!on) { $(".xmas-snow")?.remove(); return; }
+  const ready = rw.state === "ready" && boardReady(), xm = ready ? rewardXmas(boardConf().name) : null, next = xm?.tiers.find(x => !x.ok);
+  $("#xmasText").textContent = (xmasDouble() ? "今天點數 ×2！" : "12/24、12/25 點數 ×2！") +
+    (xm ? ` 聖誕襪已經裝了 ${xm.n} 份禮物${next ? `，再 ${next.need - xm.n} 份 +${next.pts} 點` : "，全部裝滿了！"}` : " 每完成一份練習，就放一份禮物進聖誕襪。");
+  const snow = store.get("cw.xmas.snow", true);
+  $("#xmasSnow").setAttribute("aria-pressed", String(snow));
+  $("#xmasSnow").textContent = snow ? "❄ 關掉下雪" : "❄ 下雪";
+  if (snow && !$(".xmas-snow")) {
+    const box = document.createElement("div"); box.className = "xmas-snow"; box.setAttribute("aria-hidden", "true");
+    for (let k = 0; k < 28; k++) {
+      const f = document.createElement("i"); f.textContent = k % 3 ? "❄" : "•";
+      f.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 12}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;--drift:${Math.random() * 60 - 30}px`;
+      box.append(f);
+    }
+    document.body.append(box);
+  } else if (!snow) $(".xmas-snow")?.remove();
+}
+$("#xmasGo").addEventListener("click", () => { persistWork(); showTab("rewards"); nudge("#rwQuestP"); });
+$("#xmasSnow").addEventListener("click", () => { store.set("cw.xmas.snow", !store.get("cw.xmas.snow", true)); renderXmas(); });
+function renderOwlAcc(){
+  const w = owlWear();
+  $("#owlAcc").innerHTML = OUTFITS.filter(o => w[o.slot] === o.id).map(o => o.svg).join("") + (xmasOn() && !w.head ? OUTFITS.find(o => o.id === "santa").svg : "");
+}
 function rewardEarnedTotal(name){ return rw.ledger.filter(r => r.name === name && r.points > 0).reduce((t, r) => t + r.points, 0); }
 function renderMotivation(){
   const c = boardConf(), me = c.name, st = rewardStreak(me), q = rewardQuests(me), earned = rewardEarnedTotal(me);
   const next = STREAK_BONUS.find(([n]) => st.n < n);
-  $("#rwQuest").innerHTML = `<div class="rw-streak">${FLAME}<b>連續練習 ${st.n} 天</b><span>${st.today ? "今天已練習 ✓" : "今天還沒練習"}${next ? ` · 再 ${next[0] - st.n} 天 +${next[1]} 點` : " · 太厲害了！"}</span></div>
+  const xm = xmasOn() ? rewardXmas(me) : null;
+  $("#rwQuest").innerHTML = (xm ? `<div class="xmas-sock"><div class="xs-h"><b>🎄 聖誕襪：已經裝了 ${xm.n} 份禮物</b><span>12/20–12/31 每完成一份會拿到點數的練習或作文，就放一份禮物進去${xmasDouble() ? " · 今天點數 ×2！" : " · 12/24、12/25 點數 ×2"}</span></div>
+    <ul class="rw-q">${xm.tiers.map(x => `<li class="${x.ok ? "ok" : ""}"><div><b>${esc(x.label)}</b><small>${x.claimed ? "已領 " : ""}+${x.pts} 點</small></div><div class="qbar"><i style="width:${Math.min(1, xm.n / x.need) * 100}%"></i></div><span>${Math.min(xm.n, x.need)}/${x.need}</span></li>`).join("")}</ul></div>` : "") + `<div class="rw-streak">${FLAME}<b>連續練習 ${st.n} 天</b><span>${st.today ? "今天已練習 ✓" : "今天還沒練習"}${next ? ` · 再 ${next[0] - st.n} 天 +${next[1]} 點` : " · 太厲害了！"}</span></div>
     <ul class="rw-q">${q.list.map(x => `<li class="${x.done >= x.need ? "ok" : ""}"><div><b>${esc(x.name)}</b><small>${x.claimed ? "已領 " : ""}+${x.pts} 點</small></div><div class="qbar"><i style="width:${x.done / x.need * 100}%"></i></div><span>${x.done}/${x.need}</span></li>`).join("")}</ul>
     <p class="hint" style="margin:0">三個任務都完成再 +${QUEST_ALL} 點${q.allClaimed ? "（已領）" : ""}。每週一重新開始。${rw.settings?.levels?.[me] ? ` 你的級數是 ${esc(levelOf(rw.settings.levels[me])?.cefr || "")}，做更高級的題目點數 ×2！` : ""}</p>`;
-  const w = owlWear(), seenRaw = store.get("cw.owl.seen", null), seen = new Set(seenRaw || []), got = OUTFITS.filter(o => earned >= o.need);
+  const w = owlWear(), seenRaw = store.get("cw.owl.seen", null), seen = new Set(seenRaw || []), got = OUTFITS.filter(o => outfitOk(o, earned, me));
   const fresh = got.filter(o => !seen.has(o.id));
   if (fresh.length || !seenRaw) { store.set("cw.owl.seen", got.map(o => o.id)); if (seenRaw) fresh.forEach(o => toast(`小助手得到新裝扮：${o.name}！到「小助手的衣櫃」幫他穿上吧`, "gold")); }
-  $("#rwOwl").innerHTML = `<p class="hint" style="margin:0 0 10px">累積賺到 ${earned} 點。點數越多，小助手的衣櫃就越豐富；按「穿上」幫右下角的小助手換裝。</p><div class="rw-ward">${OUTFITS.map(o => {
-    const on = w[o.slot] === o.id, ok = earned >= o.need;
-    return `<div class="rw-item${ok ? "" : " locked"}">${petArt(2,o)}<b>${esc(o.name)}</b><small>${ok ? (on ? "穿著中" : "已解鎖") : `${o.need} 點解鎖`}</small>${ok ? `<button class="ibtn" data-wear="${o.id}">${on ? "脫下" : "穿上"}</button>` : ""}</div>`;
+  $("#rwOwl").innerHTML = `<p class="hint" style="margin:0 0 10px">累積賺到 ${earned} 點。點數越多，小助手的衣櫃就越豐富；按「穿上」幫右下角的小助手換裝。</p><div class="rw-ward">${OUTFITS.filter(o => !o.xmas || xmasOn() || outfitOk(o, earned, me)).map(o => {
+    const on = w[o.slot] === o.id, ok = outfitOk(o, earned, me);
+    return `<div class="rw-item${ok ? "" : " locked"}">${petArt(2,o)}<b>${esc(o.name)}</b><small>${ok ? (on ? "穿著中" : "已解鎖") : o.xmas ? `聖誕襪 ${o.xmas} 份禮物解鎖` : `${o.need} 點解鎖`}</small>${ok ? `<button class="ibtn" data-wear="${o.id}">${on ? "脫下" : "穿上"}</button>` : ""}</div>`;
   }).join("")}</div>`;
   const wishes = rw.ledger.filter(r => r.name === me && r.ref.startsWith("wish-")), done = new Map(rw.ledger.filter(r => r.kind === "given").map(r => [r.ref, r.note || ""]));
   $("#rwWishList").innerHTML = wishes.length ? wishes.map(r => { const n = done.get("given-" + r.id); return `<li><span class="lvtag">願望</span><div class="t"><b>${esc(r.note.replace(/^許願：/, ""))}</b><small>${fmtDate(Date.parse(r.created_at))}</small></div><div class="acts"><span class="pill ${n ? (n.startsWith("採納") ? "ok" : "neutral") : "warn"}">${n ? (n.startsWith("採納") ? "已加入獎品" : "這次不採用") : "等家長回覆"}</span></div></li>`; }).join("")
@@ -5031,6 +5086,7 @@ const challenges = [
   "換你當小老師。這題，你會怎麼教我？",
   "我差點看錯題目了。你也幫我看一下？"
 ];
+if (xmasOn()) challenges.splice(1, 0, "聖誕老公公也在看喔！這題你會嗎？", "答對一題，就像拆開一份禮物！", "我想在聖誕襪裡放一顆星星。你能幫我拿滿分嗎？");
 const writingChallenges = [
   "如果是你，第一句會怎麼寫？",
   "敢不敢加個小細節，讓我一讀就看到畫面？",
@@ -6135,7 +6191,7 @@ const C = window.claude;
 const use = n => C?.use ? C.use(n).catch(() => null) : Promise.resolve(null);
 if (STANDALONE) {
   ai = apiSample(); aiState = "ready"; $("#apiBtn").hidden = false; $("#backupActs").hidden = false; renderScores();
-  renderOwlAcc();
+  renderOwlAcc(); renderXmas();
   $("#tab-board").hidden = false; $("#tab-rewards").hidden = false; $("#bSql").textContent = BOARD_SQL;
   renderSignin();
   if (boardJoinFromHash()) { renderSignin(); openLogin(); toast(boardConf().name ? "已加入家裡的房間" : "已加入家裡的房間，請填上你的暱稱"); }

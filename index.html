@@ -883,6 +883,16 @@ main>.windReplay{margin:0 auto 18px}
 .xmas-snow i{position:absolute;top:-12px;color:#fff;text-shadow:0 0 3px #9ab3c9;font-style:normal;animation:xmas-fall linear infinite;opacity:.85}
 @keyframes xmas-fall{to{transform:translateY(105vh) translateX(var(--drift))}}
 @media(prefers-reduced-motion:reduce){.xmas-snow{display:none}}
+.xmas-bar.hol-cny{background:linear-gradient(90deg,#a3161a,#d4282c 50%,#c9952b)}
+.xmas-bar.hol-ny{background:linear-gradient(90deg,#3b2a80,#6b4fd8 55%,#c94f9a)}
+.hb-pop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4);z-index:60;cursor:pointer}
+.hb-card{width:190px;height:250px;border-radius:18px;background:linear-gradient(#e0322c,#b3161a);color:#ffd76a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 12px 34px rgba(0,0,0,.45);position:relative;overflow:hidden;animation:hb-in .55s cubic-bezier(.2,1.4,.4,1)}
+.hb-card .hb-flap{position:absolute;top:0;left:0;right:0;height:72px;background:#c8221e;border-radius:0 0 50% 50%/0 0 100% 100%;border-bottom:3px solid #f4c20d}
+.hb-card b{margin-top:56px;font-size:20px;letter-spacing:2px}
+.hb-card strong{font-size:46px;line-height:1.1}
+.hb-card small{margin-top:10px;opacity:.85}
+@keyframes hb-in{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.hb-card{animation:none}}
 .xmas-sock{border:2px dashed #d9473e;border-radius:14px;padding:10px 12px;margin-bottom:14px;background:rgba(217,71,62,.09)}
 .xmas-sock .xs-h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .xmas-sock .xs-h span{font-size:13px;opacity:.8}
@@ -923,7 +933,7 @@ main>.windReplay{margin:0 auto 18px}
     </div>
   </div>
 </header>
-<div class="xmas-bar" id="xmasBar" hidden><div class="wrap"><b>🎄 聖誕節特別活動</b><span id="xmasText"></span><button id="xmasGo">看我的聖誕襪</button><button id="xmasSnow" aria-pressed="true">❄ 下雪</button></div></div>
+<div class="xmas-bar" id="xmasBar" hidden><div class="wrap"><b id="xmasTitle">🎄 聖誕節特別活動</b><span id="xmasText"></span><button id="xmasGo">看我的聖誕襪</button><button id="xmasSnow" aria-pressed="true">❄ 下雪</button></div></div>
 <dialog id="palPicker" aria-labelledby="palTitle" aria-describedby="palNote">
   <button id="palClose" aria-label="關閉">×</button>
   <h2 id="palTitle">我的十二生肖小助手</h2>
@@ -3952,7 +3962,9 @@ async function genSubj(){
   const bookLine = unit ? `
 這份練習要配合 115 學年度${bk.pub}版${g.name}${semName}${multi ? `的課本第 ${bk.u + 1} 到第 ${bk.to + 1} 單元：${bk.list.map((t, i) => `${bk.u + i + 1}.「${t}」`).join("、")}。這是一次段考的範圍，題目要平均分配到這幾個單元，不要集中在同一課；只考這些單元和之前學過的內容，難度要符合課本進度。` : `的課本單元「${unit}」（第 ${bk.u + 1} 單元）。題目只考這個單元和之前學過的內容，難度要符合課本進度。`}${M ? "" : E ? "主題、單字和句型要對應" + (multi ? "這幾課" : "這一課") + "；單元名稱就是那一課的主題或主要句型。" : "只借用" + (multi ? "這幾課" : "這一課") + "的主題和會學到的語文知識（生字詞、修辭、文體、寫作手法）。課文受著作權保護，不要引用或改寫課文原文，短文要自己原創。"}` : "";
   const prompt = `你是台灣的${E ? "英語" : subjName}老師，依照十二年國教（108 課綱）「${g.name}」的學習內容和難度，出一份新的${subjName}練習卷。題型：${pick}。
-全卷剛好 10 題，題幹不可重複。題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。${bookLine}${xmasOn() ? "\n現在是聖誕節期間：可以有兩、三題用聖誕節、冬天、交換禮物或寒假當情境（不要每一題都是），讓題目有過節的氣氛；知識和難度一樣要符合課本。" : ""}
+全卷剛好 10 題，題幹不可重複。題目要原創，主題要和這些已經有的練習不同：${titles.join("；")}。${bookLine}${{xmas:"\n現在是聖誕節期間：可以有兩、三題用聖誕節、冬天、交換禮物或寒假當情境（不要每一題都是），讓題目有過節的氣氛；知識和難度一樣要符合課本。",
+  cny:"\n現在是農曆新年期間：可以有兩、三題用過年、圍爐、紅包、春聯、放鞭炮或拜年當情境（不要每一題都是），讓題目有過年的氣氛；知識和難度一樣要符合課本。",
+  ny:"\n現在是元旦新年：可以有一、兩題用新年新希望、跨年或寒假當情境（不要每一題都是）；知識和難度一樣要符合課本。"}[holiday()] || ""}
 ${E ? `英文要符合這個年級學過的單字和句型（國小三年級才開始正式上英文，一、二年級只用最基本的單字）。題目和選項可以用英文；國小的題目可以加上中文說明。說明、hint 和 explain 用繁體中文（臺灣用語）。` : `全部使用繁體中文和臺灣的用語（例如「公分」「打八折」「注音符號」）。`}${N ? (SCI ? "科學知識和數據要正確，符合課本的說法；" : "史地和公民的事實、年代和名稱要正確，符合課本的說法；") + "不要出有爭議或答案不確定的題目。" : ""}題目要清楚、只有一個正確答案，難度符合${g.name}，不要超出這個年級學過的範圍。${grade === "J3" ? "國三請參考國中教育會考的題型和難度（情境題、題組、圖表或公告判讀）。" : ""}
 ${E ? (reading ? `寫一篇適合${g.name}的英文短文（${g.jh ? "80 到 150 字，可以是文章、書信、公告或海報" : "40 到 80 字"}），放在 text。再出 9 題 ${nOpt} 個選項的選擇題（kind 為 "mc"）考內容理解，最後 1 題是填空（kind 為 "word"，answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列）。`
  : `出 9 題 ${nOpt} 個選項的選擇題（kind 為 "mc"），考字彙和文法；再出 1 題填空（kind 為 "word"），answer 是一個英文單字或很短的片語，可以是多個可接受答案的陣列。text 留空字串。`)
@@ -4563,6 +4575,33 @@ const QUEST_ALL = 30;
 const xmasOn = (d = new Date()) => d.getMonth() === 11 && d.getDate() >= 20;
 const xmasDouble = (d = new Date()) => d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25);
 const XMAS_GIFTS = [[3, 20, "裝進 3 份禮物"], [6, 40, "裝進 6 份禮物，解鎖聖誕帽"], [10, 80, "裝滿 10 份禮物，解鎖麋鹿角"]];
+/* Lunar New Year: 初一 of each year. The red-envelope event runs from two days before 除夕 to 初五. */
+const CNY = {2027:[2, 6], 2028:[1, 26], 2029:[2, 13], 2030:[2, 3], 2031:[1, 23]};
+const dayNo = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+function cnyInfo(d = new Date()){
+  const c = CNY[d.getFullYear()]; if (!c) return null;
+  const k = dayNo(d) - dayNo(new Date(d.getFullYear(), c[0] - 1, c[1]));
+  return k >= -2 && k <= 4 ? {k, y:d.getFullYear(), day:k < -1 ? "過年前" : k < 0 ? "除夕" : "初" + "一二三四五"[k]} : null;
+}
+const nyOn = (d = new Date()) => d.getMonth() === 0 && d.getDate() <= 3;
+const holiday = (d = new Date()) => xmasOn(d) ? "xmas" : cnyInfo(d) ? "cny" : nyOn(d) ? "ny" : null;
+const zodiacOf = y => palNames[((y - 2020) % 12 + 12) % 12];
+const HB_AMOUNTS = [6, 8, 8, 12, 12, 16, 18, 28];
+function rewardCny(name){
+  const y = new Date().getFullYear(), today = dayKey(Date.now()), mine = rw.ledger.filter(r => r.name === name);
+  const opened = mine.filter(r => r.ref.startsWith(`h-${y}-`)), todayRef = `h-${y}-${today}`;
+  return {y, n:opened.length, got:opened.reduce((t, r) => t + r.points, 0), todayRef, todayOpen:opened.some(r => r.ref === todayRef),
+    practiced:mine.some(r => isPractice(r) && dayKey(Date.parse(r.created_at)) === today)};
+}
+function rewardNy(name){
+  const y = new Date().getFullYear(), mine = rw.ledger.filter(r => r.name === name);
+  return {y, ref:`ny-${y}`, claimed:mine.some(r => r.ref === `ny-${y}`), practiced:mine.some(r => isPractice(r) && new Date(Date.parse(r.created_at)).getFullYear() === y)};
+}
+function showHongbao(pts){
+  const d = document.createElement("div"); d.className = "hb-pop"; d.setAttribute("role", "status");
+  d.innerHTML = `<div class="hb-card"><div class="hb-flap"></div><b>恭喜發財</b><strong>+${pts}</strong><span>點</span><small>點一下收下紅包</small></div>`;
+  d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), 8000);
+}
 function rewardXmas(name){
   const y = new Date().getFullYear(), mine = rw.ledger.filter(r => r.name === name);
   const n = mine.filter(r => { const d = new Date(Date.parse(r.created_at)); return isPractice(r) && d.getFullYear() === y && xmasOn(d); }).length;
@@ -4583,9 +4622,12 @@ async function rewardBonuses(){
   const q = rewardQuests(c.name);
   q.list.forEach(x => { if (x.done >= x.need && !x.claimed) due.push([x.pts, x.ref, `每週任務：${x.name}`]); });
   if (q.list.every(x => x.done >= x.need) && !q.allClaimed) due.push([QUEST_ALL, q.allRef, "每週任務全部完成"]);
-  if (xmasOn()) rewardXmas(c.name).tiers.forEach(x => { if (x.ok && !x.claimed) due.push([x.pts, x.ref, `聖誕襪：${x.label}`, "🎁"]); });
+  const hol = holiday();
+  if (hol === "xmas") rewardXmas(c.name).tiers.forEach(x => { if (x.ok && !x.claimed) due.push([x.pts, x.ref, `聖誕襪：${x.label}`, "🎁"]); });
+  if (hol === "cny") { const h = rewardCny(c.name); if (h.practiced && !h.todayOpen) due.push([HB_AMOUNTS[crypto.getRandomValues(new Uint32Array(1))[0] % HB_AMOUNTS.length], h.todayRef, "新春紅包", "🧧"]); }
+  if (hol === "ny") { const h = rewardNy(c.name); if (h.practiced && !h.claimed) due.push([20, h.ref, `${h.y} 年的第一份練習`, "🎉"]); }
   for (const [pts, ref, note, icon = "🎯"] of due) {
-    try { await rewardInsert([{room:c.room, name:c.name, kind:"earn", points:pts, note, prize:null, ref}]); toast(`${icon} ${note}！+${pts} 點`, "gold"); confetti(70); }
+    try { await rewardInsert([{room:c.room, name:c.name, kind:"earn", points:pts, note, prize:null, ref}]); toast(`${icon} ${note}！+${pts} 點`, "gold"); if (icon === "🧧") showHongbao(pts); else confetti(70); }
     catch (e) { if (e.status !== 409) break; }
   }
   if (due.length) renderRewards();
@@ -4597,11 +4639,12 @@ const OUTFITS = [
   {id:"bow", name:"紅色領結", need:500, slot:"neck", svg:'<path d="M32 51 L23 46 L23 56 Z M32 51 L41 46 L41 56 Z" fill="#e2504a"/><circle cx="32" cy="51" r="2.6" fill="#b8322c"/>'},
   {id:"phones", name:"音樂耳機", need:800, slot:"head", svg:'<path d="M12 32 q0 -25 20 -25 q20 0 20 25" fill="none" stroke="#1d2433" stroke-width="3"/><rect x="7" y="27" width="8" height="13" rx="3" fill="#e2504a"/><rect x="49" y="27" width="8" height="13" rx="3" fill="#e2504a"/>'},
   {id:"crown", name:"金色皇冠", need:1500, slot:"head", svg:'<path d="M18 19 L17 6 L25 12 L32 3 L39 12 L47 6 L46 19 Z" fill="#f4c20d" stroke="#b8860b" stroke-width="1.5"/><circle cx="32" cy="12" r="2.2" fill="#e2504a"/>'},
-  {id:"santa", name:"聖誕帽", xmas:6, slot:"head", svg:'<path d="M14 19 Q20 3 36 4 Q51 6 56 21 Q50 13 43 15 L46 19 Z" fill="#d93a32" stroke="#8f1f1a" stroke-width="1.2" stroke-linejoin="round"/><rect x="11" y="15" width="40" height="7" rx="3.5" fill="#fff" stroke="#d8d0c8" stroke-width="1"/><circle cx="56" cy="22" r="4" fill="#fff" stroke="#d8d0c8" stroke-width="1"/>'},
-  {id:"antler", name:"麋鹿角和紅鼻子", xmas:10, slot:"head", svg:'<g fill="none" stroke="#8b5a2b" stroke-width="2.8" stroke-linecap="round"><path d="M19 14 L13 1 M15.5 6 L8 3 M17 10 L9 10 M45 14 L51 1 M48.5 6 L56 3 M47 10 L55 10"/></g><circle cx="32" cy="36" r="3.6" fill="#e53935" stroke="#9e1c1a" stroke-width="1"/><circle cx="31" cy="35" r="1" fill="#fff" opacity=".8"/>'},
+  {id:"santa", name:"聖誕帽", ev:"xmas", lock:"聖誕襪 6 份禮物解鎖", got:refs => refs.some(r => /^x-\d+-6$/.test(r)), slot:"head", svg:'<path d="M14 19 Q20 3 36 4 Q51 6 56 21 Q50 13 43 15 L46 19 Z" fill="#d93a32" stroke="#8f1f1a" stroke-width="1.2" stroke-linejoin="round"/><rect x="11" y="15" width="40" height="7" rx="3.5" fill="#fff" stroke="#d8d0c8" stroke-width="1"/><circle cx="56" cy="22" r="4" fill="#fff" stroke="#d8d0c8" stroke-width="1"/>'},
+  {id:"antler", name:"麋鹿角和紅鼻子", ev:"xmas", lock:"聖誕襪 10 份禮物解鎖", got:refs => refs.some(r => /^x-\d+-10$/.test(r)), slot:"head", svg:'<g fill="none" stroke="#8b5a2b" stroke-width="2.8" stroke-linecap="round"><path d="M19 14 L13 1 M15.5 6 L8 3 M17 10 L9 10 M45 14 L51 1 M48.5 6 L56 3 M47 10 L55 10"/></g><circle cx="32" cy="36" r="3.6" fill="#e53935" stroke="#9e1c1a" stroke-width="1"/><circle cx="31" cy="35" r="1" fill="#fff" opacity=".8"/>'},
+  {id:"guapi", name:"新年瓜皮帽", ev:"cny", lock:"拆 3 個新春紅包解鎖", got:refs => refs.filter(r => /^h-\d+-/.test(r)).length >= 3, slot:"head", svg:'<path d="M13 19 Q14 5 32 4.5 Q50 5 51 19 Z" fill="#c8261f" stroke="#7d1410" stroke-width="1.2"/><path d="M22 18 Q23 8 32 6 M42 18 Q41 8 32 6" stroke="#e8564e" stroke-width="1" fill="none"/><rect x="12" y="16" width="40" height="5" rx="2" fill="#1d2433"/><circle cx="32" cy="4" r="3.4" fill="#f4c20d" stroke="#b8860b" stroke-width="1"/>'},
 ];
 const owlWear = () => store.get("cw.owl.wear", {}) || {};
-const outfitOk = (o, earned, me) => o.xmas ? rw.ledger.some(r => r.name === me && new RegExp(`^x-\\d+-${o.xmas}$`).test(r.ref)) : earned >= o.need;
+const outfitOk = (o, earned, me) => o.got ? o.got(rw.ledger.filter(r => r.name === me).map(r => r.ref)) : earned >= o.need;
 if (location.pathname.endsWith("/cambridge-writing.html")) {
   document.querySelectorAll(".guide-download").forEach(a=>a.href="github/family-guide.pdf");
 }
@@ -4732,47 +4775,69 @@ const palWin=()=>"這局"+palName+"贏了，再比一次嗎？";
 $("#palBtn").onclick=pickPal;
 $("#palClose").onclick=()=>palPicker.close();
 palPicker.onclose=syncOwl;
+const HOL = {
+  xmas:{cls:"", title:"🎄 聖誕節特別活動", go:"看我的聖誕襪", fall:["❄", "•", "❄"], fx:["❄ 關掉下雪", "❄ 下雪"]},
+  cny:{cls:"hol-cny", title:"🧧 新春紅包活動", go:"看我的紅包", fall:["🧧", "✨", "✨"], fx:["✨ 關掉特效", "✨ 特效"]},
+  ny:{cls:"hol-ny", title:"🎉 新年快樂", go:"去練習", fall:["✨", "🎉", "✨"], fx:["✨ 關掉特效", "✨ 特效"]},
+};
 function renderXmas(){
-  const on = STANDALONE && xmasOn(), bar = $("#xmasBar");
-  bar.hidden = !on;
-  if (!on) { $(".xmas-snow")?.remove(); return; }
-  const ready = rw.state === "ready" && boardReady(), xm = ready ? rewardXmas(boardConf().name) : null, next = xm?.tiers.find(x => !x.ok);
-  $("#xmasText").textContent = (xmasDouble() ? "今天點數 ×2！" : "12/24、12/25 點數 ×2！") +
-    (xm ? ` 聖誕襪已經裝了 ${xm.n} 份禮物${next ? `，再 ${next.need - xm.n} 份 +${next.pts} 點` : "，全部裝滿了！"}` : " 每完成一份練習，就放一份禮物進聖誕襪。");
+  const hol = STANDALONE ? holiday() : null, H = HOL[hol], bar = $("#xmasBar");
+  bar.hidden = !H;
+  if (!H || bar.dataset.hol !== hol) $(".xmas-snow")?.remove();
+  if (!H) return;
+  bar.dataset.hol = hol; bar.className = "xmas-bar " + H.cls;
+  $("#xmasTitle").textContent = H.title; $("#xmasGo").textContent = H.go;
+  const ready = rw.state === "ready" && boardReady(), me = boardConf().name;
+  let text = "";
+  if (hol === "xmas") {
+    const xm = ready ? rewardXmas(me) : null, next = xm?.tiers.find(x => !x.ok);
+    text = (xmasDouble() ? "今天點數 ×2！" : "12/24、12/25 點數 ×2！") +
+      (xm ? ` 聖誕襪已經裝了 ${xm.n} 份禮物${next ? `，再 ${next.need - xm.n} 份 +${next.pts} 點` : "，全部裝滿了！"}` : " 每完成一份練習，就放一份禮物進聖誕襪。");
+  } else if (hol === "cny") {
+    const ci = cnyInfo(), hb = ready ? rewardCny(me) : null;
+    text = `${zodiacOf(ci.y).slice(-1)}年行大運，${zodiacOf(ci.y)}陪你過年！今天是${ci.day}，` + (hb ? (hb.todayOpen ? `今天的紅包已經拆了，明天再來！（已拆 ${hb.n} 個）` : "完成一份練習就能拆今天的紅包！") : "每天完成第一份練習就能拆一個紅包。");
+  } else {
+    const ny = ready ? rewardNy(me) : null, y = new Date().getFullYear();
+    text = ny?.claimed ? `${y} 年的第一份練習獎勵已經領了，新的一年繼續加油！` : `${y} 年的第一份練習 +20 點！新的一年從現在開始。`;
+  }
+  $("#xmasText").textContent = text;
   const snow = store.get("cw.xmas.snow", true);
   $("#xmasSnow").setAttribute("aria-pressed", String(snow));
-  $("#xmasSnow").textContent = snow ? "❄ 關掉下雪" : "❄ 下雪";
+  $("#xmasSnow").textContent = H.fx[snow ? 0 : 1];
   if (snow && !$(".xmas-snow")) {
     const box = document.createElement("div"); box.className = "xmas-snow"; box.setAttribute("aria-hidden", "true");
-    for (let k = 0; k < 28; k++) {
-      const f = document.createElement("i"); f.textContent = k % 3 ? "❄" : "•";
-      f.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 12}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;--drift:${Math.random() * 60 - 30}px`;
+    const n = hol === "xmas" ? 28 : 18;
+    for (let k = 0; k < n; k++) {
+      const f = document.createElement("i"); f.textContent = H.fall[k % 3];
+      f.style.cssText = `left:${Math.random() * 100}%;font-size:${(hol === "xmas" ? 8 : 10) + Math.random() * 12}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;--drift:${Math.random() * 60 - 30}px`;
       box.append(f);
     }
     document.body.append(box);
   } else if (!snow) $(".xmas-snow")?.remove();
 }
-$("#xmasGo").addEventListener("click", () => { persistWork(); showTab("rewards"); nudge("#rwQuestP"); });
+$("#xmasGo").addEventListener("click", () => { persistWork(); if (holiday() === "ny" || !boardReady()) { showTab("practice"); return; } showTab("rewards"); nudge("#rwQuestP"); });
 $("#xmasSnow").addEventListener("click", () => { store.set("cw.xmas.snow", !store.get("cw.xmas.snow", true)); renderXmas(); });
 function renderOwlAcc(){
   const w = owlWear();
-  $("#owlAcc").innerHTML = OUTFITS.filter(o => w[o.slot] === o.id).map(o => o.svg).join("") + (xmasOn() && !w.head ? OUTFITS.find(o => o.id === "santa").svg : "");
+  $("#owlAcc").innerHTML = OUTFITS.filter(o => w[o.slot] === o.id).map(o => o.svg).join("") + (!w.head && {xmas:"santa", cny:"guapi"}[holiday()] ? OUTFITS.find(o => o.id === {xmas:"santa", cny:"guapi"}[holiday()]).svg : "");
 }
 function rewardEarnedTotal(name){ return rw.ledger.filter(r => r.name === name && r.points > 0).reduce((t, r) => t + r.points, 0); }
 function renderMotivation(){
   const c = boardConf(), me = c.name, st = rewardStreak(me), q = rewardQuests(me), earned = rewardEarnedTotal(me);
   const next = STREAK_BONUS.find(([n]) => st.n < n);
-  const xm = xmasOn() ? rewardXmas(me) : null;
-  $("#rwQuest").innerHTML = (xm ? `<div class="xmas-sock"><div class="xs-h"><b>🎄 聖誕襪：已經裝了 ${xm.n} 份禮物</b><span>12/20–12/31 每完成一份會拿到點數的練習或作文，就放一份禮物進去${xmasDouble() ? " · 今天點數 ×2！" : " · 12/24、12/25 點數 ×2"}</span></div>
+  const hol = holiday(), xm = hol === "xmas" ? rewardXmas(me) : null, hb = hol === "cny" ? rewardCny(me) : null, ny = hol === "ny" ? rewardNy(me) : null;
+  $("#rwQuest").innerHTML = (hb ? `<div class="xmas-sock"><div class="xs-h"><b>🧧 新春紅包：已經拆了 ${hb.n} 個，共 ${hb.got} 點</b><span>${zodiacOf(hb.y).slice(-1)}年行大運！除夕前兩天到初五，每天完成第一份會拿到點數的練習，就能拆一個紅包。拆 3 個解鎖「新年瓜皮帽」。</span></div><p style="margin:4px 0 0"><b>今天（${cnyInfo().day}）的紅包：</b>${hb.todayOpen ? "已經拆了 ✓" : "完成一份練習就能拆！"}</p></div>` : "")
+    + (ny ? `<div class="xmas-sock"><div class="xs-h"><b>🎉 新年快樂！${ny.y} 年的第一份練習 +20 點</b><span>1/1–1/3 完成今年第一份會拿到點數的練習，就能領取。</span></div><p style="margin:4px 0 0">${ny.claimed ? "已經領了 ✓" : "還沒領，去做一份練習吧！"}</p></div>` : "")
+    + (xm ? `<div class="xmas-sock"><div class="xs-h"><b>🎄 聖誕襪：已經裝了 ${xm.n} 份禮物</b><span>12/20–12/31 每完成一份會拿到點數的練習或作文，就放一份禮物進去${xmasDouble() ? " · 今天點數 ×2！" : " · 12/24、12/25 點數 ×2"}</span></div>
     <ul class="rw-q">${xm.tiers.map(x => `<li class="${x.ok ? "ok" : ""}"><div><b>${esc(x.label)}</b><small>${x.claimed ? "已領 " : ""}+${x.pts} 點</small></div><div class="qbar"><i style="width:${Math.min(1, xm.n / x.need) * 100}%"></i></div><span>${Math.min(xm.n, x.need)}/${x.need}</span></li>`).join("")}</ul></div>` : "") + `<div class="rw-streak">${FLAME}<b>連續練習 ${st.n} 天</b><span>${st.today ? "今天已練習 ✓" : "今天還沒練習"}${next ? ` · 再 ${next[0] - st.n} 天 +${next[1]} 點` : " · 太厲害了！"}</span></div>
     <ul class="rw-q">${q.list.map(x => `<li class="${x.done >= x.need ? "ok" : ""}"><div><b>${esc(x.name)}</b><small>${x.claimed ? "已領 " : ""}+${x.pts} 點</small></div><div class="qbar"><i style="width:${x.done / x.need * 100}%"></i></div><span>${x.done}/${x.need}</span></li>`).join("")}</ul>
     <p class="hint" style="margin:0">三個任務都完成再 +${QUEST_ALL} 點${q.allClaimed ? "（已領）" : ""}。每週一重新開始。${rw.settings?.levels?.[me] ? ` 你的級數是 ${esc(levelOf(rw.settings.levels[me])?.cefr || "")}，做更高級的題目點數 ×2！` : ""}</p>`;
   const w = owlWear(), seenRaw = store.get("cw.owl.seen", null), seen = new Set(seenRaw || []), got = OUTFITS.filter(o => outfitOk(o, earned, me));
   const fresh = got.filter(o => !seen.has(o.id));
   if (fresh.length || !seenRaw) { store.set("cw.owl.seen", got.map(o => o.id)); if (seenRaw) fresh.forEach(o => toast(`小助手得到新裝扮：${o.name}！到「小助手的衣櫃」幫他穿上吧`, "gold")); }
-  $("#rwOwl").innerHTML = `<p class="hint" style="margin:0 0 10px">累積賺到 ${earned} 點。點數越多，小助手的衣櫃就越豐富；按「穿上」幫右下角的小助手換裝。</p><div class="rw-ward">${OUTFITS.filter(o => !o.xmas || xmasOn() || outfitOk(o, earned, me)).map(o => {
+  $("#rwOwl").innerHTML = `<p class="hint" style="margin:0 0 10px">累積賺到 ${earned} 點。點數越多，小助手的衣櫃就越豐富；按「穿上」幫右下角的小助手換裝。</p><div class="rw-ward">${OUTFITS.filter(o => !o.ev || holiday() === o.ev || outfitOk(o, earned, me)).map(o => {
     const on = w[o.slot] === o.id, ok = outfitOk(o, earned, me);
-    return `<div class="rw-item${ok ? "" : " locked"}">${petArt(2,o)}<b>${esc(o.name)}</b><small>${ok ? (on ? "穿著中" : "已解鎖") : o.xmas ? `聖誕襪 ${o.xmas} 份禮物解鎖` : `${o.need} 點解鎖`}</small>${ok ? `<button class="ibtn" data-wear="${o.id}">${on ? "脫下" : "穿上"}</button>` : ""}</div>`;
+    return `<div class="rw-item${ok ? "" : " locked"}">${petArt(2,o)}<b>${esc(o.name)}</b><small>${ok ? (on ? "穿著中" : "已解鎖") : o.lock ? o.lock : `${o.need} 點解鎖`}</small>${ok ? `<button class="ibtn" data-wear="${o.id}">${on ? "脫下" : "穿上"}</button>` : ""}</div>`;
   }).join("")}</div>`;
   const wishes = rw.ledger.filter(r => r.name === me && r.ref.startsWith("wish-")), done = new Map(rw.ledger.filter(r => r.kind === "given").map(r => [r.ref, r.note || ""]));
   $("#rwWishList").innerHTML = wishes.length ? wishes.map(r => { const n = done.get("given-" + r.id); return `<li><span class="lvtag">願望</span><div class="t"><b>${esc(r.note.replace(/^許願：/, ""))}</b><small>${fmtDate(Date.parse(r.created_at))}</small></div><div class="acts"><span class="pill ${n ? (n.startsWith("採納") ? "ok" : "neutral") : "warn"}">${n ? (n.startsWith("採納") ? "已加入獎品" : "這次不採用") : "等家長回覆"}</span></div></li>`; }).join("")
@@ -5086,7 +5151,9 @@ const challenges = [
   "換你當小老師。這題，你會怎麼教我？",
   "我差點看錯題目了。你也幫我看一下？"
 ];
-if (xmasOn()) challenges.splice(1, 0, "聖誕老公公也在看喔！這題你會嗎？", "答對一題，就像拆開一份禮物！", "我想在聖誕襪裡放一顆星星。你能幫我拿滿分嗎？");
+challenges.splice(1, 0, ...({xmas:["聖誕老公公也在看喔！這題你會嗎？", "答對一題，就像拆開一份禮物！", "我想在聖誕襪裡放一顆星星。你能幫我拿滿分嗎？"],
+  cny:["新年快樂！做完一份練習就能拆紅包喔！", "恭喜發財！先答對這題，紅包再拿來～", "過年也要動動腦，這題你會嗎？"],
+  ny:["新年快樂！今年的第一題，你準備好了嗎？", "新的一年，從答對這題開始！"]}[holiday()] || []));
 const writingChallenges = [
   "如果是你，第一句會怎麼寫？",
   "敢不敢加個小細節，讓我一讀就看到畫面？",
